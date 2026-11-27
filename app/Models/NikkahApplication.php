@@ -102,6 +102,8 @@ class NikkahApplication extends Model
 
         // Imam
         'imam_name',
+        'masjid_name',
+        'dowery_type',
         'dowery_specify',
         
         // Photos (paths only)

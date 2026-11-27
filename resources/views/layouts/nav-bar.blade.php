@@ -79,7 +79,7 @@
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li>
                         <div class="s-menu-head">
-                            <span class="s-avatar">{{ $__initial }}</span>
+                            <span class="s-avatar text-white">{{ $__initial }}</span>
                             <div>
                                 <strong>{{ $__name }}</strong>
                                 <span>{{ $__role }}</span>

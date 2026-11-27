@@ -1,0 +1,187 @@
+/* UMSC form kit: styles for <x-form.*> components and the wizard shell.
+   Everything is scoped under .uf so it cannot affect the rest of the app.
+   Uses logical properties so Arabic (RTL) flips on its own. */
+
+.uf {
+    --uf-ink: #14241b;
+    --uf-muted: #66756c;
+    --uf-line: #e1e6e3;
+    --uf-soft: #f5f8f6;
+    --uf-brand: #1f7a4d;
+    --uf-brand-2: #136a3b;
+    --uf-brand-bg: #e7f3ec;
+    --uf-bad: #c0392b;
+    --uf-bad-bg: #fbe9e7;
+    --uf-warn-bg: #faf1d6;
+    --uf-radius: 12px;
+    color: var(--uf-ink);
+}
+
+/* ---------- Stepper ---------- */
+.uf-stepper {
+    display: flex;
+    gap: .5rem;
+    overflow-x: auto;
+    padding: .25rem .1rem .9rem;
+    margin-bottom: .5rem;
+    scrollbar-width: thin;
+}
+.uf-step {
+    flex: 1 0 150px;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .6rem .8rem;
+    background: #fff;
+    border: 1px solid var(--uf-line);
+    border-radius: var(--uf-radius);
+    text-align: start;
+    color: var(--uf-muted);
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+    cursor: pointer;
+}
+.uf-step:hover { border-color: #b9c9c0; transform: translateY(-1px); }
+.uf-step-dot {
+    position: relative;
+    width: 34px; height: 34px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--uf-soft);
+    color: var(--uf-muted);
+    font-size: 1.05rem;
+}
+.uf-step-dot b { display: none; }
+.uf-step-text { display: flex; flex-direction: column; line-height: 1.2; font-weight: 600; font-size: .86rem; color: var(--uf-ink); }
+.uf-step-text small { font-weight: 500; color: var(--uf-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
+.uf-step.is-current { border-color: var(--uf-brand); box-shadow: 0 0 0 3px rgba(31, 122, 77, .12); }
+.uf-step.is-current .uf-step-dot { background: var(--uf-brand); color: #fff; }
+.uf-step.is-done .uf-step-dot { background: var(--uf-brand-bg); color: var(--uf-brand-2); }
+
+/* ---------- Layout ---------- */
+.uf-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 1.25rem; align-items: start; }
+.uf-rail { position: sticky; top: 84px; display: flex; flex-direction: column; gap: .9rem; }
+@media (max-width: 1199.98px) {
+    .uf-layout { grid-template-columns: minmax(0, 1fr); }
+    .uf-rail { position: static; order: -1; flex-direction: row; flex-wrap: wrap; }
+    .uf-rail > * { flex: 1 1 260px; }
+}
+
+/* ---------- Cards ---------- */
+.uf-card, .uf-rail-card {
+    background: #fff;
+    border: 1px solid var(--uf-line);
+    border-radius: var(--uf-radius);
+    box-shadow: 0 1px 2px rgba(15, 36, 27, .04);
+}
+.uf-card { margin-bottom: 1rem; animation: uf-in .28s ease both; }
+@keyframes uf-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.uf-card-head { display: flex; align-items: center; gap: .85rem; padding: .95rem 1.15rem; border-bottom: 1px solid var(--uf-line); }
+.uf-card-icon { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--uf-brand-bg); color: var(--uf-brand-2); font-size: 1.2rem; }
+.uf-card-titles { flex: 1; min-width: 0; }
+.uf-card-titles h2 { font-size: 1rem; font-weight: 700; margin: 0; color: var(--uf-ink); }
+.uf-card-titles p { margin: .1rem 0 0; font-size: .82rem; color: var(--uf-muted); }
+.uf-card-count { font-size: .78rem; font-weight: 600; color: var(--uf-muted); background: var(--uf-soft); border-radius: 999px; padding: .15rem .6rem; }
+.uf-card-count:empty { display: none; }
+.uf-card-count.is-done { background: var(--uf-brand-bg); color: var(--uf-brand-2); }
+.uf-card-body { padding: 1.15rem; }
+
+/* ---------- Fields ---------- */
+.uf-field .form-label { font-weight: 600; font-size: .83rem; margin-bottom: .35rem; color: var(--uf-ink); }
+.uf-field.is-required .form-label::after { content: " *"; color: var(--uf-bad); }
+.uf-field .form-control, .uf-field .form-select { border-color: #d3dbd6; transition: border-color .15s, box-shadow .15s, background .15s; }
+.uf-field .form-control:focus, .uf-field .form-select:focus { border-color: var(--uf-brand); box-shadow: 0 0 0 3px rgba(31, 122, 77, .14); }
+.uf-field .form-control:disabled, .uf-field .form-select:disabled { background: var(--uf-soft); }
+.uf-hint { font-size: .76rem; color: var(--uf-muted); margin-top: .3rem; }
+.uf-error { font-size: .78rem; color: var(--uf-bad); margin-top: .3rem; min-height: 0; }
+.uf-error:empty { display: none; }
+.uf-field.has-error .form-control, .uf-field.has-error .form-select, .uf-field.has-error .select2-selection { border-color: var(--uf-bad) !important; background-color: #fffafa; }
+.uf-field.has-error .form-control:focus { box-shadow: 0 0 0 3px rgba(192, 57, 43, .14); }
+.uf-field.is-ok .form-control, .uf-field.is-ok .form-select, .uf-field.is-ok .select2-selection { border-color: #7fbf9c; }
+.uf-field.has-error { animation: uf-shake .3s; }
+@keyframes uf-shake { 20%, 60% { transform: translateX(-3px); } 40%, 80% { transform: translateX(3px); } }
+
+.uf-control { position: relative; }
+.uf-control.has-icon .form-control { padding-inline-start: 2.4rem; }
+.uf-icon { position: absolute; inset-inline-start: .85rem; top: 50%; transform: translateY(-50%); color: var(--uf-muted); pointer-events: none; font-size: 1.1rem; z-index: 2; }
+.uf-age { position: absolute; inset-inline-end: 2.4rem; top: 50%; transform: translateY(-50%); font-size: .74rem; font-weight: 600; color: var(--uf-brand-2); background: var(--uf-brand-bg); padding: .1rem .5rem; border-radius: 999px; pointer-events: none; }
+
+/* Phone */
+.uf-phone { display: flex; }
+.uf-phone .select2-container { width: 108px !important; flex: none; }
+.uf-phone > .uf-phone-code { width: 108px; flex: none; }
+.uf-phone .select2-container .select2-selection { border-start-end-radius: 0; border-end-end-radius: 0; }
+.uf-phone > input { border-start-start-radius: 0; border-end-start-radius: 0; margin-inline-start: -1px; }
+.uf-phone-dropdown { min-width: 260px; }
+
+/* Select2 skin so it matches Bootstrap controls */
+.uf .select2-container--default .select2-selection--single { height: calc(1.5em + .94rem + 2px); border: 1px solid #d3dbd6; border-radius: .375rem; display: flex; align-items: center; background: #fff; }
+.uf .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 1.5; padding-inline: .9rem 1.8rem; color: var(--uf-ink); }
+.uf .select2-container--default .select2-selection--single .select2-selection__placeholder { color: #8a978f; }
+.uf .select2-container--default .select2-selection--single .select2-selection__arrow { height: 100%; inset-inline-end: .4rem; }
+.uf .select2-container--default.select2-container--focus .select2-selection--single,
+.uf .select2-container--default.select2-container--open .select2-selection--single { border-color: var(--uf-brand); box-shadow: 0 0 0 3px rgba(31, 122, 77, .14); }
+.uf .select2-container--default.select2-container--disabled .select2-selection--single { background: var(--uf-soft); cursor: not-allowed; }
+.select2-container--open { z-index: 2000; }
+
+/* Photo upload */
+.uf-photo-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; text-align: center; min-height: 168px; border: 2px dashed #c3cfc8; border-radius: var(--uf-radius); background: var(--uf-soft); color: var(--uf-muted); cursor: pointer; transition: border-color .2s, background .2s; padding: 1rem; }
+.uf-photo-drop:hover, .uf-photo-drop.is-drag { border-color: var(--uf-brand); background: var(--uf-brand-bg); }
+.uf-photo-drop i { font-size: 2.2rem; color: var(--uf-brand); }
+.uf-photo-drop b { color: var(--uf-ink); }
+.uf-photo-drop small { font-size: .74rem; }
+.uf-photo-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.uf-photo { position: relative; }
+.uf-photo-preview { display: flex; gap: 1rem; align-items: center; padding: .8rem; border: 1px solid var(--uf-line); border-radius: var(--uf-radius); background: #fff; }
+.uf-photo-img { width: 104px; height: 128px; object-fit: cover; border-radius: 8px; border: 1px solid var(--uf-line); }
+.uf-photo-meta { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.uf-photo-meta b { overflow-wrap: anywhere; font-size: .88rem; }
+.uf-photo-meta small { color: var(--uf-muted); }
+.uf-photo-actions { display: flex; gap: .4rem; margin-top: .4rem; }
+.uf-field.has-error .uf-photo-drop { border-color: var(--uf-bad); background: #fffafa; }
+
+/* ---------- Rail ---------- */
+.uf-rail-card { padding: 1rem 1.1rem; }
+.uf-rail-label { display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--uf-muted); margin-bottom: .6rem; }
+.uf-rail-top { display: flex; align-items: baseline; justify-content: space-between; }
+.uf-rail-top .uf-rail-label { margin: 0; }
+.uf-rail-pct { font-size: 1.5rem; color: var(--uf-brand-2); }
+.uf-bar { height: 8px; background: var(--uf-soft); border-radius: 999px; overflow: hidden; margin: .5rem 0 .9rem; }
+.uf-bar span { display: block; height: 100%; background: linear-gradient(90deg, #35a56c, var(--uf-brand-2)); border-radius: 999px; transition: width .4s ease; }
+.uf-checklist { list-style: none; padding: 0; margin: 0; }
+.uf-checklist button { width: 100%; display: flex; align-items: center; gap: .55rem; padding: .42rem .5rem; border: 0; background: none; border-radius: 8px; color: var(--uf-muted); font-size: .85rem; text-align: start; }
+.uf-checklist button:hover { background: var(--uf-soft); }
+.uf-checklist button span { flex: 1; }
+.uf-checklist button em { font-style: normal; font-size: .74rem; }
+.uf-checklist button.is-current { color: var(--uf-ink); font-weight: 600; background: var(--uf-soft); }
+.uf-checklist button.is-done i { color: var(--uf-brand); }
+.uf-sum-row { padding: .45rem 0; border-top: 1px dashed var(--uf-line); }
+.uf-sum-row:first-of-type { border-top: 0; padding-top: 0; }
+.uf-sum-row small { display: block; font-size: .72rem; color: var(--uf-muted); }
+.uf-sum-row b { font-size: .9rem; overflow-wrap: anywhere; }
+.uf-sum-row b.is-empty { color: #9aa7a0; font-weight: 500; }
+
+/* ---------- Action bar, banner, alert ---------- */
+.uf-actionbar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; margin-top: .5rem; background: rgba(255, 255, 255, .94); backdrop-filter: blur(6px); border: 1px solid var(--uf-line); border-radius: var(--uf-radius); box-shadow: 0 -6px 18px -12px rgba(15, 36, 27, .25); }
+.uf-actionbar .btn { display: inline-flex; align-items: center; gap: .35rem; }
+.uf-savestate { flex: 1; text-align: center; font-size: .78rem; color: var(--uf-muted); }
+.uf-draft-banner { display: flex; align-items: center; gap: .8rem; padding: .85rem 1rem; margin-bottom: 1rem; background: var(--uf-warn-bg); border: 1px solid #ead9a0; border-radius: var(--uf-radius); }
+.uf-draft-banner > i { font-size: 1.4rem; color: #8a6100; }
+.uf-draft-banner div { flex: 1; display: flex; flex-direction: column; font-size: .85rem; }
+.uf-draft-banner span { color: #6f5a1d; font-size: .78rem; }
+.uf-alert { display: flex; gap: .7rem; padding: .85rem 1rem; margin-bottom: 1rem; background: var(--uf-bad-bg); border: 1px solid #f1c3be; border-radius: var(--uf-radius); color: #7d241c; font-size: .86rem; }
+.uf-alert > i { font-size: 1.3rem; }
+.uf-alert .btn-link { color: #7d241c; font-weight: 600; }
+
+/* ---------- Review ---------- */
+.uf-rev { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .9rem 1.4rem; margin: 0; }
+.uf-rev-row dt { font-size: .72rem; color: var(--uf-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.uf-rev-row dd { margin: .1rem 0 0; font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.uf-rev-row dd.is-missing { color: var(--uf-bad); }
+.uf-rev-row dd img { display: block; width: 84px; height: 104px; object-fit: cover; border-radius: 8px; margin-bottom: .35rem; border: 1px solid var(--uf-line); }
+
+@media (max-width: 575.98px) {
+    .uf-actionbar { flex-wrap: wrap; }
+    .uf-savestate { order: 3; flex-basis: 100%; }
+    .uf-card-body { padding: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .uf *, .uf *::before { animation: none !important; transition: none !important; } }
