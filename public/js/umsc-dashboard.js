@@ -153,9 +153,9 @@
 
     // Labels added for the Patch 7 layout.
     var EXTRA = {
-        en: { pc_30: '30d', pc_90: '90d', pc_365: '12m', pc_all: 'All', live: 'Live', f_wait: 'Waiting', f_overdue: 'Overdue', f_done: 'Completed', f_tab_all: 'All services' },
-        sw: { pc_30: 'Siku 30', pc_90: 'Siku 90', pc_365: 'Miezi 12', pc_all: 'Zote', live: 'Moja kwa moja', f_wait: 'Zinasubiri', f_overdue: 'Zilizochelewa', f_done: 'Zilizokamilika', f_tab_all: 'Huduma zote' },
-        ar: { pc_30: '30 يوماً', pc_90: '90 يوماً', pc_365: '12 شهراً', pc_all: 'الكل', live: 'مباشر', f_wait: 'بالانتظار', f_overdue: 'متأخرة', f_done: 'المكتملة', f_tab_all: 'كل الخدمات' }
+        en: { pc_30: '30d', pc_90: '90d', pc_365: '12m', pc_all: 'All', live: 'Live', f_wait: 'Waiting', f_overdue: 'Overdue', f_done: 'Completed', f_tab_all: 'All services', h_growth: 'Growth & rhythm', c_cum: 'Cumulative registrations', c_cum_sub: 'Running total over the last 12 months', c_radial: 'Completion by service', c_radial_sub: 'Share of each service\'s records that are completed', c_heat: 'Activity calendar', c_heat_sub: 'New records per day, last 12 weeks', c_rank: 'Service ranking', c_rank_sub: 'By total records in the selected period', rank_records: 'records' },
+        sw: { pc_30: 'Siku 30', pc_90: 'Siku 90', pc_365: 'Miezi 12', pc_all: 'Zote', live: 'Moja kwa moja', f_wait: 'Zinasubiri', f_overdue: 'Zilizochelewa', f_done: 'Zilizokamilika', f_tab_all: 'Huduma zote', h_growth: 'Ukuaji na mwenendo', c_cum: 'Jumla ya usajili inayoongezeka', c_cum_sub: 'Jumla ya miezi 12 iliyopita', c_radial: 'Ukamilishaji kwa huduma', c_radial_sub: 'Asilimia ya rekodi zilizokamilika kwa kila huduma', c_heat: 'Kalenda ya shughuli', c_heat_sub: 'Rekodi mpya kwa siku, wiki 12 zilizopita', c_rank: 'Orodha ya huduma', c_rank_sub: 'Kwa jumla ya rekodi katika kipindi', rank_records: 'rekodi' },
+        ar: { pc_30: '30 يوماً', pc_90: '90 يوماً', pc_365: '12 شهراً', pc_all: 'الكل', live: 'مباشر', f_wait: 'بالانتظار', f_overdue: 'متأخرة', f_done: 'المكتملة', f_tab_all: 'كل الخدمات', h_growth: 'النمو والإيقاع', c_cum: 'إجمالي التسجيلات التراكمي', c_cum_sub: 'المجموع المتراكم خلال آخر 12 شهراً', c_radial: 'نسبة الإنجاز حسب الخدمة', c_radial_sub: 'نسبة السجلات المكتملة في كل خدمة', c_heat: 'تقويم النشاط', c_heat_sub: 'السجلات الجديدة يومياً، آخر 12 أسبوعاً', c_rank: 'ترتيب الخدمات', c_rank_sub: 'حسب إجمالي السجلات في الفترة', rank_records: 'سجل' }
     };
     Object.keys(EXTRA).forEach(function (l) { Object.keys(EXTRA[l]).forEach(function (k) { DICT[l][k] = EXTRA[l][k]; }); });
     DICT.en.refresh = 'Refresh'; DICT.en.print = 'Print';
@@ -300,6 +300,7 @@
         Object.keys(extra || {}).forEach(function (k) { c[k] = extra[k]; });
         return c;
     }
+    var DL = { show: true, tools: { download: true, selection: false, zoom: false, zoomin: false, zoomout: false, pan: false, reset: false } };
     var GRID = { borderColor: C.grid, strokeDashArray: 4, padding: { left: 6, right: 6 } };
 
     /* ------------------------------------------------------------------
@@ -424,19 +425,26 @@
 
     function renderTrend() {
         var p = state.payload, el = $('#chart-trend'), tr = p.trend, series = [], total = 0, keys = Object.keys(tr.daily.by);
-        var src = state.range === 'daily' ? tr.daily : tr.monthly;
-        var cats = state.range === 'daily'
+        var daily = state.range === 'daily', src = daily ? tr.daily : tr.monthly;
+        var cats = daily
             ? src.dates.map(function (d) { return fmtDate(d, { day: 'numeric', month: 'short' }); })
             : src.keys.map(function (k) { return fmtMonth(k) + ' ' + k.slice(2, 4); });
         keys.forEach(function (k) { var data = src.by[k] || []; total += sum(data); series.push({ name: svcLabel(k, svcMeta(k).label), data: data, color: svcMeta(k).color }); });
         if (!total) { return emptyState('trend', el, 'bx-bar-chart-alt-2', t('no_data')); }
-        mount('trend', el, {
-            chart: base('bar', 320, { stacked: true }), series: series, colors: series.map(function (s) { return s.color; }),
-            plotOptions: { bar: { columnWidth: state.range === 'daily' ? '72%' : '55%' } }, dataLabels: { enabled: false },
-            xaxis: { categories: cats, labels: { rotate: 0, style: { colors: C.axis, fontSize: '11px' }, formatter: function (v) { var step = state.range === 'daily' ? 4 : 1; return cats.indexOf(v) % step === 0 ? v : ''; } }, axisBorder: { show: false }, axisTicks: { show: false } },
+        var common = {
+            series: series, colors: series.map(function (s) { return s.color; }), dataLabels: { enabled: false },
+            xaxis: { categories: cats, labels: { rotate: 0, style: { colors: C.axis, fontSize: '11px' }, formatter: function (v) { var step = daily ? 4 : 1; return cats.indexOf(v) % step === 0 ? v : ''; } }, axisBorder: { show: false }, axisTicks: { show: false } },
             yaxis: { min: 0, forceNiceScale: true, opposite: rtl(), labels: { formatter: function (v) { return num(Math.round(v)); }, style: { colors: C.axis } } },
             grid: GRID, legend: { position: 'top', horizontalAlign: rtl() ? 'left' : 'right' }, tooltip: { shared: true, intersect: false }
-        }, t('c_trend'));
+        };
+        var opts;
+        if (daily) {
+            opts = Object.assign({ chart: base('bar', 320, { stacked: true, toolbar: DL }), plotOptions: { bar: { columnWidth: '72%', borderRadius: 3 } } }, common);
+        } else {
+            opts = Object.assign({ chart: base('area', 320, { toolbar: DL }), stroke: { curve: 'smooth', width: 3 }, markers: { size: 0, hover: { size: 5 } },
+                fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: .32, opacityTo: .02, stops: [0, 95, 100] } } }, common);
+        }
+        mount('trend', el, opts, t('c_trend'));
     }
 
     function renderStatus(p) {
@@ -482,12 +490,12 @@
         var wd = p.weekday || [], names = [];
         for (var i = 0; i < 7; i++) { names.push(new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: 'short' })); }   // 1 Jan 2024 was a Monday
         if (!sum(wd)) { return emptyState('break', el, 'bx-calendar', t('no_data')); }
-        var max = Math.max.apply(null, wd);
         mount('break', el, {
-            chart: base('bar', 280), series: [{ name: t('records'), data: wd }], colors: wd.map(function (v) { return mixHex('#cfe6d6', '#136a3b', max ? v / max : 0); }),
-            plotOptions: { bar: { columnWidth: '58%', distributed: true } }, dataLabels: { enabled: false },
-            xaxis: { categories: names, axisBorder: { show: false }, axisTicks: { show: false } },
-            yaxis: { min: 0, forceNiceScale: true, opposite: rtl(), labels: { formatter: function (v) { return num(Math.round(v)); } } }, grid: GRID, legend: { show: false }
+            chart: base('radar', 300, { toolbar: { show: false } }), series: [{ name: t('records'), data: wd }], labels: names, colors: [C.green],
+            stroke: { width: 2.5 }, fill: { opacity: .22 }, markers: { size: 4, strokeWidth: 0 }, dataLabels: { enabled: false },
+            xaxis: { categories: names, labels: { style: { colors: names.map(function () { return C.axis; }), fontSize: '12px', fontWeight: 600 } } },
+            yaxis: { show: false }, legend: { show: false }, tooltip: { y: { formatter: function (v) { return num(v); } } },
+            plotOptions: { radar: { size: 105, polygons: { strokeColors: '#e6ece7', connectorColors: '#e6ece7', fill: { colors: ['#ffffff', '#f6f9f6'] } } } }
         }, t('c_weekday'));
     }
 
@@ -507,7 +515,7 @@
         if (!sum(b)) { return emptyState('aging', el, 'bx-check-circle', t('ag_empty')); }
         var od = p.meta.overdue_days || 14;
         mount('aging', el, {
-            chart: base('bar', 250), series: [{ name: t('records'), data: b }], colors: ramp(4), plotOptions: { bar: { columnWidth: '55%', distributed: true } }, dataLabels: { enabled: true, style: { fontSize: '12px' } },
+            chart: base('bar', 250), series: [{ name: t('records'), data: b }], colors: ramp(4), plotOptions: { bar: { columnWidth: '55%', distributed: true, borderRadius: 6 } }, dataLabels: { enabled: true, style: { fontSize: '12px' } },
             xaxis: { categories: ['0–3', '4–7', '8–' + (od - 1), od + '+'], title: { text: t('ag_unit'), style: { color: C.axis, fontWeight: 600 } }, axisBorder: { show: false }, axisTicks: { show: false } },
             yaxis: { min: 0, forceNiceScale: true, opposite: rtl(), labels: { formatter: function (v) { return num(Math.round(v)); } } }, grid: GRID, legend: { show: false }
         }, t('c_aging'));
@@ -522,6 +530,61 @@
         if (box) { box.style.display = show; } if (head) { head.style.display = show; }
     }
 
+    var INS_STYLE = { dowry: 'radial', mosques: 'bar', divorce_type: 'polar', divorce_by: 'gauge', guardian_type: 'treemap', inherit_rel: 'column', convert_religion: 'radar', consult_type: 'donut' };
+    var INS_CYCLE = ['donut', 'radial', 'polar', 'treemap', 'gauge', 'radar', 'column', 'bar'];
+    var INS_PALETTE = ['#136a3b', '#c9a500', '#2a5fa8', '#6c4bb0', '#bd3560', '#0e7c86', '#E0A526', '#55657a'];
+
+    function insOptions(ins, i, style) {
+        var vals = ins.values || [], labs = ins.labels || [], tot = sum(vals), pal = INS_PALETTE.slice(0, Math.max(vals.length, 1));
+        var col = ins.color || C.green, title = t('ins_' + ins.key);
+        if (style === 'radar' && labs.length < 3) { style = 'column'; }
+        var pieTotal = function (label) { return { show: true, showAlways: true, label: label || t('status_total'), fontSize: '12px', color: C.axis, formatter: function () { return num(tot); } }; };
+        switch (style) {
+            case 'radial': {
+                var top = Math.max.apply(null, vals) || 1;
+                return { chart: base('radialBar', 290), series: vals.map(function (v) { return Math.round(v / top * 100); }), labels: labs, colors: pal, stroke: { lineCap: 'round' },
+                    plotOptions: { radialBar: { hollow: { size: '30%' }, track: { background: '#eef2ee', margin: 5 },
+                        dataLabels: { name: { fontSize: '12px', color: C.axis }, value: { fontSize: '20px', fontWeight: 800, color: '#10231a', formatter: function (v) { return Math.round(v) + '%'; } },
+                            total: { show: true, label: t('status_total'), fontSize: '12px', color: C.axis, formatter: function () { return num(tot); } } } } },
+                    legend: { show: true, position: 'bottom', fontSize: '12px', formatter: function (name, o) { return name + ' · ' + num(vals[o.seriesIndex]); } } };
+            }
+            case 'polar':
+                return { chart: base('polarArea', 290), series: vals, labels: labs, colors: pal, stroke: { width: 1, colors: ['#fff'] }, fill: { opacity: .9 }, dataLabels: { enabled: false },
+                    yaxis: { show: false }, legend: { position: 'bottom', fontSize: '12px' },
+                    plotOptions: { polarArea: { rings: { strokeWidth: 1, strokeColor: '#e6ece7' }, spokes: { strokeWidth: 1, connectorColors: '#e6ece7' } } },
+                    tooltip: { y: { formatter: function (v) { return num(v); } } } };
+            case 'gauge':
+                return { chart: base('donut', 300), series: vals, labels: labs, colors: pal, stroke: { width: 3, colors: ['#fff'] }, dataLabels: { enabled: false }, legend: { position: 'bottom', fontSize: '12px' },
+                    grid: { padding: { bottom: -110 } },
+                    plotOptions: { pie: { startAngle: -90, endAngle: 90, offsetY: 10, expandOnClick: false, donut: { size: '72%', labels: { show: true, name: { show: false },
+                        value: { show: true, offsetY: -6, fontSize: '26px', fontWeight: 800, color: '#10231a', formatter: function (v) { return num(v); } }, total: pieTotal() } } } } };
+            case 'treemap':
+                return { chart: base('treemap', 290), series: [{ data: labs.map(function (l, k) { return { x: l, y: vals[k] }; }) }], colors: pal, legend: { show: false },
+                    plotOptions: { treemap: { distributed: true, enableShades: false, borderRadius: 6 } }, stroke: { width: 3, colors: ['#fff'] },
+                    dataLabels: { enabled: true, style: { fontSize: '12px', fontWeight: 600 }, formatter: function (text, op) { return [text, num(op.value)]; } },
+                    tooltip: { y: { formatter: function (v) { return num(v); } } } };
+            case 'radar':
+                return { chart: base('radar', 290), series: [{ name: t('records'), data: vals }], labels: labs, colors: [col], stroke: { width: 2.5 }, fill: { opacity: .22 }, markers: { size: 4, strokeWidth: 0 },
+                    dataLabels: { enabled: false }, xaxis: { categories: labs, labels: { style: { colors: labs.map(function () { return C.axis; }), fontSize: '11px' } } }, yaxis: { show: false }, legend: { show: false },
+                    plotOptions: { radar: { size: 95, polygons: { strokeColors: '#e6ece7', connectorColors: '#e6ece7', fill: { colors: ['#ffffff', '#f6f9f6'] } } } },
+                    tooltip: { y: { formatter: function (v) { return num(v); } } } };
+            case 'column':
+                return { chart: base('bar', 290), series: [{ name: t('records'), data: vals }], colors: pal, plotOptions: { bar: { columnWidth: '52%', distributed: true, borderRadius: 7 } },
+                    dataLabels: { enabled: true, offsetY: -18, style: { fontSize: '11px', colors: ['#44514a'] } },
+                    xaxis: { categories: labs, labels: { rotate: -25, trim: true, style: { colors: C.axis, fontSize: '11px' } }, axisBorder: { show: false }, axisTicks: { show: false } },
+                    yaxis: { show: false }, grid: { show: false }, legend: { show: false } };
+            case 'bar':
+                return { chart: base('bar', Math.max(240, labs.length * 40 + 50)), series: [{ name: t('records'), data: vals }], colors: [col],
+                    plotOptions: { bar: { horizontal: true, barHeight: '58%', borderRadius: 5 } }, dataLabels: { enabled: true, style: { fontSize: '11px' } },
+                    fill: { type: 'gradient', gradient: { shade: 'light', type: 'horizontal', opacityFrom: .75, opacityTo: 1 } },
+                    xaxis: { categories: labs, labels: { formatter: function (v) { return num(Math.round(v)); } }, axisBorder: { show: false }, axisTicks: { show: false } },
+                    yaxis: { opposite: rtl(), labels: { style: { colors: C.axis } } }, grid: GRID, legend: { show: false } };
+            default:
+                return { chart: base('donut', 290), series: vals, labels: labs, colors: pal, stroke: { width: 3, colors: ['#fff'] }, dataLabels: { enabled: false }, legend: { position: 'bottom', fontSize: '12px' },
+                    plotOptions: { pie: { expandOnClick: false, donut: { size: '68%', labels: { show: true, name: { show: false }, value: { show: true, fontSize: '24px', fontWeight: 800, color: '#10231a', formatter: function (v) { return num(v); } }, total: pieTotal() } } } } };
+        }
+    }
+
     function renderInsights(p) {
         destroyPrefix('ins-');
         var list = p.insights || [], sec = $('#insights-section');
@@ -530,22 +593,74 @@
         setHtml('#insights', list.map(function (ins, i) {
             return '<div class="ud-panel ud-c4"><div class="ud-panel__head"><div><h3 class="ud-panel__title">' + esc(t('ins_' + ins.key)) + '</h3><p class="ud-panel__sub">' + esc(svcLabel(ins.module)) + ' · ' + esc(t('ins_sub')) + '</p></div></div><div class="ud-panel__body"><div id="ins-' + i + '" class="ud-chart" style="min-height:240px"></div></div></div>';
         }).join(''));
-        var palette = ['#136a3b', '#c9a500', '#2a5fa8', '#6c4bb0', '#bd3560', '#0e7c86'];
         list.forEach(function (ins, i) {
-            var el = $('#ins-' + i), title = t('ins_' + ins.key);
-            if (ins.type === 'bar') {
-                mount('ins-' + i, el, { chart: base('bar', Math.max(240, ins.labels.length * 40 + 50)), series: [{ name: t('records'), data: ins.values }], colors: [ins.color],
-                    plotOptions: { bar: { horizontal: true, barHeight: '58%' } }, dataLabels: { enabled: true, style: { fontSize: '11px' } },
-                    xaxis: { categories: ins.labels, labels: { formatter: function (v) { return num(Math.round(v)); } }, axisBorder: { show: false }, axisTicks: { show: false } },
-                    yaxis: { opposite: rtl(), labels: { style: { colors: C.axis } } }, grid: GRID, legend: { show: false } }, title);
-            } else {
-                var tot = sum(ins.values);
-                mount('ins-' + i, el, { chart: base('donut', 260), series: ins.values, labels: ins.labels, colors: palette.slice(0, ins.values.length), stroke: { width: 3, colors: ['#fff'] }, dataLabels: { enabled: false },
-                    legend: { position: 'bottom', fontSize: '12px' },
-                    plotOptions: { pie: { expandOnClick: false, donut: { size: '68%', labels: { show: true, name: { show: false }, value: { show: true, fontSize: '24px', fontWeight: 800, color: '#10231a', formatter: function (v) { return num(v); } },
-                        total: { show: true, showAlways: true, label: t('status_total'), fontSize: '12px', color: C.axis, formatter: function () { return num(tot); } } } } } } }, title);
-            }
+            var style = INS_STYLE[ins.key] || INS_CYCLE[i % INS_CYCLE.length];
+            mount('ins-' + i, $('#ins-' + i), insOptions(ins, i, style), t('ins_' + ins.key));
         });
+    }
+
+    /* ---- growth & rhythm ---- */
+    function renderGrowth(p) {
+        var el = $('#chart-growth'), m = (p.trend && p.trend.monthly) || { keys: [], by: {} }, series = [], total = 0;
+        var cats = (m.keys || []).map(function (k) { return fmtMonth(k) + ' ' + k.slice(2, 4); });
+        Object.keys(m.by || {}).forEach(function (k) {
+            var run = 0, data = (m.by[k] || []).map(function (v) { run += Number(v) || 0; return run; });
+            total += run; series.push({ name: svcLabel(k, svcMeta(k).label), data: data, color: svcMeta(k).color });
+        });
+        if (!total) { return emptyState('growth', el, 'bx-line-chart', t('no_data')); }
+        mount('growth', el, {
+            chart: base('area', 320, { toolbar: DL }), series: series, colors: series.map(function (x) { return x.color; }), dataLabels: { enabled: false },
+            stroke: { curve: 'smooth', width: 3 }, markers: { size: 0, hover: { size: 5 } },
+            fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: .3, opacityTo: .02, stops: [0, 95, 100] } },
+            xaxis: { categories: cats, labels: { rotate: 0, style: { colors: C.axis, fontSize: '11px' } }, axisBorder: { show: false }, axisTicks: { show: false } },
+            yaxis: { min: 0, forceNiceScale: true, opposite: rtl(), labels: { formatter: function (v) { return num(Math.round(v)); }, style: { colors: C.axis } } },
+            grid: GRID, legend: { position: 'top', horizontalAlign: rtl() ? 'left' : 'right' }, tooltip: { shared: true, intersect: false }
+        }, t('c_cum'));
+    }
+
+    function renderRadial(p) {
+        var el = $('#chart-radial'), list = p.services || [];
+        if (!list.length || !sum(list.map(function (s) { return s.total; }))) { return emptyState('radial', el, 'bx-doughnut-chart', t('no_data')); }
+        mount('radial', el, {
+            chart: base('radialBar', 320), series: list.map(function (s) { return s.percent || 0; }), labels: list.map(function (s) { return svcLabel(s.key, s.label); }),
+            colors: list.map(function (s) { return s.color; }), stroke: { lineCap: 'round' },
+            plotOptions: { radialBar: { hollow: { size: '28%' }, track: { background: '#eef2ee', margin: 5 },
+                dataLabels: { name: { fontSize: '13px', color: C.axis }, value: { fontSize: '22px', fontWeight: 800, color: '#10231a', formatter: function (v) { return Math.round(v) + '%'; } },
+                    total: { show: true, label: t('f_done'), fontSize: '12px', color: C.axis, formatter: function () { var c = p.pipeline.completion; return c === null || c === undefined ? '—' : c + '%'; } } } } },
+            legend: { show: true, position: 'bottom', fontSize: '12px' }
+        }, t('c_radial'));
+    }
+
+    function renderHeat(p) {
+        var el = $('#chart-heat'), cal = p.calendar, dates, tot;
+        if (cal && cal.dates && cal.dates.length) { dates = cal.dates; tot = cal.total; } else { dates = p.trend.daily.dates; tot = p.trend.daily.total; }
+        if (!dates || !dates.length || !sum(tot)) { return emptyState('heat', el, 'bx-calendar', t('no_data')); }
+        var first = new Date(dates[0] + 'T00:00:00'), offset = (first.getDay() + 6) % 7, weeks = Math.ceil((offset + dates.length) / 7), names = [], series = [], w, d;
+        for (d = 0; d < 7; d++) { names.push(new Date(2024, 0, 1 + d).toLocaleDateString(locale(), { weekday: 'short' })); }   // 1 Jan 2024 was a Monday
+        var labels = [];
+        for (w = 0; w < weeks; w++) { var ws = new Date(first.getTime()); ws.setDate(ws.getDate() - offset + w * 7); labels.push(ws.toLocaleDateString(locale(), { day: 'numeric', month: 'short' })); }
+        for (d = 0; d < 7; d++) {
+            var row = [];
+            for (w = 0; w < weeks; w++) { var idx = w * 7 + d - offset; row.push({ x: labels[w], y: (idx >= 0 && idx < dates.length) ? (Number(tot[idx]) || 0) : null }); }
+            series.push({ name: names[d], data: row });
+        }
+        series.reverse();   // Monday on top
+        mount('heat', el, {
+            chart: base('heatmap', 300, { toolbar: DL }), series: series, colors: ['#136a3b'], dataLabels: { enabled: false }, stroke: { width: 3, colors: ['#ffffff'] },
+            plotOptions: { heatmap: { radius: 5, enableShades: true, shadeIntensity: .72 } },
+            xaxis: { labels: { rotate: 0, style: { colors: C.axis, fontSize: '11px' }, formatter: function (v) { return labels.indexOf(v) % 2 === 0 ? v : ''; } }, axisBorder: { show: false }, axisTicks: { show: false }, tooltip: { enabled: false } },
+            yaxis: { opposite: rtl(), labels: { style: { colors: C.axis, fontSize: '12px' } } }, legend: { show: false },
+            tooltip: { y: { formatter: function (v) { return v === null || v === undefined ? '—' : num(v); } } }
+        }, t('c_heat'));
+    }
+
+    function renderRank(p) {
+        var list = (p.services || []).slice().sort(function (a, b) { return (b.total || 0) - (a.total || 0); }), max = list.length ? (list[0].total || 0) : 0;
+        if (!list.length || !max) { return setHtml('#rank', '<div class="ud-empty"><i class="bx bx-trophy"></i><div>' + esc(t('no_data')) + '</div></div>'); }
+        setHtml('#rank', '<ol class="ud-rank">' + list.map(function (s, i) {
+            return '<li><span class="rb">' + (i + 1) + '</span><div class="ri"><a class="rn" href="' + esc(s.url) + '">' + esc(svcLabel(s.key, s.label)) + '</a><div class="rt"><i style="width:' + Math.max(3, Math.round((s.total || 0) / max * 100)) + '%;background:' + esc(s.color) + '"></i></div></div>' +
+                '<div class="rv">' + num(s.total || 0) + '<small>' + esc(t('rank_records')) + '</small></div></li>';
+        }).join('') + '</ol>');
     }
 
     function stateTone(s) { return s === 'done' ? 'green' : (s === 'rejected' ? 'red' : (s === 'pending' ? 'amber' : 'slate')); }
@@ -575,7 +690,7 @@
     function renderAll(animate) {
         var p = state.payload;
         applyStatic(); renderMast(p); renderStamp(p); renderTabs(p); syncRange(); renderNotices(p); renderBand(p, animate); renderServices(p);
-        renderTrend(); renderStatus(p); renderCompare(p); renderBreak(p); renderPending(p); renderAging(p); renderActions(p);
+        renderTrend(); renderStatus(p); renderCompare(p); renderBreak(p); renderGrowth(p); renderRadial(p); renderHeat(p); renderRank(p); renderPending(p); renderAging(p); renderActions(p);
         renderInsights(p); renderRecent(p); renderActivity(p); renderGlance(p);
     }
 

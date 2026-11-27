@@ -1,0 +1,199 @@
+/* ==========================================================================
+   UMSC Directorate of Sharia: "ITEB look" for the staff shell
+   Ported from the ITEB Academics dashboard (huzaifa137/iteb-academics):
+     - Roboto body / Montserrat accents, #424e79 text on a #f2f6f9 canvas
+     - white sidebar and white top bar with the soft blue-grey ITEB shadow
+     - deep green #0D4B1F as the single brand colour, gold as the accent
+     - borderless white cards with the ITEB shadow, 8px radius
+   Loaded LAST in layouts/header.blade.php. Scoped to body.umsc-app, so the
+   public site, the auth pages and the public forms are not touched.
+   Page markup is untouched; to go back, remove the <link> to this file.
+   ========================================================================== */
+
+body.umsc-app {
+    /* ---- ITEB palette ---- */
+    --iteb-brand: #0D4B1F;
+    --iteb-brand-hover: #0a3a18;
+    --iteb-brand-600: #1e7a3d;
+    --iteb-brand-100: #e4f0e7;
+    --iteb-brand-50: #f2f8f3;
+    --iteb-gold: #c9a227;
+    --iteb-canvas: #f2f6f9;
+    --iteb-text: #424e79;
+    --iteb-heading: #2b3556;
+    --iteb-line: #eff0f6;
+    --iteb-input-line: #d3dfea;
+    --iteb-shadow: 0px 10px 10px 20px rgba(176, 184, 214, 0.09), 10px 10px 15px -5px #b0b8d6;
+
+    /* ---- re-point the existing UMSC tokens so every page follows ---- */
+    /* --green-* and --gold* are intentionally NOT overridden: the sidebar keeps UMSC's own #0a3320 */
+    --paper: #f2f6f9;
+    --paper-2: #eaf0f5;
+    --canvas: #f2f6f9;
+    --ink: #2b3556;
+    --text: #424e79;
+    --muted: #6b7794;
+    --line: #eff0f6;
+    --line-soft: #f4f5fa;
+    --r: 5px;
+    --radius: 8px;
+    --shadow-1: 0 1px 2px rgba(43, 53, 86, .05);
+    --shadow-2: var(--iteb-shadow);
+
+    --serif: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --bs-primary: #0D4B1F;
+    --bs-primary-rgb: 13, 75, 31;
+    --bs-link-color: #0D4B1F;
+    --bs-link-hover-color: #0a3a18;
+    --bs-body-font-family: var(--sans);
+    --bs-body-color: #424e79;
+
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--iteb-text);
+    background: var(--iteb-canvas);
+}
+
+/* Arabic keeps its own face; everything else is Roboto like ITEB. */
+[dir="rtl"] body.umsc-app { font-family: 'Amiri', 'Noto Naskh Arabic', 'Roboto', sans-serif; }
+[dir="rtl"] body.umsc-app h1, [dir="rtl"] body.umsc-app h2, [dir="rtl"] body.umsc-app h3,
+[dir="rtl"] body.umsc-app h4, [dir="rtl"] body.umsc-app h5, [dir="rtl"] body.umsc-app h6 { font-family: 'Amiri', 'Noto Naskh Arabic', 'Roboto', sans-serif; }
+
+/* ---------- Canvas + headings ---------- */
+.umsc-app .layout-page,
+.umsc-app .content-wrapper { background: var(--iteb-canvas); }
+.umsc-app h1, .umsc-app h2, .umsc-app h3, .umsc-app h4, .umsc-app h5, .umsc-app h6,
+.umsc-app .h1, .umsc-app .h2, .umsc-app .h3, .umsc-app .h4, .umsc-app .h5, .umsc-app .h6 {
+    font-family: var(--sans);
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--iteb-heading);
+}
+/* (link colour comes from --bs-link-color above; no blanket `a` rule, it would beat component classes) */
+
+/* ==========================================================================
+   SIDEBAR: keeps UMSC's deep green (#0a3320, set in umsc-app.css).
+   Only the typography is brought in line with ITEB (Roboto items, Montserrat brand).
+   ========================================================================== */
+.umsc-app .layout-menu.bg-menu-theme { background: #0a3320 !important; }
+.s-brand-text strong { font: 700 .98rem/1.15 'Montserrat', var(--sans); }
+[dir="rtl"] .s-brand-text strong { font-family: 'Amiri', 'Montserrat', serif; }
+.umsc-app .layout-menu .menu-link { font-size: 14px; font-weight: 400; }
+.umsc-app .layout-menu .menu-sub .menu-link { font-size: 13.5px; }
+.umsc-app .layout-menu .menu-item.active > .menu-link:not(.menu-toggle),
+.umsc-app .layout-menu .menu-sub .menu-item.active > .menu-link { font-weight: 500; }
+
+/* ==========================================================================
+   TOP BAR: white with the ITEB shadow
+   ========================================================================== */
+.umsc-app .layout-navbar.bg-navbar-theme {
+    background: #fff !important;
+    border-bottom: 0;
+    box-shadow: var(--iteb-shadow) !important;
+}
+.umsc-app .layout-navbar .bx-menu,
+.s-iconbtn, .s-langbtn { color: var(--iteb-text); }
+.s-iconbtn:hover, .s-langbtn:hover { background: var(--iteb-brand-50); border-color: transparent; color: var(--iteb-brand); }
+.s-search { border: 1px solid var(--iteb-input-line); border-radius: 6em; background: #fff; height: 40px; padding: 0 16px; }
+.s-search:hover { border-color: var(--iteb-brand); }
+.s-search i { color: var(--iteb-brand); }
+.s-search kbd { border-radius: 4px; }
+.s-user:hover { background: var(--iteb-brand-50); border-color: transparent; }
+.s-avatar { background: #287C44; box-shadow: 0 2px 4px rgba(0, 0, 0, .1); }
+.s-user-meta strong, .s-menu-head strong { color: var(--iteb-heading); }
+.umsc-app .layout-navbar .dropdown-menu { border: 0; border-radius: 6px; box-shadow: var(--iteb-shadow); }
+.umsc-app .layout-navbar .dropdown-item:hover,
+.umsc-app .layout-navbar .dropdown-item:focus { background: var(--iteb-brand-50); color: var(--iteb-brand); }
+.umsc-app .layout-navbar .dropdown-item.is-active { background: var(--iteb-brand-50); color: var(--iteb-brand); }
+.s-notes-empty i { color: var(--iteb-brand); }
+
+/* Command palette */
+.s-pal-box { border-top-color: var(--iteb-gold); border-radius: 8px; }
+.s-chip.is-on { background: var(--iteb-brand); border-color: var(--iteb-brand); }
+.s-pal-item a:hover, .s-pal-item a.is-sel { background: var(--iteb-brand-50); }
+.s-pal-item a.is-sel { box-shadow: inset 3px 0 0 var(--iteb-brand); }
+.s-tag { background: var(--iteb-brand-50); color: var(--iteb-brand); }
+
+/* ==========================================================================
+   CONTENT: cards, buttons, tables, forms (the ITEB defaults)
+   ========================================================================== */
+.umsc-app .card {
+    background: #fff;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: var(--iteb-shadow);
+    margin-bottom: 1.5rem;
+}
+.umsc-app .card-header { background: transparent; border-bottom: 1px solid var(--iteb-line); }
+.umsc-app .card-title,
+.umsc-app .card-header h4, .umsc-app .card-header h5 { font-family: var(--sans); font-weight: 500; color: var(--iteb-heading); }
+
+.umsc-app .btn { border-radius: 5px; font-weight: 500; }
+.umsc-app .btn-primary {
+    background-color: var(--iteb-brand);
+    border-color: var(--iteb-brand);
+    color: #fff;
+    box-shadow: 0 0 10px -5px rgba(13, 75, 31, .6);
+}
+.umsc-app .btn-primary:hover, .umsc-app .btn-primary:focus, .umsc-app .btn-primary:active {
+    background-color: var(--iteb-brand-hover) !important;
+    border-color: var(--iteb-brand-hover) !important;
+    color: #fff;
+}
+.umsc-app .btn-outline-primary { color: var(--iteb-brand); border-color: var(--iteb-brand); }
+.umsc-app .btn-outline-primary:hover { background-color: var(--iteb-brand); border-color: var(--iteb-brand); color: #fff; }
+.umsc-app .btn-label-primary { color: var(--iteb-brand); background: rgba(13, 75, 31, .1); }
+.umsc-app .bg-primary { background-color: var(--iteb-brand) !important; }
+.umsc-app .text-primary { color: var(--iteb-brand) !important; }
+.umsc-app .bg-label-primary { background-color: rgba(13, 75, 31, .1) !important; color: var(--iteb-brand) !important; }
+.umsc-app .page-item.active .page-link { background-color: var(--iteb-brand); border-color: var(--iteb-brand); }
+.umsc-app .page-link { color: var(--iteb-brand); }
+.umsc-app .nav-pills .nav-link.active, .umsc-app .nav-pills .show > .nav-link { background-color: var(--iteb-brand); }
+.umsc-app .form-check-input:checked { background-color: var(--iteb-brand); border-color: var(--iteb-brand); }
+
+.umsc-app .form-control, .umsc-app .form-select, .umsc-app .input-group-text {
+    border: 1px solid var(--iteb-input-line);
+    border-radius: 5px;
+    color: var(--iteb-text);
+    font-size: .9375rem;
+}
+.umsc-app .form-control:focus, .umsc-app .form-select:focus {
+    border-color: var(--iteb-brand-600);
+    box-shadow: 0 0 0 3px rgba(30, 122, 61, .15);
+}
+
+.umsc-app .table > :not(caption) > * > * { border-bottom-color: var(--iteb-line); }
+.umsc-app .table thead th {
+    background: transparent;
+    color: #384b6e;
+    font: 600 .74rem var(--sans);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--iteb-line);
+}
+.umsc-app .table-hover tbody tr:hover { background: var(--iteb-brand-50); }
+.umsc-app .modal-content { border: 0; border-radius: 8px; box-shadow: var(--iteb-shadow); }
+.umsc-app #updateCredentialsFormModal .modal-header { background: #0a3320 !important; }
+.umsc-app #credentialsWarningModal .modal-content,
+.umsc-app #updateCredentialsFormModal .modal-content { border-top-color: var(--iteb-gold) !important; }
+.umsc-app #credentialsWarningModal .btn,
+.umsc-app #updateCredentialsFormModal .btn { background: var(--iteb-brand) !important; }
+.umsc-app #credentialsWarningModal .btn:hover,
+.umsc-app #updateCredentialsFormModal .btn:hover { background: var(--iteb-brand-hover) !important; }
+.umsc-app .swal2-popup { font-family: var(--sans); border-radius: 8px; }
+.umsc-app .swal2-title { font-family: var(--sans); color: var(--iteb-heading); }
+
+/* Footer, as in ITEB */
+.umsc-app .content-footer.footer { background: #fff !important; border-top: 1px solid var(--iteb-line); color: var(--iteb-text); }
+
+/* Keyboard focus ring in brand green */
+.umsc-app a:focus-visible, .umsc-app button:focus-visible, .umsc-app summary:focus-visible,
+.umsc-app [tabindex]:focus-visible, .umsc-app .form-check-input:focus-visible,
+.umsc-app .page-link:focus-visible, .umsc-app .nav-link:focus-visible { outline-color: rgba(30, 122, 61, .45); }
+
+/* Shared UMSC components from umsc-ui.css, recoloured */
+.umsc-app .ui-card, .umsc-app .ui-stat { box-shadow: var(--iteb-shadow); border-color: transparent; border-radius: 8px; }

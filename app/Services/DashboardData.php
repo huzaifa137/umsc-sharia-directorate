@@ -584,6 +584,7 @@ class DashboardData
             ],
             'services' => $services,
             'weekday' => $series['weekday'],
+            'calendar' => ['dates' => $series['dates'], 'total' => self::sumColumns($series['by'], count($series['dates']))],
             'queue' => ['buckets' => $queueInfo['buckets'], 'overdue' => $queueInfo['overdue'], 'oldest_days' => $queueInfo['oldest_days']],
             'pending' => self::safe(fn () => self::pendingList($modules), []),
             'breakdown' => self::breakdownList(self::safe(fn () => self::breakdown($modules, $scope, $since), null)),

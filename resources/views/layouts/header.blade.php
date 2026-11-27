@@ -27,6 +27,10 @@
     <link
         href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Amiri:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap"
         rel="stylesheet" />
+    <!-- ITEB look: Roboto (body) and Montserrat (brand accents) -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Montserrat:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
 
     <!-- Icons -->
     <link rel="stylesheet" href="{{ asset('assets/vendor/fonts/boxicons.css') }}" />
@@ -57,6 +61,8 @@
     <link rel="stylesheet" href="{{ asset('css/umsc-admin.css') }}">
     <!-- UMSC final pass: accessibility, RTL, small screens, print -->
     <link rel="stylesheet" href="{{ asset('css/umsc-polish.css') }}">
+    <!-- ITEB look: fonts, white sidebar/top bar, cards, buttons (loaded last so it wins) -->
+    <link rel="stylesheet" href="{{ asset('css/umsc-iteb-theme.css') }}?v={{ @filemtime(public_path('css/umsc-iteb-theme.css')) }}">
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 

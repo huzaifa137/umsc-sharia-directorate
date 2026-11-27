@@ -4,6 +4,8 @@
     @php($services = $payload['services_available'])
 
     <link rel="stylesheet" href="{{ asset('css/umsc-dashboard.css') }}?v={{ @filemtime(public_path('css/umsc-dashboard.css')) }}">
+    {{-- ITEB look for the dashboard (hero, toolbar, KPI cards, panels); pure CSS over the markup above --}}
+    <link rel="stylesheet" href="{{ asset('css/umsc-iteb-dashboard.css') }}?v={{ @filemtime(public_path('css/umsc-iteb-dashboard.css')) }}">
 
     <div class="container-xxl flex-grow-1 container-p-y">
         <div class="ud" id="ud" data-url="{{ $dataUrl }}" data-apex="{{ asset('js/vendor/apexcharts.min.js') }}">
@@ -107,6 +109,51 @@
                                 </div>
                             </div>
                             <div class="ud-panel__body"><div id="chart-break" class="ud-chart"></div></div>
+                        </div>
+                    </div>
+
+                    <h2 class="ud-heading"><i class="bx bx-trending-up" aria-hidden="true"></i><span data-d="h_growth">Growth &amp; rhythm</span></h2>
+                    <div class="ud-grid">
+                        <div class="ud-panel ud-c7">
+                            <div class="ud-panel__head">
+                                <div>
+                                    <h3 class="ud-panel__title" data-d="c_cum">Cumulative registrations</h3>
+                                    <p class="ud-panel__sub" data-d="c_cum_sub">Running total over the last 12 months</p>
+                                </div>
+                            </div>
+                            <div class="ud-panel__body"><div id="chart-growth" class="ud-chart"></div></div>
+                        </div>
+
+                        <div class="ud-panel ud-c5">
+                            <div class="ud-panel__head">
+                                <div>
+                                    <h3 class="ud-panel__title" data-d="c_radial">Completion by service</h3>
+                                    <p class="ud-panel__sub" data-d="c_radial_sub">Share of each service's records that are completed</p>
+                                </div>
+                            </div>
+                            <div class="ud-panel__body"><div id="chart-radial" class="ud-chart"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="ud-grid">
+                        <div class="ud-panel ud-c8">
+                            <div class="ud-panel__head">
+                                <div>
+                                    <h3 class="ud-panel__title" data-d="c_heat">Activity calendar</h3>
+                                    <p class="ud-panel__sub" data-d="c_heat_sub">New records per day, last 12 weeks</p>
+                                </div>
+                            </div>
+                            <div class="ud-panel__body"><div id="chart-heat" class="ud-chart"></div></div>
+                        </div>
+
+                        <div class="ud-panel ud-c4">
+                            <div class="ud-panel__head">
+                                <div>
+                                    <h3 class="ud-panel__title" data-d="c_rank">Service ranking</h3>
+                                    <p class="ud-panel__sub" data-d="c_rank_sub">By total records in the selected period</p>
+                                </div>
+                            </div>
+                            <div class="ud-panel__body" id="rank"></div>
                         </div>
                     </div>
 
