@@ -77,4 +77,18 @@ class FormOptions
             'Vonoma',
         ];
     }
+
+    /**
+     * Identity documents a non-Ugandan spouse can give instead of a Ugandan NIN.
+     * 'other' makes the form ask for the document's name as well.
+     */
+    public static function foreignIdTypes(): array
+    {
+        return [
+            'passport' => 'Passport',
+            'refugee_id' => 'Refugee ID',
+            'residence_permit' => 'Residence / alien permit',
+            'other' => 'Other',
+        ];
+    }
 }

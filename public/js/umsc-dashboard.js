@@ -181,7 +181,7 @@
     var DATA_URL = root.getAttribute('data-url');
     var AUTO_MS = 120000;
     var APEX_FALLBACK = root.getAttribute('data-apex') || '';   // pinned local ApexCharts 3.54.1 (MIT)
-    var state = { payload: JSON.parse(initialEl.textContent), period: null, service: null, range: 'daily', charts: {}, timer: null, reqId: 0, live: true };
+    var state = { payload: JSON.parse(initialEl.textContent), period: null, service: null, range: 'monthly', charts: {}, timer: null, reqId: 0, live: true };
     state.period = state.payload.filters.period;
     state.service = state.payload.filters.service;
 

@@ -12,9 +12,11 @@
     'icon' => null,
     'requiredIf' => null,
     'country' => null,
+    'idType' => null,
+    'showIf' => null,
 ])
 @php $id = $id ?: $name; @endphp
-<x-form.field :for="$id" :label="$label" :required="$required" :hint="$hint" :col="$col">
+<x-form.field :for="$id" :label="$label" :required="$required" :hint="$hint" :col="$col" :show-if="$showIf">
     <div class="uf-control {{ $icon ? 'has-icon' : '' }}">
         @if ($icon)<i class="bx {{ $icon }} uf-icon" aria-hidden="true"></i>@endif
         <input type="{{ $type }}" id="{{ $id }}" name="{{ $name }}" value="{{ $value }}"
@@ -23,6 +25,7 @@
             @if ($rule) data-rule="{{ $rule }}" @endif
             @if ($transform) data-transform="{{ $transform }}" @endif
             @if ($requiredIf) data-required-if="{{ $requiredIf }}" @endif
-            @if ($country) data-country="{{ $country }}" @endif>
+            @if ($country) data-country="{{ $country }}" @endif
+            @if ($idType) data-id-type="{{ $idType }}" @endif>
     </div>
 </x-form.field>

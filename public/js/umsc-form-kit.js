@@ -22,6 +22,55 @@
         return locPromise;
     }
 
+    /* ---------- helpers: flags, money, amount in words ---------- */
+
+    function flagImg(iso) {
+        var img = document.createElement('img');
+        img.className = 'uf-flag'; img.alt = ''; img.loading = 'lazy';
+        img.src = 'https://flagcdn.com/w20/' + String(iso).toLowerCase() + '.png';
+        img.onerror = function () { img.style.display = 'none'; };
+        return img;
+    }
+
+    function flagNode(iso, text) {
+        var span = document.createElement('span');
+        span.className = 'uf-flagopt';
+        if (/^[A-Za-z]{2}$/.test(iso || '')) span.appendChild(flagImg(iso));
+        span.appendChild(document.createTextNode(text));
+        return $j(span);
+    }
+
+    var ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+    var TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+    var SCALES = ['', 'thousand', 'million', 'billion', 'trillion'];
+
+    function belowThousand(n) {
+        var out = '';
+        if (n >= 100) { out = ONES[Math.floor(n / 100)] + ' hundred'; n %= 100; if (n) out += ' and '; }
+        if (n >= 20) { out += TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''); }
+        else if (n > 0) { out += ONES[n]; }
+        return out;
+    }
+
+    // 1500000 -> "One million five hundred thousand"
+    function numberToWords(n) {
+        if (!n) return 'Zero';
+        var parts = [], i = 0, lowest = n % 1000;
+        while (n > 0 && i < SCALES.length) {
+            var chunk = n % 1000;
+            if (chunk) parts.unshift(belowThousand(chunk) + (SCALES[i] ? ' ' + SCALES[i] : ''));
+            n = Math.floor(n / 1000); i++;
+        }
+        var text = parts.join(' ');
+        if (parts.length > 1 && lowest > 0 && lowest < 100) {
+            var last = belowThousand(lowest);
+            text = text.slice(0, text.length - last.length) + 'and ' + last;
+        }
+        return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function groupDigits(d) { return d.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
     function toast(icon, title) {
         if (window.Swal) {
             window.Swal.fire({ toast: true, position: 'top-end', icon: icon, title: title, showConfirmButton: false, timer: 3200, timerProgressBar: true });
@@ -45,6 +94,8 @@
     Wizard.prototype.init = function () {
         var self = this;
         this.initSelect2();
+        this.initDowry();
+        this.applyVisibility();
         this.initDob();
         this.initPhones();
         this.initPhotos();
@@ -90,10 +141,15 @@
         if (!$j || !$j.fn || !$j.fn.select2) return;
         qsa('select.uf-search', this.root).forEach(function (sel) {
             var opts = { width: '100%', placeholder: sel.dataset.placeholder || '', allowClear: false };
+            var isoOf = function (d) { return (d.element && d.element.dataset.iso) || (sel.dataset.flags === 'value' ? d.id : ''); };
             if (sel.classList.contains('uf-phone-code')) {
-                opts.templateSelection = function (d) { return d.id ? '+' + d.id : ''; };
+                opts.templateSelection = function (d) { return d.id ? flagNode(isoOf(d), '+' + d.id) : ''; };
+                opts.templateResult = function (d) { return d.id ? flagNode(isoOf(d), d.text) : d.text; };
                 opts.dropdownCssClass = 'uf-phone-dropdown';
                 opts.dropdownAutoWidth = true;
+            } else if (sel.dataset.flags) {
+                opts.templateSelection = function (d) { return d.id ? flagNode(isoOf(d), d.text) : d.text; };
+                opts.templateResult = function (d) { return d.id ? flagNode(isoOf(d), d.text) : d.text; };
             }
             $j(sel).select2(opts);
             $j(sel).on('select2:select select2:clear', function () { self.onChange(sel); });
@@ -131,12 +187,99 @@
         qsa('[data-phone]', this.root).forEach(function (box) { box.dataset.ready = '1'; });
     };
 
+    // Digits only, trimmed to the length the chosen country allows. Uganda: 9 digits after +256
+    // (a leading 0 is tolerated and dropped). Elsewhere: up to 12 digits.
+    function phoneCode(box) { return String(qs('.uf-phone-code', box).value || '').replace(/\D/g, ''); }
+
+    Wizard.prototype.normalizePhone = function (box) {
+        var code = phoneCode(box), num = qs('input[type=tel]', box);
+        var v = num.value.replace(/\D/g, '');
+        if (v.indexOf(code) === 0 && v.length > (code === '256' ? 10 : 12)) v = v.slice(code.length); // pasted with +code
+        var max = (code === '256' ? 9 : 12) + (v.charAt(0) === '0' ? 1 : 0);
+        v = v.slice(0, max);
+        if (num.value !== v) num.value = v;
+    };
+
     Wizard.prototype.syncPhone = function (box) {
         var field = box.closest('[data-field]');
-        var code = qs('.uf-phone-code', box).value;
+        this.normalizePhone(box);
+        var code = phoneCode(box);
         var num = qs('input[type=tel]', box);
         var digits = num.value.replace(/\D/g, '').replace(/^0+/, '');
         qs('input[type=hidden]', field).value = digits ? '+' + code + digits : '';
+    };
+
+    /* ---------- conditional fields: data-show-if="#source=value" or "#source!=value" ---------- */
+
+    Wizard.prototype.applyVisibility = function () {
+        var self = this;
+        // DOM order matters: a field hidden earlier counts as empty for the ones that depend on it.
+        qsa('[data-show-if]', this.form).forEach(function (f) {
+            var m = /^(#[^!=]+)(!?=)(.*)$/.exec(f.dataset.showIf);
+            if (!m) return;
+            var src = qs(m[1], self.form), show = false;
+            if (src && !src.disabled && src.value) show = m[2] === '=' ? src.value === m[3] : src.value !== m[3];
+            f.hidden = !show;
+            qsa('input, select, textarea', f).forEach(function (c) {
+                if (c.disabled === !show) return;
+                c.disabled = !show; refreshSelect(c);
+            });
+            if (!show) self.setFieldState(f, '', false);
+        });
+    };
+
+    /* ---------- dowry: amount in UGX with thousands commas and the amount in words ---------- */
+
+    Wizard.prototype.initDowry = function () {
+        var self = this;
+        qsa('[data-dowry-type]', this.root).forEach(function (inp) {
+            var field = inp.closest('[data-field]');
+            var words = document.createElement('div');
+            words.className = 'uf-words'; words.hidden = true; words.setAttribute('aria-live', 'polite');
+            var ctl = qs('.uf-control', field) || inp;
+            ctl.insertAdjacentElement('afterend', words);
+            inp.dataset.mode = self.dowryMode(inp);
+            self.syncDowry(inp, false);
+        });
+    };
+
+    Wizard.prototype.dowryMode = function (inp) {
+        var t = qs(inp.dataset.dowryType, this.form);
+        return t ? t.value : '';
+    };
+
+    Wizard.prototype.dowryDigits = function (v) { return String(v).replace(/\D/g, '').replace(/^0+/, '').slice(0, 12); };
+
+    // userChange is true when the person just picked a different dowry type: the old text is cleared.
+    Wizard.prototype.syncDowry = function (inp, userChange) {
+        var mode = this.dowryMode(inp), field = inp.closest('[data-field]');
+        var label = qs('.uf-label-text', field), words = qs('.uf-words', field);
+        if (inp.dataset.mode !== mode) {
+            if (userChange) inp.value = '';
+            inp.dataset.mode = mode;
+        }
+        inp.readOnly = !mode;
+        if (mode === 'cash') {
+            label.textContent = 'Amount (UGX)'; inp.placeholder = 'e.g. 1,000,000';
+            inp.inputMode = 'numeric'; inp.maxLength = 16;
+            var before = inp.selectionStart, raw = inp.value, digits = this.dowryDigits(raw);
+            var formatted = groupDigits(digits);
+            if (formatted !== raw) {
+                // keep the caret next to the same digit after commas are inserted
+                var left = this.dowryDigits(raw.slice(0, before == null ? raw.length : before)).length;
+                inp.value = formatted;
+                var pos = 0, seen = 0;
+                while (pos < formatted.length && seen < left) { if (/\d/.test(formatted.charAt(pos))) seen++; pos++; }
+                try { if (document.activeElement === inp) inp.setSelectionRange(pos, pos); } catch (e) {}
+            }
+            words.textContent = digits ? numberToWords(parseInt(digits, 10)) + ' Uganda shillings only' : '';
+            words.hidden = !digits;
+        } else {
+            words.hidden = true; words.textContent = '';
+            inp.inputMode = 'text'; inp.maxLength = 255;
+            if (mode === 'asset') { label.textContent = 'Describe the asset'; inp.placeholder = 'e.g. 2 cows and a plot of land'; }
+            else { label.textContent = 'Dowry details'; inp.placeholder = 'Choose a dowry type first'; }
+        }
     };
 
     Wizard.prototype.initPhotos = function () {
@@ -247,6 +390,21 @@
         });
     };
 
+    // The ID document label for a non-Ugandan: "Passport number", "Refugee ID number", ...
+    Wizard.prototype.idLabel = function (el) {
+        var sel = el.dataset.idType ? qs(el.dataset.idType, this.form) : null;
+        var kind = sel && !sel.disabled ? sel.value : '';
+        if (kind === 'passport') return 'Passport number';
+        if (kind === 'refugee_id') return 'Refugee ID number';
+        if (kind === 'residence_permit') return 'Residence permit number';
+        if (kind === 'other') {
+            var o = qs('#' + sel.id + '_other', this.form);
+            var name = o && !o.disabled ? o.value.trim() : '';
+            return name ? name + ' number' : 'ID number';
+        }
+        return 'ID number';
+    };
+
     Wizard.prototype.idRequired = function (el) {
         var src = el.dataset.country ? qs(el.dataset.country) : null;
         return !!(src && src.value && src.value !== 'UG');
@@ -268,12 +426,18 @@
             req = this.isRequired(el) || this.idRequired(el);
             var src = el.dataset.country ? qs(el.dataset.country) : null;
             var foreign = src && src.value && src.value !== 'UG';
-            if (!val) return req ? (foreign ? 'Enter the passport number.' : 'Enter the NIN.') : '';
+            if (!val) return req ? (foreign ? 'Enter the ' + this.idLabel(el).replace(/^(?!ID )./, function (c) { return c.toLowerCase(); }) + '.' : 'Enter the NIN.') : '';
             if (!foreign) return /^[A-Z0-9]{14}$/i.test(val) ? '' : 'A Ugandan NIN has 14 letters and digits.';
-            return /^[A-Z0-9]{6,15}$/i.test(val) ? '' : 'Passport numbers use 6 to 15 letters and digits.';
+            var sel = el.dataset.idType ? qs(el.dataset.idType, this.form) : null;
+            if (sel && sel.value === 'passport') return /^[A-Z0-9]{6,15}$/i.test(val) ? '' : 'Passport numbers use 6 to 15 letters and digits.';
+            return /^[A-Z0-9][A-Z0-9\/-]{3,19}$/i.test(val) ? '' : 'Use 4 to 20 letters, digits, / or -.';
         }
         if (!val) {
             if (!req) return '';
+            if (rule === 'dowry') {
+                var mode = this.dowryMode(el);
+                return mode === 'cash' ? 'Enter the dowry amount in UGX.' : mode === 'asset' ? 'Describe the dowry asset.' : 'Choose a dowry type first.';
+            }
             if (el.type === 'file') return 'Please upload a photograph.';
             if (el.tagName === 'SELECT') return 'Please choose an option.';
             return 'This field is required.';
@@ -287,8 +451,21 @@
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) return 'Enter a valid email address.';
                 break;
             case 'phone':
+                var box = el.closest('[data-phone]'), cc = box ? phoneCode(box) : '256';
                 var dg = val.replace(/\D/g, '').replace(/^0+/, '');
-                if (dg.length < 7 || dg.length > 12) return 'Enter a valid phone number.';
+                if (cc === '256') {
+                    if (!/^[2-9]\d{8}$/.test(dg)) return 'A Ugandan number has 9 digits after +256, e.g. 772 123456.';
+                } else if (dg.length < 6 || dg.length > 12) {
+                    return 'Enter a valid number (6 to 12 digits, without the country code).';
+                }
+                break;
+            case 'dowry':
+                if (this.dowryMode(el) === 'cash') {
+                    var amt = this.dowryDigits(val);
+                    if (!amt || parseInt(amt, 10) < 1) return 'Enter an amount greater than zero.';
+                } else if (val.length < 3) {
+                    return 'Describe the asset in a few words.';
+                }
                 break;
             case 'dob':
                 var d = new Date(val), now = new Date();
@@ -358,6 +535,8 @@
         if (el.hasAttribute('data-addable')) this.toggleAddable(el);
         if (el.dataset && el.dataset.transform === 'upper') { var p = el.selectionStart; el.value = el.value.toUpperCase(); try { el.setSelectionRange(p, p); } catch (e) {} }
         if (el.dataset && el.dataset.level) this.cascade(el);
+        this.dowryChanged(el);
+        this.applyVisibility();
         if (el.dataset && el.dataset.addnew) { field = el.closest('[data-field]'); el = qs('#' + el.dataset.addnew); }
         this.refreshAllRequired();
         this.updateIdLabels();
@@ -369,14 +548,24 @@
         this.queueSave();
     };
 
+    Wizard.prototype.dowryChanged = function (el) {
+        var self = this;
+        if (el.hasAttribute && el.hasAttribute('data-dowry-type')) return this.syncDowry(el, false);
+        if (!el.id) return;
+        qsa('[data-dowry-type]', this.form).forEach(function (inp) {
+            if (inp.dataset.dowryType === '#' + el.id) self.syncDowry(inp, true);
+        });
+    };
+
     Wizard.prototype.updateIdLabels = function () {
         var self = this;
         qsa('[data-rule="id"]', this.form).forEach(function (el) {
             var f = el.closest('[data-field]'), t = qs('.uf-label-text', f);
             var src = el.dataset.country ? qs(el.dataset.country) : null;
             var foreign = src && src.value && src.value !== 'UG';
-            if (t) t.textContent = foreign ? 'Passport number' : 'National ID number (NIN)';
-            el.placeholder = foreign ? 'Passport number' : '14-character NIN';
+            var lab = foreign ? self.idLabel(el) : 'National ID number (NIN)';
+            if (t) t.textContent = lab;
+            el.placeholder = foreign ? lab : '14-character NIN';
             f.classList.toggle('is-required', self.isRequired(el) || self.idRequired(el));
         });
     };
@@ -497,6 +686,7 @@
             qsa('[data-section]', p).forEach(function (sec) {
                 var rows = '';
                 qsa('[data-field]', sec).forEach(function (f) {
+                    if (f.hidden) return;
                     var lab = qs('.uf-label-text', f); if (!lab) return;
                     var c = qs('input:not([type=hidden]):not([data-addnew]), select', f);
                     if (c && c.disabled && !self.displayValue(f)) return;
@@ -602,6 +792,8 @@
             });
             qsa('[data-dob] input[type=date]', self.form).forEach(function (i) { self.syncDob(i); });
             qsa('[data-phone]', self.form).forEach(function (b) { self.syncPhone(b); });
+            self.applyVisibility();
+            qsa('[data-dowry-type]', self.form).forEach(function (i) { self.syncDowry(i, false); });
             self.updateIdLabels(); self.refreshAllRequired(); self.updateStats();
             self.hideBanner();
             self.show(Math.min(d.step || 1, self.total - 1), true);
@@ -617,6 +809,9 @@
             qsa('select', self.form).forEach(function (s) { refreshSelect(s); });
             qsa('[data-level="district"]', self.form).forEach(function (s) { self.cascade(s); });
             qsa('input[type=file]', self.form).forEach(function (i) { self.renderPhoto(i); });
+            self.applyVisibility();
+            qsa('[data-dowry-type]', self.form).forEach(function (i) { i.dataset.mode = ''; self.syncDowry(i, false); });
+            self.updateIdLabels();
             qsa('[data-field]', self.form).forEach(function (f) { self.setFieldState(f, '', false); });
             self.show(1); self.updateStats();
         };

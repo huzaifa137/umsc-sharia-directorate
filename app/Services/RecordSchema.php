@@ -101,11 +101,11 @@ class RecordSchema
                 ['id' => 'bride', 'title' => 'Bride', 'fields' => $person('bride', 'brideNIN', 'bride_telephone')],
                 ['id' => 'groom-family', 'title' => "Groom's parents", 'groups' => [
                     ['Father', $parent('groomFatherStatus', 'groom_father_given_name', 'groom_father_surname', 'groom_father_nin', 'groomFatherDistrict', 'groomFatherTribe', 'Tribe')],
-                    ['Mother', $parent('groomMotherStatus', 'groom_mother_given_name', 'groom_mother_surname', 'groomMotherNIN', 'groomMotherDistrict', 'groomMotherMaidenName', 'Maiden name')],
+                    ['Mother', $parent('groomMotherStatus', 'groom_mother_given_name', 'groom_mother_surname', 'groomMotherNIN', 'groomMotherDistrict', 'groomMotherTribe', 'Tribe')],
                 ]],
                 ['id' => 'bride-family', 'title' => "Bride's parents", 'groups' => [
                     ['Father', $parent('brideFatherStatus', 'bride_father_given_name', 'bride_father_surname', 'brideFatherNIN', 'brideFatherDistrict', 'brideFatherTribe', 'Tribe')],
-                    ['Mother', $parent('brideMotherStatus', 'bride_mother_given_name', 'bride_mother_surname', 'brideMotherNIN', 'brideMotherDistrict', 'brideMotherMaidenName', 'Maiden name')],
+                    ['Mother', $parent('brideMotherStatus', 'bride_mother_given_name', 'bride_mother_surname', 'brideMotherNIN', 'brideMotherDistrict', 'brideMotherTribe', 'Tribe')],
                 ]],
                 ['id' => 'witnesses', 'title' => 'Witnesses', 'groups' => [
                     ['First witness', $witness(1)],

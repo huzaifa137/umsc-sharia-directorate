@@ -71,8 +71,8 @@
                                     <p class="ud-panel__sub" data-d="c_trend_sub">New records by service</p>
                                 </div>
                                 <div class="ud-toggle" id="ud-trange" role="group" aria-label="Time range">
-                                    <button type="button" data-value="daily" class="is-on" data-d="r_30d">30 days</button>
-                                    <button type="button" data-value="monthly" data-d="r_12m">12 months</button>
+                                    <button type="button" data-value="daily" data-d="r_30d">30 days</button>
+                                    <button type="button" data-value="monthly" class="is-on" data-d="r_12m">12 months</button>
                                 </div>
                             </div>
                             <div class="ud-panel__body"><div id="chart-trend" class="ud-chart"></div></div>

@@ -385,7 +385,7 @@
                                                                 District: <span id="view_groomMotherDistrict"></span>
                                                             </p>
                                                             <p class="small mb-0">
-                                                                Maiden Name: <span id="view_groomMotherMaidenName"></span>
+                                                                Tribe: <span id="view_groomMotherTribe"></span>
                                                             </p>
                                                         </div>
                                                     </div>
@@ -430,7 +430,7 @@
                                                                 District: <span id="view_brideMotherDistrict"></span>
                                                             </p>
                                                             <p class="small mb-0">
-                                                                Maiden Name: <span id="view_brideMotherMaidenName"></span>
+                                                                Tribe: <span id="view_brideMotherTribe"></span>
                                                             </p>
                                                         </div>
                                                     </div>
@@ -635,8 +635,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     'Not specified';
                 document.getElementById(`view_${prefix}MotherDistrict`).textContent = data[
                     `${prefix}MotherDistrict`] || 'Not specified';
-                document.getElementById(`view_${prefix}MotherMaidenName`).textContent = data[
-                    `${prefix}MotherMaidenName`] || 'Not specified';
+                document.getElementById(`view_${prefix}MotherTribe`).textContent = data[
+                    `${prefix}MotherTribe`] || 'Not specified';
             }
 
             function populateWitnessCard(witnessNum, data) {

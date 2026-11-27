@@ -20,7 +20,7 @@
             @endforeach
         </select>
         <input type="tel" id="{{ $id }}_number" class="form-control" inputmode="numeric" autocomplete="off"
-            placeholder="772 123456" maxlength="14" data-rule="phone" data-draft="{{ $name }}_number"
+            placeholder="772 123456" maxlength="20" data-rule="phone" data-draft="{{ $name }}_number"
             @if ($required) required @endif>
     </div>
     <input type="hidden" id="{{ $id }}" name="{{ $name }}" data-derived>

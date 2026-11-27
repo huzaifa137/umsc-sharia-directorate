@@ -61,8 +61,95 @@ class MasterController extends Controller
         return view('landing.nikah', compact('countries'));
     }
 
+    /**
+     * Server-side rules for a NEW nikah application. The form validates the same things in the
+     * browser (public/js/umsc-form-kit.js); this is the backstop for anything that skips it.
+     */
+    private function validateNikahSubmission(Request $request)
+    {
+        // Phone numbers arrive combined, e.g. +256772123456. Uganda: exactly 9 digits after +256.
+        $phone = function (string $attribute, $value, $fail) {
+            if ($value === null || $value === '') {
+                return; // required-ness is decided per field below
+            }
+            $label = str_replace('_', ' ', $attribute);
+            if (!preg_match('/^\+\d{6,15}$/', $value)) {
+                return $fail("The {$label} is not a valid phone number.");
+            }
+            if (str_starts_with($value, '+256') && !preg_match('/^\+256[2-9]\d{8}$/', $value)) {
+                return $fail('A Ugandan telephone number must have 9 digits after +256.');
+            }
+        };
+
+        $rules = [
+            'groom_telephone' => ['required', $phone],
+            'bride_telephone' => ['required', $phone],
+            'witness1_telephone' => ['required', $phone],
+            'witness2_telephone' => ['required', $phone],
+
+            // Dowry: a type, and an amount (cash) or a description (asset), is mandatory
+            'dowery_type' => ['required', 'in:cash,asset'],
+            'dowery_specify' => ['required', 'string', 'max:255'],
+
+            // Parents' and witnesses' NIN are optional
+            'groom_father_nin' => ['nullable', 'string', 'max:20'],
+            'groomMotherNIN' => ['nullable', 'string', 'max:20'],
+            'brideFatherNIN' => ['nullable', 'string', 'max:20'],
+            'brideMotherNIN' => ['nullable', 'string', 'max:20'],
+            'witness1_nin' => ['nullable', 'string', 'max:20'],
+            'witness2_nin' => ['nullable', 'string', 'max:20'],
+
+            'groomMotherTribe' => ['nullable', 'string', 'max:100'],
+            'brideMotherTribe' => ['nullable', 'string', 'max:100'],
+        ];
+
+        if ($request->input('dowery_type') === 'cash') {
+            $rules['dowery_specify'][] = function ($attribute, $value, $fail) {
+                $amount = (int) preg_replace('/\D/', '', (string) $value);
+                if (!preg_match('/^\d{1,3}(,\d{3})*$|^\d+$/', (string) $value) || $amount < 1 || $amount > 999999999999) {
+                    $fail('Enter the dowry amount in UGX as a number greater than zero.');
+                }
+            };
+        }
+
+        // A non-Ugandan spouse gives a passport / refugee / permit number instead of a NIN
+        foreach (['groom' => 'groomNIN', 'bride' => 'brideNIN'] as $who => $numberField) {
+            $foreign = $request->filled("{$who}_country") && $request->input("{$who}_country") !== 'UG';
+
+            if ($foreign) {
+                $rules["{$who}_id_type"] = ['required', 'in:passport,refugee_id,residence_permit,other'];
+                $rules["{$who}_id_type_other"] = [
+                    $request->input("{$who}_id_type") === 'other' ? 'required' : 'nullable', 'string', 'max:100',
+                ];
+                $rules[$numberField] = ['required', 'string', 'min:4', 'max:20', 'regex:/^[A-Za-z0-9][A-Za-z0-9\/-]*$/'];
+            } else {
+                $rules[$numberField] = ['nullable', 'string', 'max:20'];
+            }
+        }
+
+        return Validator::make($request->all(), $rules, [
+            'dowery_specify.required' => $request->input('dowery_type') === 'asset'
+                ? 'Describe the dowry asset.'
+                : 'Enter the dowry amount.',
+            'groom_id_type.required' => 'Choose the groom\'s ID document.',
+            'bride_id_type.required' => 'Choose the bride\'s ID document.',
+            'groomNIN.required' => 'Enter the groom\'s ID document number.',
+            'brideNIN.required' => 'Enter the bride\'s ID document number.',
+        ]);
+    }
+
     public function saveNikahApplication(Request $request)
     {
+        $validator = $this->validateNikahSubmission($request);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please correct the highlighted fields.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
         // 1. Remove unwanted inputs
         $data = $request->except([
             '_token',
@@ -70,6 +157,15 @@ class MasterController extends Controller
             'groomPhoto',
             'bridePhoto',
         ]);
+
+        // An Imaam's name and masjid come from his account, whatever the browser sent.
+        $officer = AccessControl::user();
+        if (AccessControl::role()?->slug === 'imaam' && $officer) {
+            $data['imam_name'] = trim($officer->firstname . ' ' . $officer->lastname);
+            if (filled($officer->mosque_name)) {
+                $data['masjid_name'] = $officer->mosque_name;
+            }
+        }
 
         // 2. Generate Application ID
         $datePart = Carbon::now()->format('dmy'); // 260109
@@ -131,7 +227,6 @@ class MasterController extends Controller
                 // Groom's Mother
                 $application->groom_mother_given_name,
                 $application->groom_mother_surname,
-                $application->groomMotherMaidenName,
             ])),
 
             'status' => $application->status,

@@ -12,15 +12,18 @@
     'value' => null,
     'requiredIf' => null,
     'addLabel' => 'Not listed, add new',
+    'flags' => false,
+    'showIf' => null,
 ])
 @php
     $id = $id ?: $name;
     $isList = is_array($options) ? array_is_list($options) : false;
 @endphp
-<x-form.field :for="$id" :label="$label" :required="$required" :hint="$hint" :col="$col">
+<x-form.field :for="$id" :label="$label" :required="$required" :hint="$hint" :col="$col" :show-if="$showIf">
     <select id="{{ $id }}" name="{{ $name }}"
         {{ $attributes->class(['form-select', 'uf-search' => $searchable]) }}
         data-placeholder="{{ $placeholder }}"
+        @if ($flags) data-flags="value" @endif
         @if ($required) required @endif
         @if ($addable) data-addable @endif
         @if ($requiredIf) data-required-if="{{ $requiredIf }}" @endif>

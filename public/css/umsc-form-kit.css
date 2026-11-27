@@ -185,3 +185,13 @@
     .uf-card-body { padding: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .uf *, .uf *::before { animation: none !important; transition: none !important; } }
+
+/* ---- flags, conditional fields, dowry amount in words, read-only (auto-filled) inputs ---- */
+.uf-field[hidden] { display: none !important; }
+.uf-flag { width: 20px; height: 15px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); vertical-align: -2px; margin-inline-end: .5rem; flex: none; }
+.uf-flagopt { display: inline-flex; align-items: center; }
+.uf .select2-container--default .select2-selection--single .select2-selection__rendered .uf-flagopt { display: inline-flex; }
+.uf-phone .select2-selection__rendered .uf-flag { margin-inline-end: .35rem; }
+.uf-words { margin-top: .35rem; font-size: .8rem; line-height: 1.35; color: var(--uf-brand); font-weight: 600; word-break: break-word; }
+.uf-words::first-letter { text-transform: uppercase; }
+.uf-field .form-control[readonly]:not([data-keep-bg]) { background: var(--uf-soft); cursor: not-allowed; }

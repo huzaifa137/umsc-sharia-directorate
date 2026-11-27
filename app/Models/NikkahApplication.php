@@ -23,6 +23,8 @@ class NikkahApplication extends Model
         'groom_surname',
         'groom_given_name',
         'groomNIN',
+        'groom_id_type',
+        'groom_id_type_other',
         'groom_day_date_of_birth',
         'groom_month_date_of_birth',
         'groom_year_date_of_birth',
@@ -41,6 +43,8 @@ class NikkahApplication extends Model
         'bride_surname',
         'bride_given_name',
         'brideNIN',
+        'bride_id_type',
+        'bride_id_type_other',
         'bride_day_date_of_birth',
         'bride_month_date_of_birth',
         'bride_year_date_of_birth',
@@ -69,6 +73,7 @@ class NikkahApplication extends Model
         'groomMotherMaidenName',
         'groomMotherNIN',
         'groomMotherDistrict',
+        'groomMotherTribe',
 
         // Bride Parents
         'brideFatherStatus',
@@ -84,6 +89,7 @@ class NikkahApplication extends Model
         'brideMotherMaidenName',
         'brideMotherNIN',
         'brideMotherDistrict',
+        'brideMotherTribe',
 
         // Witnesses
         'witness1_surname',

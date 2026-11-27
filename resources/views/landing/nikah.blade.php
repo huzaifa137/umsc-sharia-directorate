@@ -15,6 +15,14 @@
     @php
         $countryOptions = $countries->pluck('name', 'iso_3166_2')->all();
         $tribes = \App\Support\FormOptions::tribes();
+        $idTypes = \App\Support\FormOptions::foreignIdTypes();
+
+        // Imaams get their masjid and name filled in from their account (read-only).
+        // Every other role keeps the editable fields.
+        $officer = \App\Services\AccessControl::user();
+        $isImaam = \App\Services\AccessControl::role()?->slug === 'imaam';
+        $imamName = \Helper::fullname();
+        $masjidName = $isImaam ? trim((string) ($officer?->mosque_name)) : '';
         $steps = [
             ['title' => 'Groom', 'icon' => 'bx-male'],
             ['title' => 'Bride', 'icon' => 'bx-female'],
@@ -31,13 +39,13 @@
             'groom' => [
                 'Groom' => [
                     'father' => ['status' => 'groomFatherStatus', 'surname' => 'groom_father_surname', 'given' => 'groom_father_given_name', 'nin' => 'groom_father_nin', 'district' => 'groomFatherDistrict', 'tribe' => 'groomFatherTribe'],
-                    'mother' => ['status' => 'groomMotherStatus', 'surname' => 'groom_mother_surname', 'given' => 'groom_mother_given_name', 'maiden' => 'groomMotherMaidenName', 'nin' => 'groomMotherNIN', 'district' => 'groomMotherDistrict'],
+                    'mother' => ['status' => 'groomMotherStatus', 'surname' => 'groom_mother_surname', 'given' => 'groom_mother_given_name', 'nin' => 'groomMotherNIN', 'district' => 'groomMotherDistrict', 'tribe' => 'groomMotherTribe'],
                 ],
             ],
             'bride' => [
                 'Bride' => [
                     'father' => ['status' => 'brideFatherStatus', 'surname' => 'bride_father_surname', 'given' => 'bride_father_given_name', 'nin' => 'brideFatherNIN', 'district' => 'brideFatherDistrict', 'tribe' => 'brideFatherTribe'],
-                    'mother' => ['status' => 'brideMotherStatus', 'surname' => 'bride_mother_surname', 'given' => 'bride_mother_given_name', 'maiden' => 'brideMotherMaidenName', 'nin' => 'brideMotherNIN', 'district' => 'brideMotherDistrict'],
+                    'mother' => ['status' => 'brideMotherStatus', 'surname' => 'bride_mother_surname', 'given' => 'bride_mother_given_name', 'nin' => 'brideMotherNIN', 'district' => 'brideMotherDistrict', 'tribe' => 'brideMotherTribe'],
                 ],
             ],
         ];
@@ -65,9 +73,16 @@
                         <x-form.text :name="$p . '_given_name'" label="Given name" required rule="name" autocomplete="off" />
                         <x-form.date :prefix="$p" label="Date of birth" hint="Both parties must be at least 18." />
                         <x-form.select :name="$p . '_country'" label="Country of nationality" :options="$countryOptions"
-                            value="UG" searchable required placeholder="Select country" />
+                            value="UG" searchable flags required placeholder="Select country" />
+                        {{-- Shown only for non-Ugandans: which document they give instead of a NIN --}}
+                        <x-form.select :name="$p . '_id_type'" label="ID document type" :options="$idTypes" required
+                            placeholder="Select ID document" :show-if="'#' . $p . '_country!=UG'" />
+                        <x-form.text :name="$p . '_id_type_other'" label="Specify the ID document" required
+                            placeholder="e.g. Driving permit" autocomplete="off"
+                            :show-if="'#' . $p . '_id_type=other'" />
                         <x-form.text :name="$s['idField']" :id="$s['idField']" label="National ID number (NIN)"
-                            rule="id" transform="upper" :country="'#' . $p . '_country'" />
+                            rule="id" transform="upper" :country="'#' . $p . '_country'"
+                            :id-type="'#' . $p . '_id_type'" />
                         <x-form.phone :name="$s['phone']" label="Telephone number" :countries="$countries" required />
                         <x-form.text :name="$p . '_email'" label="Email address" type="email" rule="email" icon="bx-envelope" />
                         <x-form.select :name="$p . '_tribe'" label="Tribe" :options="$tribes" searchable addable required
@@ -100,15 +115,10 @@
                                     required :col="4" placeholder="Select status" />
                                 <x-form.text :name="$f['surname']" label="Surname" required rule="name" :col="4" />
                                 <x-form.text :name="$f['given']" label="Given name" required rule="name" :col="4" />
-                                @if ($role === 'mother')
-                                    <x-form.text :name="$f['maiden']" label="Maiden name" rule="name" :col="4" />
-                                @endif
                                 <x-form.text :name="$f['nin']" label="National ID number (NIN)" rule="id" transform="upper"
-                                    :required-if="$alive" :col="4" hint="Required while the parent is alive." />
-                                @if ($role === 'father')
-                                    <x-form.select :name="$f['tribe']" label="Tribe" :options="$tribes" searchable addable
-                                        :required-if="$alive" :col="4" placeholder="Select tribe" />
-                                @endif
+                                    :col="4" hint="Optional. Leave blank if the parent has none." />
+                                <x-form.select :name="$f['tribe']" label="Tribe" :options="$tribes" searchable addable
+                                    :required-if="$alive" :col="4" placeholder="Select tribe" />
                                 <x-form.location :prefix="$f['status'] . '_loc'" :span="4" :col="12" :required="false"
                                     :required-if="$alive" :fields="['district' => $f['district']]" />
                             </x-form.section>
@@ -122,18 +132,19 @@
                 <x-form.section title="Marriage details" subtitle="Dowry, officiating imam and masjid" icon="bx-book-heart">
                     <x-form.select name="dowery_type" id="doweryType" label="Dowry type" :options="['cash' => 'Cash', 'asset' => 'Asset']"
                         required placeholder="Select dowry type" />
-                    <x-form.text name="dowery_specify" id="doweryDetail" label="Dowry details"
-                        placeholder="Choose a dowry type first" />
-                    <x-form.text name="imam_name" label="Imam in charge" :value="\Helper::fullname()" />
-                    <x-form.text name="masjid_name" label="Masjid name" />
+                    <x-form.text name="dowery_specify" id="doweryDetail" label="Dowry details" required rule="dowry"
+                        data-dowry-type="#doweryType" placeholder="Choose a dowry type first" autocomplete="off" />
+                    <x-form.text name="imam_name" label="Imam in charge" :value="$imamName" :readonly="$isImaam" />
+                    <x-form.text name="masjid_name" label="Masjid name" :value="$masjidName"
+                        :readonly="$isImaam && $masjidName !== ''" />
                 </x-form.section>
 
                 @foreach ([1 => "groom's side", 2 => "bride's side"] as $i => $side)
                     <x-form.section :title="'Male witness ' . $i . ' (' . $side . ')'" icon="bx-id-card">
                         <x-form.text :name="'witness' . $i . '_surname'" label="Surname" required rule="name" />
                         <x-form.text :name="'witness' . $i . '_given_name'" label="Given name" required rule="name" />
-                        <x-form.text :name="'witness' . $i . '_nin'" label="National ID number (NIN)" required rule="id"
-                            transform="upper" />
+                        <x-form.text :name="'witness' . $i . '_nin'" label="National ID number (NIN)" rule="id"
+                            transform="upper" hint="Optional." />
                         <x-form.phone :name="'witness' . $i . '_telephone'" label="Telephone number"
                             :countries="$countries" required />
                         <x-form.text :name="'witness' . $i . '_address'" label="Address" required />
@@ -158,22 +169,4 @@
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="{{ asset('js/umsc-form-kit.js') }}?v={{ @filemtime(public_path('js/umsc-form-kit.js')) }}"></script>
-    <script>
-        // Page-specific: the dowry detail hint follows the chosen dowry type.
-        (function () {
-            var type = document.getElementById('doweryType'), detail = document.getElementById('doweryDetail');
-            if (!type || !detail) return;
-            var label = detail.closest('[data-field]').querySelector('.uf-label-text');
-            var apply = function () {
-                var map = {
-                    cash: ['Amount (UGX)', 'e.g. 1,000,000'],
-                    asset: ['Describe the asset', 'e.g. 2 cows and a plot of land']
-                }[type.value] || ['Dowry details', 'Choose a dowry type first'];
-                label.textContent = map[0]; detail.placeholder = map[1];
-            };
-            type.addEventListener('change', apply);
-            if (window.jQuery) window.jQuery(type).on('select2:select', apply);
-            apply();
-        })();
-    </script>
 @endpush

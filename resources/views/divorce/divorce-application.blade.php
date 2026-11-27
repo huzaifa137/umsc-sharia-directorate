@@ -87,7 +87,7 @@
             w1_given_name_placeholder: "Enter Given Name",
             w1_surname_label: "Surname *",
             w1_surname_placeholder: "Enter Surname",
-            w1_nin_label: "NIN *",
+            w1_nin_label: "NIN",
             w1_nin_placeholder: "Enter NIN",
             w1_phone_label: "Telephone *",
             w1_address_label: "Address *",
@@ -95,7 +95,7 @@
             w2_given_name_placeholder: "Enter Given Name",
             w2_surname_label: "Surname *",
             w2_surname_placeholder: "Enter Surname",
-            w2_nin_label: "NIN *",
+            w2_nin_label: "NIN",
             w2_nin_placeholder: "Enter NIN",
             w2_phone_label: "Telephone *",
             w2_address_label: "Address *",
@@ -201,7 +201,7 @@
             w1_given_name_placeholder: "أدخل الاسم الأول",
             w1_surname_label: "اسم العائلة *",
             w1_surname_placeholder: "أدخل اسم العائلة",
-            w1_nin_label: "رقم الهوية الوطنية *",
+            w1_nin_label: "رقم الهوية الوطنية",
             w1_nin_placeholder: "أدخل رقم الهوية الوطنية",
             w1_phone_label: "رقم الهاتف *",
             w1_address_label: "العنوان *",
@@ -209,7 +209,7 @@
             w2_given_name_placeholder: "أدخل الاسم الأول",
             w2_surname_label: "اسم العائلة *",
             w2_surname_placeholder: "أدخل اسم العائلة",
-            w2_nin_label: "رقم الهوية الوطنية *",
+            w2_nin_label: "رقم الهوية الوطنية",
             w2_nin_placeholder: "أدخل رقم الهوية الوطنية",
             w2_phone_label: "رقم الهاتف *",
             w2_address_label: "العنوان *",
@@ -315,7 +315,7 @@
             w1_given_name_placeholder: "Weka Jina la Kwanza",
             w1_surname_label: "Jina la Ukoo *",
             w1_surname_placeholder: "Weka Jina la Ukoo",
-            w1_nin_label: "Namba ya Utambulisho wa Taifa *",
+            w1_nin_label: "Namba ya Utambulisho wa Taifa",
             w1_nin_placeholder: "Weka Namba ya Utambulisho",
             w1_phone_label: "Simu *",
             w1_address_label: "Anwani *",
@@ -323,7 +323,7 @@
             w2_given_name_placeholder: "Weka Jina la Kwanza",
             w2_surname_label: "Jina la Ukoo *",
             w2_surname_placeholder: "Weka Jina la Ukoo",
-            w2_nin_label: "Namba ya Utambulisho wa Taifa *",
+            w2_nin_label: "Namba ya Utambulisho wa Taifa",
             w2_nin_placeholder: "Weka Namba ya Utambulisho",
             w2_phone_label: "Simu *",
             w2_address_label: "Anwani *",
@@ -1163,14 +1163,14 @@
                                 border:1px solid rgba(255,255,255,0.08);">
 
                                     <label style="font-size:11px; color:rgba(255,255,255,0.9); font-weight:600;" data-i18n="{{ $field }}_label">
-                                        {{ ucfirst(str_replace('_',' ',$field)) }} *
+                                        {{ ucfirst(str_replace('_',' ',$field)) }}{{ str_ends_with($field, '_nin') ? '' : ' *' }}
                                     </label>
 
                                     <input type="text"
                                         name="{{ $field }}"
                                         placeholder="{{ $placeholdersW1[$field] }}"
                                         style="{{ $fieldStyle }}"
-                                        data-required="true"
+                                        @if (!str_ends_with($field, '_nin')) data-required="true" @endif
                                         data-i18n="{{ $field }}_placeholder">
                                 </div>
                             @endforeach
@@ -1189,7 +1189,7 @@
                                 border:1px solid rgba(255,255,255,0.08);">
 
                                     <label style="font-size:11px; color:rgba(255,255,255,0.9); font-weight:600;" data-i18n="{{ $field }}_label">
-                                        {{ ucfirst(str_replace('_',' ',$field)) }} *
+                                        {{ ucfirst(str_replace('_',' ',$field)) }}{{ str_ends_with($field, '_nin') ? '' : ' *' }}
                                     </label>
 
                                     @if ($field === 'w1_phone')
@@ -1256,14 +1256,14 @@
                                 border:1px solid rgba(255,255,255,0.08);">
 
                                     <label style="font-size:11px; color:rgba(255,255,255,0.9); font-weight:600;" data-i18n="{{ $field }}_label">
-                                        {{ ucfirst(str_replace('_',' ',$field)) }} *
+                                        {{ ucfirst(str_replace('_',' ',$field)) }}{{ str_ends_with($field, '_nin') ? '' : ' *' }}
                                     </label>
 
                                     <input type="text"
                                         name="{{ $field }}"
                                         placeholder="{{ $placeholdersW2[$field] }}"
                                         style="{{ $fieldStyle }}"
-                                        data-required="true"
+                                        @if (!str_ends_with($field, '_nin')) data-required="true" @endif
                                         data-i18n="{{ $field }}_placeholder">
                                 </div>
                             @endforeach
@@ -1282,7 +1282,7 @@
                                 border:1px solid rgba(255,255,255,0.08);">
 
                                     <label style="font-size:11px; color:rgba(255,255,255,0.9); font-weight:600;" data-i18n="{{ $field }}_label">
-                                        {{ ucfirst(str_replace('_',' ',$field)) }} *
+                                        {{ ucfirst(str_replace('_',' ',$field)) }}{{ str_ends_with($field, '_nin') ? '' : ' *' }}
                                     </label>
 
                                     @if ($field === 'w2_phone')
