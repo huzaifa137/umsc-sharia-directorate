@@ -105,6 +105,7 @@
     <script>
         window.appLocale = "{{ app()->getLocale() }}";
     </script>
+    @stack('styles')
 </head>
 
 <body class="umsc-app">

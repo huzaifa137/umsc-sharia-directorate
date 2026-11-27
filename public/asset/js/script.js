@@ -81393,7 +81393,7 @@ function initializeNavigation() {
   const nextBtn = document.getElementById("nextBtn")
   const saveExitBtn = document.getElementById("saveExitBtn")
   const submitBtn = document.getElementById("submitBtn")
-  const navItems = document.querySelectorAll(".nav-item")
+  const navItems = document.querySelectorAll(".nk-form .nav-item")
   const editBtns = document.querySelectorAll(".edit-btn")
 
   prevBtn.addEventListener("click", () => {
@@ -81498,7 +81498,7 @@ function navigateToStep(step) {
   }
 
   // Update navigation
-  document.querySelectorAll(".nav-item").forEach((item, index) => {
+  document.querySelectorAll(".nk-form .nav-item").forEach((item, index) => {
     item.classList.toggle("active", index + 1 === step)
   })
 
@@ -81533,7 +81533,7 @@ function updateProgress() {
   document.getElementById("progressFill").style.width = progress + "%"
 
   // Update step indicators
-  document.querySelectorAll(".step").forEach((step, index) => {
+  document.querySelectorAll(".nk-form .step").forEach((step, index) => {
     if (index + 1 < currentStep) {
       step.classList.add("completed")
       step.classList.remove("active")

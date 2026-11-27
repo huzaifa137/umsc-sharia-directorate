@@ -1,16 +1,13 @@
-<!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ Helper::app_name() }} - SHARIA</title>
-    <link rel="stylesheet" href="{{ asset('asset/css/styles.css') }}">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/favicon/favicon.ico') }}" />
+{{-- Nikah application, rendered inside the staff shell (sidebar + top bar).
+     The form markup and its step logic (public/asset/js/script.js) are unchanged;
+     the legacy page stylesheet is loaded scoped under .nk-form so it cannot leak
+     into the shell. See public/css/umsc-nikah-form.css. --}}
 
+@push('styles')
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ asset('css/umsc-nikah-form.css') }}?v={{ @filemtime(public_path('css/umsc-nikah-form.css')) }}">
     <style>
         .select2-container--default .select2-selection--single {
             padding: 14px 16px;
@@ -172,25 +169,20 @@
             }
         }
     </style>
-</head>
+@endpush
 
-<body class="umsc-form umsc-nikah">
-    <!-- SweetAlert2 CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <!-- Add this in the <head> section of your HTML to use Font Awesome icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+@section('content')
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <x-ui.page-header title="Nikah application"
+            subtitle="Register a marriage: groom, bride, parents, witnesses and photographs."
+            :crumbs="['Dashboard' => route('user.dashboard'), 'Nikah' => route('nikah.dashboard'), 'New application' => null]" />
 
-    <div class="container">
-        <header class="header">
-            <div class="header-top">
-                <div class="header-branding">
-                    <img src="{{ asset('asset/images/logo.png') }}" alt="UMSC Logo" class="logo">
-                    <div class="header-text">
-                        <h1 data-i18n="header.title">Uganda Muslim Supreme Council</h1>
-                        <h2 data-i18n="header.subtitle">Directorate of Sharia </h2>
-                    </div>
+        <div class="nk-form">
+            <div class="nk-toolbar">
+                <div class="nk-appid">
+                    <span data-i18n="header.appId">Application ID:</span>
+                    <b id="applicationId">{{ Helper::generateApplicationId() }}</b>
                 </div>
-
                 <div class="language-selector">
                     <button class="lang-btn active" data-lang="en" title="English">
                         <span class="flag-icon"></span>
@@ -206,20 +198,6 @@
                     </button>
                 </div>
             </div>
-            <div class="app-id-bar">
-                <div class="app-id-left">
-                    <span data-i18n="header.appId">Application ID:</span>
-                    <span id="applicationId">
-                        {{ Helper::generateApplicationId() }}
-                    </span>
-                </div>
-
-                <a href="{{ url('users/dashboard') }}" class="btn btn-dashboard backToDashboard"
-                    style="text-decoration: none;">
-                    <i class="fas fa-arrow-left"></i> Back to Dashboard
-                </a>
-            </div>
-        </header>
 
         <!-- Progress Bar -->
         <div class="progress-container">
@@ -456,8 +434,7 @@
                                 </div>
                             </div>
 
-                            <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-                            <script>
+                                                        <script>
                                 $(document).ready(function () {
 
                                     $('#groomTribe').attr('required', true);
@@ -1900,10 +1877,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 </form>
             </main>
         </div>
+        </div>{{-- /.nk-form --}}
     </div>
+@endsection
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+@push('scripts')
+        <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
     <script>
         $(document).ready(function () {
@@ -1987,9 +1966,5 @@ document.addEventListener("DOMContentLoaded", () => {
     </script>
 
     <script src="{{ asset('asset/js/script.js') }}"></script>
-    {{-- Form skin: loaded last so it wins over the page-level <style> block in the head --}}
-    <link rel="stylesheet" href="{{ asset('css/umsc-forms.css') }}">
-    <script src="{{ asset('js/umsc-forms.js') }}"></script>
-</body>
 
-</html>
+@endpush

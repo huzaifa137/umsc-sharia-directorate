@@ -48,6 +48,8 @@
 <script src="{{ asset('js/umsc-app.js') }}"></script>
 <script src="{{ asset('js/umsc-ui.js') }}"></script>
 
+@stack('scripts')
+
 </body>
 
 </html>

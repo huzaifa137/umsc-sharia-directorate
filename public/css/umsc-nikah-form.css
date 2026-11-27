@@ -1,0 +1,1799 @@
+/* GENERATED: legacy form sheet + form skin, scoped under .nk-form so they cannot leak into the app shell. */
+.nk-form, .nk-form * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.nk-form {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: #f7f9fb;
+  color: #333;
+  line-height: 1.6;
+}
+
+.nk-form .container {
+  max-width: 1400px;
+  margin: 0 auto;
+  background-color: #fff;
+  min-height: 100vh;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+}
+
+/* Enhanced professional header with better layout */
+.nk-form .header {
+  background: linear-gradient(135deg, #1e5128 0%, #2d6a3b 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.nk-form .header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 40px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.nk-form .header-branding {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.nk-form .logo {
+  width: 70px;
+  height: 70px;
+  border-radius: 12px;
+  background-color: white;
+  padding: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.nk-form .header-text h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  letter-spacing: -0.5px;
+}
+
+.nk-form .header-text h2 {
+  font-size: 16px;
+  font-weight: 500;
+  opacity: 0.95;
+}
+
+/* Language selector with flags and modern styling */
+.nk-form .language-selector {
+  display: flex;
+  gap: 8px;
+  background-color: rgba(255, 255, 255, 0.15);
+  padding: 6px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.nk-form .lang-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background-color: transparent;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.nk-form .lang-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.nk-form .lang-btn.active {
+  background-color: white;
+  color: #1e5128;
+  border-color: white;
+}
+
+.nk-form .flag-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.nk-form .lang-text {
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.nk-form .app-id-bar {
+  padding: 12px 40px;
+  background-color: rgba(0, 0, 0, 0.1);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Progress Bar */
+.nk-form .progress-container {
+  background-color: #fff;
+  padding: 30px 40px 20px;
+  border-bottom: 1px solid #e8ecef;
+}
+
+.nk-form .progress-bar {
+  width: 100%;
+  height: 8px;
+  background-color: #e8ecef;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 25px;
+}
+
+.nk-form .progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1e5128 0%, #2d6a3b 100%);
+  width: 16.66%;
+  transition: width 0.4s ease;
+  box-shadow: 0 0 10px rgba(30, 81, 40, 0.3);
+}
+
+.nk-form .progress-steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.nk-form .step {
+  flex: 1;
+  text-align: center;
+  cursor: pointer;
+}
+
+.nk-form .step-number {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #e8ecef;
+  color: #666;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 8px;
+  font-weight: 700;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.nk-form .step.active .step-number,
+.nk-form .step.completed .step-number {
+  background-color: #1e5128;
+  color: white;
+  border-color: #1e5128;
+  box-shadow: 0 4px 12px rgba(30, 81, 40, 0.3);
+}
+
+.nk-form .step-label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+.nk-form .step.active .step-label {
+  color: #1e5128;
+  font-weight: 700;
+}
+
+/* Main Content Layout */
+.nk-form .main-content {
+  display: flex;
+  min-height: calc(100vh - 300px);
+}
+
+/* Sidebar */
+.nk-form .sidebar {
+  width: 260px;
+  background: linear-gradient(180deg, #fafbfc 0%, #f5f7f9 100%);
+  border-right: 1px solid #e8ecef;
+  padding: 20px 0;
+}
+
+/* Certificate preview sidebar actions (placed on the landing form) */
+.nk-form .certificate-sidebar-actions {
+  padding: 0 20px;
+}
+.nk-form .certificate-sidebar-actions .card {
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(15, 40, 20, 0.06);
+}
+.nk-form .certificate-sidebar-actions .card .card-body {
+  padding: 16px;
+}
+.nk-form .certificate-sidebar-actions .btn {
+  border-radius: 8px;
+}
+.nk-form .certificate-sidebar-actions .small {
+  padding: 0 8px;
+  color: #6b7280;
+}
+
+.nk-form .nav-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.nk-form .nav-item {
+  padding: 16px 28px;
+  text-decoration: none;
+  color: #555;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  border-left: 3px solid transparent;
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+.nk-form .nav-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 0;
+  background-color: #1e5128;
+  transition: height 0.25s ease;
+}
+
+.nk-form .nav-item:hover {
+  background-color: rgba(30, 81, 40, 0.08);
+  color: #1e5128;
+}
+
+.nk-form .nav-item.active {
+  background-color: rgba(30, 81, 40, 0.12);
+  color: #1e5128;
+}
+
+.nk-form .nav-item.active::before {
+  height: 100%;
+}
+
+/* Modern form styling inspired by reference image */
+.nk-form .form-content {
+  flex: 1;
+  padding: 40px 50px;
+  background-color: #fefefe;
+}
+
+.nk-form .form-section {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nk-form .form-section.active {
+  display: block;
+}
+
+.nk-form .section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e5128;
+  margin-bottom: 30px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid #1e5128;
+  letter-spacing: 0.3px;
+}
+
+.nk-form .subsection-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2d6a3b;
+  margin: 32px 0 24px;
+  padding-left: 12px;
+  border-left: 4px solid #2d6a3b;
+}
+
+.nk-form .info-text {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 20px;
+  font-style: italic;
+}
+
+.nk-form .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-bottom: 24px;
+}
+
+.nk-form .form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.nk-form .form-group label {
+  font-size: 16px; /* Increased from 14px for better readability */
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 10px;
+  letter-spacing: 0.2px;
+}
+
+/* Added required asterisk styling */
+.nk-form .required {
+  color: #e74c3c;
+  margin-left: 2px;
+  font-weight: 700;
+}
+
+/* Error styling */
+.nk-form .field-error {
+  color: #e74c3c;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.nk-form .error-tooltip {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  background: #e74c3c;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  box-shadow: 0 6px 14px rgba(231, 76, 60, 0.2);
+  z-index: 20;
+  white-space: nowrap;
+}
+
+/* Enhanced input styling matching reference design */
+.nk-form .form-group input[type="text"],
+.nk-form .form-group input[type="email"],
+.nk-form .form-group input[type="tel"],
+.nk-form .form-group input[type="number"],
+.nk-form .form-group select {
+  padding: 14px 16px;
+  border: 2px solid #e1e8ed;
+  border-radius: 10px;
+  font-size: 16px; /* Increased from 15px for better readability */
+  color: #2c3e50;
+  background-color: #f8fafb;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.nk-form .form-group input::placeholder {
+  color: #95a5a6;
+  font-weight: 400;
+}
+
+.nk-form .form-group input:focus,
+.nk-form .form-group select:focus {
+  outline: none;
+  border-color: #1e5128;
+  background-color: #fff;
+  box-shadow: 0 0 0 4px rgba(30, 81, 40, 0.08);
+  transform: translateY(-1px);
+}
+
+.nk-form .form-group input:hover,
+.nk-form .form-group select:hover {
+  border-color: #2d6a3b;
+}
+
+.nk-form .form-group select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%231e5128' d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  appearance: none;
+}
+
+.nk-form .date-inputs {
+  display: grid;
+  grid-template-columns: 90px 1fr 110px;
+  gap: 12px;
+}
+
+.nk-form .date-inputs input,
+.nk-form .date-inputs select {
+  padding: 14px 16px;
+  border: 2px solid #e1e8ed;
+  border-radius: 10px;
+  font-size: 15px;
+  background-color: #f8fafb;
+  font-weight: 500;
+}
+
+/* Photo Upload */
+.nk-form .photo-upload-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-top: 30px;
+}
+
+.nk-form .photo-upload-box h4 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: #2c3e50;
+}
+
+.nk-form .upload-area {
+  position: relative;
+  border: 2px dashed #cbd5e0;
+  border-radius: 16px;
+  padding: 50px 30px;
+  text-align: center;
+  background: linear-gradient(135deg, #f8fafb 0%, #f0f4f7 100%);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nk-form .upload-area:hover {
+  border-color: #1e5128;
+  background: linear-gradient(135deg, #f5f9f5 0%, #e8f5e9 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(30, 81, 40, 0.12);
+}
+
+.nk-form .upload-area input[type="file"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.nk-form .upload-placeholder {
+  pointer-events: none;
+}
+
+.nk-form .upload-placeholder svg {
+  color: #1e5128;
+  margin-bottom: 16px;
+  opacity: 0.7;
+}
+
+.nk-form .upload-placeholder p {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 6px;
+}
+
+.nk-form .upload-placeholder span {
+  font-size: 13px;
+  color: #7f8c8d;
+  font-weight: 500;
+}
+
+.nk-form .photo-preview {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* Review Section */
+.nk-form .review-section {
+  background: linear-gradient(135deg, #fafbfc 0%, #f5f7f9 100%);
+  border: 2px solid #e8ecef;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+  transition: all 0.3s ease;
+}
+
+.nk-form .review-section:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.nk-form .review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid #e8ecef;
+}
+
+.nk-form .review-header h4 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1e5128;
+}
+
+.nk-form .edit-btn {
+  padding: 8px 20px;
+  background-color: white;
+  border: 2px solid #1e5128;
+  color: #1e5128;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.nk-form .edit-btn:hover {
+  background-color: #1e5128;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(30, 81, 40, 0.2);
+}
+
+.nk-form .review-content {
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.nk-form .review-item {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.nk-form .review-label {
+  font-weight: 700;
+  min-width: 200px;
+  color: #555;
+}
+
+.nk-form .review-value {
+  color: #2c3e50;
+  font-weight: 500;
+}
+
+/* Enhanced navigation buttons with modern styling */
+.nk-form .form-navigation {
+  display: flex;
+  gap: 16px;
+  margin-top: 50px;
+  padding-top: 35px;
+  border-top: 2px solid #e8ecef;
+}
+
+.nk-form .btn {
+  padding: 14px 32px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.3px;
+}
+
+.nk-form .btn-primary {
+  background: linear-gradient(135deg, #1e5128 0%, #2d6a3b 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(30, 81, 40, 0.25);
+}
+
+.nk-form .btn-primary:hover {
+  background: linear-gradient(135deg, #163d1f 0%, #1e5128 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(30, 81, 40, 0.35);
+}
+
+.nk-form .btn-secondary {
+  background-color: #e8ecef;
+  color: #2c3e50;
+  border: 2px solid #e8ecef;
+}
+
+.nk-form .btn-secondary:hover {
+  background-color: #d5dde3;
+  transform: translateY(-1px);
+}
+
+.nk-form .btn-outline {
+  background-color: white;
+  color: #1e5128;
+  border: 2px solid #1e5128;
+}
+
+.nk-form .btn-outline:hover {
+  background-color: #f5f9f5;
+  transform: translateY(-1px);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .nk-form .main-content {
+    flex-direction: column;
+  }
+
+  .nk-form .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #e8ecef;
+    padding: 0;
+  }
+
+  .nk-form .nav-menu {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding: 10px 0;
+  }
+
+  .nk-form .nav-menu::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .nk-form .nav-menu::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+
+  .nk-form .nav-menu::-webkit-scrollbar-thumb {
+    background: #1e5128;
+    border-radius: 4px;
+  }
+
+  .nk-form .nav-item {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 12px 20px;
+    border-left: none;
+    border-bottom: 3px solid transparent;
+    font-size: 12px;
+  }
+
+  .nk-form .nav-item::before {
+    display: none;
+  }
+
+  .nk-form .nav-item.active {
+    border-left: none;
+    border-bottom-color: #1e5128;
+    background-color: rgba(30, 81, 40, 0.12);
+  }
+
+  .nk-form .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .nk-form .photo-upload-container {
+    grid-template-columns: 1fr;
+  }
+
+  .nk-form .progress-steps {
+    flex-wrap: wrap;
+  }
+
+  .nk-form .step {
+    min-width: 100px;
+  }
+}
+
+@media (max-width: 640px) {
+  .nk-form .header-top {
+    flex-direction: column;
+    gap: 20px;
+    padding: 16px 20px;
+  }
+
+  .nk-form .header-branding {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .nk-form .header-text h1 {
+    font-size: 20px; /* Reduced for mobile */
+  }
+
+  .nk-form .header-text h2 {
+    font-size: 14px; /* Reduced for mobile */
+  }
+
+  .nk-form .logo {
+    width: 60px;
+    height: 60px;
+  }
+
+  .nk-form .form-content {
+    padding: 20px 16px; /* Reduced padding for mobile */
+  }
+
+  .nk-form .form-row {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .nk-form .section-title {
+    font-size: 18px; /* Adjusted for mobile */
+  }
+
+  .nk-form .nav-item {
+    font-size: 11px;
+    padding: 10px 16px;
+  }
+}
+
+
+
+
+/* Inheritance Form Specific Styles */
+.nk-form .property-section {
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    background: #f9f9f9;
+}
+
+.nk-form .property-item {
+    background: white;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    border-left: 4px solid #1e5128;
+}
+
+.nk-form .property-item h5 {
+    margin-top: 0;
+    color: #1e5128;
+    font-weight: 600;
+}
+
+.nk-form .remove-property-btn {
+    background: #e74c3c !important;
+    color: white !important;
+    border: none !important;
+    padding: 2px 8px !important;
+    border-radius: 3px !important;
+    cursor: pointer !important;
+    font-size: 16px !important;
+}
+
+.nk-form .file-upload-box {
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    padding: 30px;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.nk-form .file-upload-box:hover {
+    border-color: #1e5128;
+    background: #f9fff9;
+}
+
+.nk-form .uploaded-file {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.nk-form .uploaded-file i {
+    font-size: 48px;
+    color: #e74c3c;
+}
+
+.nk-form .shares-preview {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    border-left: 4px solid #1e5128;
+}
+
+.nk-form .share-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #e1e8ed;
+}
+
+.nk-form .share-item:last-child {
+    border-bottom: none;
+}
+
+.nk-form .share-label {
+    font-weight: 600;
+    color: #1e5128;
+}
+
+.nk-form .share-value {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+/* Shariah Calculation Display */
+.nk-form .calculation-results {
+    background: #e8f5e9;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.nk-form .calculation-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+}
+
+.nk-form .calculation-notes {
+    font-style: italic;
+    color: #666;
+    font-size: 14px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #ccc;
+}
+
+
+
+/* Guardianship Form Specific Styles */
+/* Guardianship Form Specific Styles */
+.nk-form .document-upload-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.nk-form .document-upload-box {
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+    padding: 20px;
+    background: #f9f9f9;
+}
+
+.nk-form .document-upload-box h5 {
+    margin-top: 0;
+    color: #1e5128;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.nk-form .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.nk-form .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.nk-form .checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+}
+
+/* Home assessment box */
+.nk-form .home-assessment-box {
+    background: #e8f5e9;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+    border-left: 4px solid #1e5128;
+}
+
+/* Shariah verification highlight */
+.nk-form .shariah-verification-box {
+    background: #fff8e1;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+    border-left: 4px solid #ffb300;
+}
+
+/* Witness section */
+.nk-form .witness-section {
+    background: #f3e5f5;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+/* Age calculator display */
+.nk-form .age-calculator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.nk-form .age-result {
+    background: #1e5128;
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+/* Relationship visualizer */
+.nk-form .relationship-visualizer {
+    background: #e3f2fd;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.nk-form .relationship-path {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+}
+
+.nk-form .relationship-path span {
+    padding: 3px 8px;
+    background: white;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+}
+
+/* Power restrictions warning */
+.nk-form .power-warning {
+    background: #ffebee;
+    color: #c62828;
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 10px;
+    font-size: 14px;
+    border-left: 4px solid #c62828;
+}
+
+/* Monitoring schedule */
+.nk-form .monitoring-schedule {
+    background: #e0f2f1;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.nk-form .schedule-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed #ccc;
+}
+
+.nk-form .schedule-item:last-child {
+    border-bottom: none;
+}
+
+/* Financial summary */
+.nk-form .financial-summary {
+    background: #f5f5f5;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.nk-form .financial-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.nk-form .financial-total {
+    font-weight: 700;
+    color: #1e5128;
+    font-size: 16px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .nk-form .document-upload-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .nk-form .checkbox-group {
+        flex-direction: column;
+    }
+    
+    .nk-form .relationship-visualizer {
+        overflow-x: auto;
+    }
+}
+
+
+
+
+/* Convert Form Specific Styles */
+.nk-form .shahadah-box {
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+    text-align: center;
+    border-left: 6px solid #1e5128;
+    box-shadow: 0 4px 12px rgba(30, 81, 40, 0.1);
+}
+
+.nk-form .shahadah-box h4 {
+    color: #1e5128;
+    margin-bottom: 15px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.nk-form .shahadah-box p:first-of-type {
+    font-size: 26px;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 15px;
+    line-height: 1.4;
+}
+
+.nk-form .shahadah-box p:last-of-type {
+    font-style: italic;
+    color: #666;
+    font-size: 16px;
+}
+
+/* Convert type indicators */
+.nk-form .convert-type-badge {
+    display: inline-block;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-left: 10px;
+}
+
+.nk-form .badge-new {
+    background: #4caf50;
+    color: white;
+}
+
+.nk-form .badge-revert {
+    background: #2196f3;
+    color: white;
+}
+
+.nk-form .badge-minor {
+    background: #ff9800;
+    color: white;
+}
+
+/* Learning priorities grid */
+.nk-form .learning-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.nk-form .learning-item {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #1e5128;
+}
+
+.nk-form .learning-item h5 {
+    margin-top: 0;
+    color: #1e5128;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+/* Support needs indicators */
+.nk-form .support-needs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.nk-form .support-tag {
+    background: #e3f2fd;
+    color: #1565c0;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.nk-form .support-tag.urgent {
+    background: #ffebee;
+    color: #c62828;
+}
+
+/* Conversion timeline */
+.nk-form .conversion-timeline {
+    position: relative;
+    padding-left: 30px;
+    margin: 20px 0;
+}
+
+.nk-form .timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #ddd;
+}
+
+.nk-form .timeline-item:last-child {
+    border-bottom: none;
+}
+
+.nk-form .timeline-dot {
+    position: absolute;
+    left: -30px;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    background: #1e5128;
+    border-radius: 50%;
+}
+
+.nk-form .timeline-date {
+    font-weight: 600;
+    color: #1e5128;
+    margin-bottom: 5px;
+}
+
+/* Arabic calligraphy style */
+.nk-form .arabic-calligraphy {
+    font-family: 'Traditional Arabic', 'Scheherazade', serif;
+    font-size: 22px;
+    text-align: right;
+    direction: rtl;
+    color: #2c3e50;
+    padding: 15px;
+    background: #f5f5f5;
+    border-radius: 8px;
+    margin: 15px 0;
+}
+
+/* Welcome message for new converts */
+.nk-form .welcome-message {
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    border-radius: 12px;
+    padding: 25px;
+    margin: 20px 0;
+    border-left: 6px solid #1e5128;
+}
+
+.nk-form .welcome-message h4 {
+    color: #1e5128;
+    margin-bottom: 15px;
+}
+
+.nk-form .welcome-message p {
+    margin-bottom: 10px;
+    line-height: 1.6;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .nk-form .shahadah-box p:first-of-type {
+        font-size: 20px;
+    }
+    
+    .nk-form .learning-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .nk-form .arabic-calligraphy {
+        font-size: 18px;
+    }
+}
+
+/* Certificate preview styling */
+.nk-form .certificate-preview {
+    background: white;
+    border: 2px solid #1e5128;
+    border-radius: 8px;
+    padding: 30px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.nk-form .certificate-preview h3 {
+    color: #1e5128;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #1e5128;
+    padding-bottom: 10px;
+}
+
+/* Progress indicators for converts */
+.nk-form .progress-indicator {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+    position: relative;
+}
+
+.nk-form .progress-step {
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+.nk-form .progress-step .step-circle {
+    width: 40px;
+    height: 40px;
+    background: #ddd;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    color: white;
+    font-weight: bold;
+}
+
+.nk-form .progress-step.active .step-circle {
+    background: #1e5128;
+}
+
+.nk-form .progress-step.completed .step-circle {
+    background: #4caf50;
+}
+/* ==========================================================================
+   UMSC Directorate of Sharia: application forms (Patch 8)
+
+   Used by the six application forms. Loaded after the form markup, so it wins
+   over the page-level \3c style> blocks that still sit inside each form.
+   The forms keep their own step logic and submit handlers; this sheet only
+   changes how they look. Hooks added by umsc-forms.js:
+     .uf-wrap .uf-rail .uf-pane .uf-pane__head .uf-panel .uf-actions
+     .uf-steps .uf-progress .uf-note .uf-field, [data-uf] on .step-indicator
+
+   Same tokens as umsc-app.css and umsc-ui.css. Logical properties throughout,
+   so Arabic (RTL) mirrors without a second stylesheet.
+   ========================================================================== */
+
+.nk-form {
+    --g9: #0a3320;
+    --g8: #0d4a2c;
+    --g7: #136a3b;
+    --g6: #178a4a;
+    --gold: #c9a500;
+    --gold-soft: #e6c93a;
+    --ink: #14241b;
+    --text: #2c3b33;
+    --muted: #66756c;
+    --line: #e1e6e3;
+    --line-2: #cfd6d2;
+    --canvas: #f3f5f4;
+    --ok-bg: #e7f3ec;
+    --bad: #a8322a;
+    --bad-bg: #fbe9e7;
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --arabic: 'Amiri', 'Noto Naskh Arabic', serif;
+    --bar-h: 62px;
+
+    margin: 0;
+    background: var(--canvas);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+[dir="rtl"] .nk-form { font-family: var(--arabic), var(--sans); }
+.nk-form :focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 2px; }
+
+.nk-form .uf-skip { position: absolute; inset-inline-start: 12px; top: -64px; z-index: 200; padding: 9px 14px; background: #fff; color: var(--ink); border-radius: 6px; font: 600 .85rem var(--sans); text-decoration: none; }
+.nk-form .uf-skip:focus { top: 10px; }
+
+/* ---------- Top bar ---------- */
+.nk-form .uf-page { min-height: 100vh; }
+.nk-form .uf-bar {
+    position: sticky; top: 0; z-index: 60;
+    display: flex; align-items: center; gap: 20px;
+    min-height: var(--bar-h); padding: 0 clamp(16px, 3vw, 32px);
+    background: var(--g9); color: #fff;
+    box-shadow: inset 0 -2px 0 rgba(230, 201, 58, .55);
+}
+.nk-form .uf-bar__brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; min-width: 0; }
+.nk-form .uf-bar__crest { width: 36px; height: 36px; padding: 3px; border-radius: 8px; background: #fff; object-fit: contain; flex: none; }
+.nk-form .uf-bar__name { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.nk-form .uf-bar__name strong { font: 600 1rem var(--serif); color: #fff; white-space: nowrap; }
+.nk-form .uf-bar__name span { font: 400 .74rem var(--sans); color: #9fc0ad; margin-top: 2px; }
+.nk-form [dir="rtl"] .uf-bar__name strong { font-family: var(--arabic); font-size: 1.1rem; }
+
+.nk-form .uf-bar__docket { margin-inline: auto; display: flex; align-items: baseline; gap: 10px; padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 6px; white-space: nowrap; }
+.nk-form .uf-bar__docket span { font: 400 .74rem var(--sans); color: #9fc0ad; }
+.nk-form .uf-bar__docket b { font: 600 .92rem var(--sans); letter-spacing: .02em; color: #fff; font-variant-numeric: tabular-nums; }
+
+.nk-form .uf-bar__tools { display: flex; align-items: center; gap: 16px; flex: none; }
+.nk-form .language-selector { display: inline-flex; gap: 0; padding: 2px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 7px; direction: ltr; flex-direction: row !important; }
+.nk-form .lang-btn {
+    all: unset; box-sizing: border-box; cursor: pointer;
+    padding: 5px 11px; border-radius: 5px;
+    font: 500 .8rem/1.2 var(--sans); color: #cfe3d7; white-space: nowrap;
+}
+.nk-form .lang-btn[lang="ar"] { font-family: var(--arabic), var(--sans); font-size: .95rem; line-height: 1.1; }
+.nk-form .lang-btn:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+.nk-form .lang-btn.active { background: #fff; color: var(--g9); font-weight: 600; }
+.nk-form .lang-btn:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 1px; }
+.nk-form .uf-exit { display: inline-flex; align-items: center; gap: 6px; color: #cfe3d7; font: 500 .85rem var(--sans); text-decoration: none; white-space: nowrap; }
+.nk-form .uf-exit:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.nk-form .uf-exit i { font-size: 1.1rem; }
+.nk-form [dir="rtl"] .uf-exit i { transform: scaleX(-1); }
+
+/* ---------- Two-pane workspace (Divorce, Guardianship, Inheritance, Convert) ---------- */
+.nk-form .uf-wrap {
+    display: grid !important;
+    grid-template-columns: minmax(290px, 350px) minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 44px);
+    max-width: 1340px; margin: 0 auto;
+    padding: 0 clamp(16px, 3vw, 32px);
+    min-height: calc(100vh - var(--bar-h)) !important;
+    background: transparent !important;
+    font-family: var(--sans) !important;
+}
+
+/* Left rail */
+.nk-form .uf-rail {
+    flex: none !important; position: sticky; top: var(--bar-h); align-self: start;
+    max-height: calc(100vh - var(--bar-h));
+    padding: 34px 0 32px !important; overflow-y: auto;
+    background: transparent !important; border: 0 !important;
+}
+.nk-form .uf-rail__head { position: static !important; padding: 0 !important; background: transparent !important; }
+.nk-form .uf-rail h1 {
+    margin: 0 0 6px !important; font: 600 1.5rem/1.2 var(--serif) !important;
+    letter-spacing: -.01em !important; color: var(--ink) !important;
+}
+[dir="rtl"] .nk-form .uf-rail h1 { font-family: var(--arabic) !important; letter-spacing: 0 !important; font-size: 1.7rem !important; }
+.nk-form .uf-rail__head > p {
+    margin: 0 0 24px !important; font: 400 .88rem/1.5 var(--sans) !important; color: var(--muted) !important;
+}
+
+/* Progress: a thin line and one sentence, not a card */
+.nk-form .uf-progress {
+    margin: 0 0 28px !important; padding: 0 !important; background: transparent !important;
+    border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+.nk-form .uf-progress > div:first-child { margin: 0 0 10px !important; align-items: baseline !important; }
+.nk-form .uf-progress span {
+    font: 500 .82rem var(--sans) !important; color: var(--muted) !important;
+    text-transform: none !important; letter-spacing: 0 !important;
+}
+.nk-form .uf-progress #progressPercentage {
+    font: 600 .95rem var(--sans) !important; color: var(--ink) !important; font-variant-numeric: tabular-nums;
+}
+.nk-form .uf-progress div:has(> #progressBar) {
+    height: 4px !important; margin: 0 !important; border-radius: 99px !important; background: var(--line) !important; overflow: hidden;
+}
+.nk-form .uf-progress #progressBar { background: var(--g7) !important; border-radius: 99px !important; }
+.nk-form .uf-progress #completedSteps {
+    margin: 9px 0 0 !important; text-align: start !important;
+    font: 400 .8rem var(--sans) !important; color: var(--muted) !important;
+}
+
+/* Step list: a vertical register with a connecting rule */
+.nk-form .uf-steps { position: relative; display: flex !important; flex-direction: column; gap: 0 !important; }
+.nk-form .uf-steps::before {
+    content: ""; position: absolute; inset-inline-start: 13px; top: 26px; bottom: 26px; width: 2px;
+    background: var(--line); z-index: 0;
+}
+.nk-form .uf-steps .step-indicator {
+    position: relative; z-index: 1;
+    display: flex !important; align-items: center; gap: 14px !important;
+    padding: 10px 0 !important; margin: 0;
+    background: transparent !important; border: 0 !important; border-radius: 0 !important;
+    box-shadow: none !important; transform: none !important; opacity: 1 !important;
+    transition: none !important; min-height: 0;
+}
+.nk-form .uf-steps .step-indicator > .step-number,
+.nk-form .uf-steps .step-indicator > .step-icon,
+.nk-form .uf-steps .step-indicator > .step-status { display: none !important; }
+.nk-form .uf-steps .step-indicator::before {
+    content: attr(data-step);
+    flex: none; width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: #fff; border: 2px solid var(--line-2); color: var(--muted);
+    font: 600 .76rem var(--sans); font-variant-numeric: tabular-nums;
+}
+.nk-form .uf-steps .step-indicator > div:not(.step-number):not(.step-icon):not(.step-status) {
+    display: flex !important; flex-direction: column; flex: 1; min-width: 0;
+}
+.nk-form .uf-steps .step-indicator > div > div:first-child {
+    order: 2; margin: 1px 0 0 !important; font: 400 .74rem/1.3 var(--sans) !important; color: var(--muted) !important;
+}
+.nk-form .uf-steps .step-indicator > div > div:nth-child(2) {
+    order: 1; margin: 0 !important; font: 500 .9rem/1.3 var(--sans) !important; color: var(--text) !important;
+}
+.nk-form .uf-steps .step-indicator[data-uf="current"]::before { background: var(--g7); border-color: var(--g7); color: #fff; }
+.nk-form .uf-steps .step-indicator[data-uf="current"] > div > div:nth-child(2) { color: var(--ink) !important; font-weight: 600 !important; }
+.nk-form .uf-steps .step-indicator[data-uf="done"]::before { content: "\2713"; background: var(--ok-bg); border-color: var(--g7); color: var(--g7); font-size: .85rem; }
+.nk-form .uf-steps .step-indicator[data-uf="todo"] > div > div:nth-child(2) { color: #87958c !important; }
+.nk-form .uf-steps .step-indicator:hover > div > div:nth-child(2) { color: var(--ink) !important; }
+.nk-form .uf-steps .step-indicator:hover { background: transparent !important; }
+.nk-form .uf-steps .step-indicator:focus-visible { outline-offset: 4px; }
+
+/* Instructions: a quiet note under the list */
+.nk-form .uf-note {
+    margin: 26px 0 0 !important; padding: 18px 0 0 !important;
+    background: transparent !important; border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 !important;
+}
+.nk-form .uf-note > div:first-child > div { display: none !important; }
+.nk-form .uf-note h4 { margin: 0 0 8px !important; font: 600 .84rem var(--sans) !important; color: var(--ink) !important; }
+.nk-form .uf-note > div:first-child { margin: 0 !important; display: block !important; }
+.nk-form .uf-note ul { margin: 0 !important; padding: 0 !important; list-style: none !important; }
+.nk-form .uf-note li { margin: 0 0 6px !important; padding: 0 !important; font: 400 .8rem/1.5 var(--sans) !important; color: var(--muted) !important; }
+
+/* ---------- Right pane: the sheet ---------- */
+.nk-form .uf-pane {
+    flex: none !important; align-self: start; min-width: 0;
+    margin: 28px 0 48px; padding: 0 !important; overflow: visible !important;
+    background: #fff !important; border: 1px solid var(--line); border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(15, 36, 27, .04);
+}
+.nk-form .uf-pane__head {
+    position: sticky !important; top: var(--bar-h); z-index: 20;
+    margin: 0 !important; padding: 22px 36px 18px !important;
+    background: #fff !important; backdrop-filter: none !important;
+    border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 8px 8px 0 0;
+}
+.nk-form .uf-pane__head::after {
+    content: ""; position: absolute; inset-inline-start: 0; bottom: -1px; height: 2px;
+    width: calc(var(--uf-step, 1) / var(--uf-steps, 1) * 100%);
+    background: var(--g7); transition: width .3s ease;
+}
+.nk-form .uf-pane__head > div:first-child { align-items: baseline !important; gap: 16px; }
+.nk-form .uf-pane__head #currentStepTitle {
+    margin: 0 !important; font: 600 1.5rem/1.25 var(--serif) !important; letter-spacing: -.01em !important; color: var(--ink) !important;
+}
+[dir="rtl"] .nk-form .uf-pane__head #currentStepTitle { font-family: var(--arabic) !important; letter-spacing: 0 !important; font-size: 1.7rem !important; }
+.nk-form .uf-pane__head #stepCompletionStatus {
+    padding: 0 !important; background: transparent !important; border-radius: 0 !important; box-shadow: none !important;
+    font: 500 .84rem var(--sans) !important; color: var(--muted) !important; white-space: nowrap;
+}
+.nk-form .uf-pane__head #stepCompletionStatus * { font: inherit !important; color: inherit !important; }
+.nk-form .uf-pane__head #currentStepSubtitle {
+    margin: 6px 0 0 !important; font: 400 .9rem/1.4 var(--sans) !important; color: var(--muted) !important;
+}
+.nk-form .uf-pane form { padding: 30px 36px 0; }
+
+/* Step panel: the old dark green block becomes plain paper */
+.nk-form .uf-panel {
+    margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important;
+    box-shadow: none !important; overflow: visible !important; font-family: var(--sans) !important;
+}
+.nk-form .uf-panel > div[style*="position: absolute"] { display: none !important; }
+.nk-form .uf-panel > .uf-panel__head { display: none !important; }
+.nk-form .form-step { animation: uf-in .22s ease-out !important; }
+@keyframes uf-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Text that used to be white on green */
+.nk-form .uf-panel :is([style*="color: #fff"], [style*="color:#fff"], [style*="color: white"], [style*="color:white"], [style*="color: rgba(255"], [style*="color:rgba(255"]):not(button):not(.uf-keep) {
+    color: var(--text) !important;
+}
+.nk-form .uf-panel h3, .nk-form .uf-panel h4, .nk-form .uf-panel h5 {
+    margin: 0 0 4px !important; font-family: var(--serif) !important; font-weight: 600 !important; color: var(--ink) !important; letter-spacing: -.005em !important;
+}
+.nk-form .uf-panel h4 { font-size: 1.1rem !important; }
+.nk-form .uf-panel h5 { font-size: 1rem !important; }
+[dir="rtl"] .nk-form .uf-panel :is(h3, h4, h5) { font-family: var(--arabic) !important; letter-spacing: 0 !important; }
+
+/* Fields. The inline grids already say how many columns fit (minmax in the markup),
+   so only the spacing is normalised here. */
+.nk-form .uf-panel :is(div[style*="display: grid"], div[style*="display:grid"]) {
+    gap: 22px 24px !important; position: static !important;
+}
+.nk-form .uf-panel :is(div[style*="display: grid"], div[style*="display:grid"]) { margin-bottom: 22px !important; }
+.nk-form .uf-panel :is(div[style*="rgba(255, 255, 255, 0.0"], div[style*="rgba(255,255,255,0.0"], div[style*="rgba(255, 255, 255, 0.1"], div[style*="rgba(255,255,255,0.1"]) {
+    padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+/* Sub-section headings inside a step (Witness 01, Authority details, ...) */
+.nk-form .uf-panel :is(h4, h5)[style] {
+    margin: 0 0 14px !important; font-size: 1.08rem !important; text-transform: none !important; letter-spacing: 0 !important; opacity: 1 !important;
+}
+.nk-form .uf-panel h4 ~ h4, .nk-form .uf-panel div ~ h4 {
+    margin-top: 10px !important; padding-top: 22px; border-top: 1px solid var(--line);
+}
+.nk-form .uf-panel > h4:first-of-type { margin-top: 0 !important; padding-top: 0; border-top: 0; }
+.nk-form .uf-panel label {
+    display: block; margin: 0 !important;
+    font: 500 .85rem/1.35 var(--sans) !important; color: var(--ink) !important;
+    letter-spacing: 0 !important; text-transform: none !important;
+}
+.nk-form .uf-panel :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]) {
+    box-sizing: border-box; width: 100% !important; height: auto !important; min-height: 42px;
+    margin-top: 6px !important; padding: 9px 12px !important;
+    background: #fff !important; color: var(--ink) !important;
+    border: 1.5px solid var(--line-2) !important; border-radius: 6px !important; box-shadow: none !important;
+    font: 400 .92rem/1.4 var(--sans) !important; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+[dir="rtl"] .nk-form .uf-panel :is(input, select, textarea) { font-family: var(--arabic), var(--sans) !important; }
+.nk-form .uf-panel textarea { min-height: 96px; resize: vertical; }
+.nk-form .uf-panel :is(input, select, textarea)::placeholder { color: #8b9890 !important; opacity: 1; }
+.nk-form .uf-panel :is(input, select, textarea):hover { border-color: #aab6af !important; }
+.nk-form .uf-panel :is(input, select, textarea):focus {
+    border-color: var(--g7) !important; box-shadow: 0 0 0 3px rgba(23, 138, 74, .16) !important; background: #fff !important;
+}
+.nk-form .uf-panel :is(input, select, textarea).is-invalid {
+    border-color: var(--bad) !important; box-shadow: 0 0 0 3px rgba(168, 50, 42, .12) !important; background: #fffafa !important;
+}
+.nk-form .uf-panel :is(input, select, textarea):is(:disabled, [readonly]) {
+    background: var(--canvas) !important; color: var(--muted) !important; cursor: not-allowed;
+}
+.nk-form .uf-panel :is(div[style*="display: flex"], div[style*="display:flex"]) > :is(input, select) { margin-top: 0 !important; }
+.nk-form .uf-panel :is(div[style*="gap: 8px; margin-top: 8px"], div[style*="gap:8px; margin-top:8px"]) { margin-top: 6px !important; }
+.nk-form .uf-panel div:not(.uf-field):has(> select):has(> input) > select { flex: 0 0 auto; width: auto !important; min-width: 96px; max-width: 42% !important; }
+.nk-form .uf-panel div:not(.uf-field):has(> select):has(> input) > input { flex: 1 1 0; min-width: 0; }
+.nk-form .uf-panel select { padding-inline-end: 30px !important; }
+.nk-form .uf-panel input[type="checkbox"], .nk-form .uf-panel input[type="radio"] { accent-color: var(--g7); width: 16px; height: 16px; }
+
+.nk-form .uf-err { margin: 6px 0 0; font: 500 .8rem/1.3 var(--sans); color: var(--bad); }
+
+/* Upload tiles (photographs, documents) */
+.nk-form .uf-panel :is(div,label)[style*="dashed"] {
+    border: 1.5px dashed var(--line-2) !important; border-radius: 8px !important; background: #fafbfa !important; box-shadow: none !important; transition: border-color .15s, background .15s;
+}
+.nk-form .uf-panel :is(div,label)[style*="dashed"]:hover { border-color: var(--g7) !important; background: var(--ok-bg) !important; }
+.nk-form .uf-panel :is(div,label)[style*="dashed"] :is(svg, i) { color: var(--g7) !important; opacity: .85; }
+
+/* Select2 (tribe, region, district, ...) */
+.nk-form .uf-panel .select2-container { width: 100% !important; margin-top: 6px; display: block; }
+.nk-form .select2-container--default .select2-selection--single {
+    box-sizing: border-box; display: flex; align-items: center; height: auto; min-height: 42px;
+    padding: 0 12px !important; background: #fff !important;
+    border: 1.5px solid var(--line-2) !important; border-radius: 6px !important; box-shadow: none !important;
+}
+.nk-form .select2-container--default .select2-selection--single .select2-selection__rendered {
+    padding: 0 !important; line-height: 1.4 !important; color: var(--ink) !important; font: 400 .92rem var(--sans) !important; flex: 1;
+}
+.nk-form .select2-container--default .select2-selection--single .select2-selection__placeholder { color: #8b9890 !important; }
+.nk-form .select2-container--default .select2-selection--single .select2-selection__arrow { height: 100% !important; inset-inline-end: 6px; }
+.nk-form .select2-container--default .select2-selection--single .select2-selection__clear { margin-inline-end: 22px; color: var(--muted); font-weight: 400; }
+.nk-form .select2-container--default.select2-container--focus .select2-selection--single,
+.nk-form .select2-container--default.select2-container--open .select2-selection--single {
+    border-color: var(--g7) !important; box-shadow: 0 0 0 3px rgba(23, 138, 74, .16) !important;
+}
+.nk-form .select2-dropdown { border: 1.5px solid var(--g7); border-radius: 6px; box-shadow: 0 12px 28px -12px rgba(15, 36, 27, .3); overflow: hidden; font-family: var(--sans); }
+.nk-form .select2-container--default .select2-search--dropdown .select2-search__field { border: 1.5px solid var(--line-2); border-radius: 5px; padding: 7px 10px; font: 400 .9rem var(--sans); }
+.nk-form .select2-container--default .select2-results__option { padding: 8px 12px; font-size: .9rem; }
+.nk-form .select2-container--default .select2-results__option--highlighted[aria-selected], 
+.nk-form .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable { background: var(--g7); color: #fff; }
+
+/* ---------- Action bar: sticks to the bottom of the sheet ---------- */
+.nk-form .uf-actions {
+    position: sticky !important; bottom: 0; z-index: 15;
+    display: flex !important; flex-direction: row !important; flex-wrap: wrap; align-items: center; justify-content: flex-start !important; gap: 10px !important;
+    margin: 36px -36px 0 !important; padding: 14px 36px !important;
+    background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line) !important; border-radius: 0 0 8px 8px;
+}
+.nk-form .uf-actions > div:empty { flex: 1; }
+.nk-form .uf-actions #prevBtn, .nk-form .uf-actions > div:has(#prevBtn) { margin-inline-end: auto; }
+.nk-form .uf-actions > div:not(:empty) { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nk-form .uf-actions #stepStatus { padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; font: 500 .84rem var(--sans) !important; color: var(--muted) !important; }
+.nk-form .uf-actions #previewButtonContainer { display: contents; }
+.nk-form .uf-actions button {
+    width: auto !important; align-items: center; justify-content: center; gap: 8px !important;
+    padding: 11px 22px !important; border-radius: 6px !important; box-shadow: none !important; transform: none !important;
+    font: 600 .9rem/1.2 var(--sans) !important; cursor: pointer; transition: background .15s, border-color .15s;
+}
+.nk-form .uf-actions button svg { width: 17px !important; height: 17px !important; }
+[dir="rtl"] .nk-form .uf-actions #prevBtn svg, [dir="rtl"] .nk-form .uf-actions #nextBtn svg { transform: scaleX(-1); }
+.nk-form .uf-actions #prevBtn { background: #fff !important; color: var(--ink) !important; border: 1.5px solid var(--line-2) !important; }
+.nk-form .uf-actions #prevBtn:hover { border-color: var(--g7) !important; }
+.nk-form .uf-actions #nextBtn,
+.nk-form .uf-actions #submitBtn { background: var(--g7) !important; color: #fff !important; border: 1.5px solid var(--g7) !important; }
+.nk-form .uf-actions #nextBtn:hover,
+.nk-form .uf-actions #submitBtn:hover { background: var(--g8) !important; border-color: var(--g8) !important; }
+.nk-form .uf-actions #previewBtn { background: #fff !important; color: var(--g7) !important; border: 1.5px solid var(--g7) !important; }
+.nk-form .uf-actions #previewBtn:hover { background: var(--ok-bg) !important; }
+
+/* SweetAlert2 inside the forms (validation notice, submit confirmation) */
+.nk-form .swal2-popup { border-radius: 8px; font-family: var(--sans); padding: 1.6rem 1.6rem 1.4rem; }
+.nk-form .swal2-title { font: 600 1.3rem/1.3 var(--serif); color: var(--ink); }
+.nk-form .swal2-html-container { font: 400 .95rem/1.5 var(--sans); color: var(--text); }
+.nk-form .swal2-styled { border-radius: 6px !important; font: 600 .9rem var(--sans) !important; padding: .65em 1.3em !important; box-shadow: none !important; }
+.nk-form .swal2-styled.swal2-confirm { background: var(--g7) !important; color: #fff !important; }
+.nk-form .swal2-styled.swal2-confirm:hover { background: var(--g8) !important; }
+.nk-form .swal2-styled.swal2-cancel { background: #fff !important; color: var(--ink) !important; border: 1.5px solid var(--line-2) !important; }
+.nk-form .swal2-styled:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 2px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+    .nk-form .uf-wrap { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 16px; }
+    .nk-form .uf-rail { position: static; max-height: none; padding: 22px 0 6px !important; overflow: visible; }
+    .nk-form .uf-rail__head > p { margin-bottom: 16px !important; }
+    .nk-form .uf-progress { margin-bottom: 14px !important; }
+    .nk-form .uf-note { display: none; }
+    .nk-form .uf-steps { flex-direction: row; gap: 4px; overflow-x: auto; padding-bottom: 6px; }
+    .nk-form .uf-steps::before { display: none; }
+    .nk-form .uf-steps .step-indicator { flex: none; padding: 4px !important; }
+    .nk-form .uf-steps .step-indicator > div:not(.step-number):not(.step-icon):not(.step-status) { display: none !important; }
+    .nk-form .uf-pane { margin: 14px 0 32px; }
+    .nk-form .uf-pane__head { position: static !important; padding: 18px 20px 14px !important; }
+    .nk-form .uf-pane__head > div:first-child { flex-direction: column !important; align-items: flex-start !important; gap: 4px; }
+    .nk-form .uf-pane form { padding: 22px 20px 0; }
+    .nk-form .uf-actions { margin: 28px -20px 0 !important; padding: 12px 20px !important; }
+}
+@media (max-width: 720px) {
+    .nk-form .uf-bar { flex-wrap: wrap; gap: 8px 14px; padding-block: 8px; }
+    .nk-form .uf-bar__docket { order: 3; width: 100%; margin: 0; justify-content: space-between; }
+    .nk-form .uf-bar__tools { margin-inline-start: auto; gap: 10px; }
+    .nk-form .uf-bar__name span { display: none; }
+    .nk-form { --bar-h: 100px; }
+    .nk-form .uf-panel :is(div[style*="display: grid"], div[style*="display:grid"]) { grid-template-columns: minmax(0, 1fr) !important; gap: 18px !important; }
+    .nk-form .uf-actions #nextBtn, .nk-form .uf-actions #submitBtn { flex: 1; }
+    .nk-form .uf-actions #previewBtn { flex: 1 1 100%; order: 3; }
+}
+@media (max-width: 520px) {
+    .nk-form .uf-exit span { display: none; }
+    .nk-form .uf-bar__name strong { font-size: .92rem; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nk-form *, .nk-form *::before, .nk-form *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ==========================================================================
+   Nikah application (landing/nikah.blade.php)
+   Class-based markup from asset/css/styles.css, so it is restyled by class.
+   ========================================================================== */
+.nk-form { --bar-h: 62px; }
+.nk-form .container { max-width: none !important; margin: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+
+/* Header: same slim bar as the other forms */
+.nk-form .header {
+    position: sticky; top: 0; z-index: 60;
+    display: flex !important; align-items: center; gap: 20px;
+    min-height: var(--bar-h); margin: 0 !important; padding: 0 clamp(16px, 3vw, 32px) !important;
+    background: var(--g9) !important; color: #fff; border-radius: 0 !important;
+    box-shadow: inset 0 -2px 0 rgba(230, 201, 58, .55) !important;
+}
+.nk-form .header::before, .nk-form .header::after { display: none !important; }
+.nk-form .header-top, .nk-form .app-id-bar { display: contents !important; }
+.nk-form .header-branding { order: 1; display: flex; align-items: center; gap: 12px; }
+.nk-form .header .logo { width: 36px !important; height: 36px !important; padding: 3px; border-radius: 8px !important; background: #fff; object-fit: contain; box-shadow: none !important; }
+.nk-form .header-text h1 { margin: 0 !important; font: 600 1rem/1.2 var(--serif) !important; color: #fff !important; }
+.nk-form .header-text h2 { margin: 2px 0 0 !important; font: 400 .74rem var(--sans) !important; color: #9fc0ad !important; }
+.nk-form .app-id-left {
+    order: 2; margin-inline: auto; display: flex; align-items: baseline; gap: 10px;
+    padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 6px; white-space: nowrap;
+    font: 400 .74rem var(--sans); color: #9fc0ad;
+}
+.nk-form .app-id-left #applicationId { font: 600 .92rem var(--sans); letter-spacing: .02em; color: #fff; font-variant-numeric: tabular-nums; }
+.nk-form .language-selector { order: 3; }
+.nk-form .lang-btn .flag-icon { display: none; }
+.nk-form .lang-btn .lang-text { text-transform: capitalize !important; font: inherit !important; letter-spacing: 0 !important; }
+.nk-form .header .btn-dashboard {
+    order: 4; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
+    color: #cfe3d7 !important; font: 500 .85rem var(--sans) !important; width: auto;
+}
+.nk-form .header .btn-dashboard:hover { color: #fff !important; text-decoration: underline !important; text-underline-offset: 3px; }
+
+/* Progress strip + workspace form one sheet */
+.nk-form .progress-container,
+.nk-form .main-content { width: calc(100% - 2 * clamp(16px, 3vw, 32px)); max-width: 1276px; margin-inline: auto !important; background: #fff !important; border: 1px solid var(--line); box-shadow: none !important; }
+.nk-form .progress-container { margin-top: 28px !important; padding: 22px 32px 18px !important; border-radius: 8px 8px 0 0 !important; border-bottom: 1px solid var(--line); }
+.nk-form .progress-bar { height: 4px !important; border-radius: 99px !important; background: var(--line) !important; overflow: hidden; margin-bottom: 18px !important; }
+.nk-form .progress-fill { background: var(--g7) !important; border-radius: 99px !important; }
+.nk-form .step { opacity: 1 !important; }
+.nk-form .step-number {
+    width: 28px !important; height: 28px !important; display: grid !important; place-items: center; border-radius: 50% !important;
+    background: #fff !important; border: 2px solid var(--line-2) !important; color: var(--muted) !important; box-shadow: none !important; transform: none !important;
+    font: 600 .76rem var(--sans) !important;
+}
+.nk-form .step-label { margin-top: 8px !important; font: 400 .78rem var(--sans) !important; color: var(--muted) !important; text-transform: none !important; letter-spacing: 0 !important; }
+.nk-form .step.active .step-number { background: var(--g7) !important; border-color: var(--g7) !important; color: #fff !important; }
+.nk-form .step.active .step-label { color: var(--ink) !important; font-weight: 600 !important; }
+.nk-form .step.completed .step-number { background: var(--ok-bg) !important; border-color: var(--g7) !important; color: var(--g7) !important; font-size: 0 !important; }
+.nk-form .step.completed .step-number::after { content: "\2713"; font-size: .85rem; }
+.nk-form .step.completed .step-label { color: var(--text) !important; }
+
+.nk-form .main-content { display: grid !important; grid-template-columns: 230px minmax(0, 1fr); margin-bottom: 48px !important; border-top: 0; border-radius: 0 0 8px 8px !important; overflow: visible !important; }
+.nk-form .sidebar { background: #fafbfa !important; border: 0 !important; border-inline-end: 1px solid var(--line) !important; padding: 18px 0 !important; border-radius: 0 0 0 8px; }
+.nk-form .nav-item {
+    display: block; padding: 11px 22px !important; background: transparent !important; border: 0 !important; border-inline-start: 3px solid transparent !important;
+    border-radius: 0 !important; color: var(--muted) !important; text-decoration: none; box-shadow: none !important; transform: none !important;
+}
+.nk-form .nav-item .nav-text { display: inline-block; font: 500 .9rem var(--sans) !important; text-transform: lowercase !important; letter-spacing: 0 !important; }
+.nk-form .nav-item .nav-text::first-letter { text-transform: uppercase; }
+.nk-form .nav-item:hover { color: var(--ink) !important; }
+.nk-form .nav-item.active { color: var(--ink) !important; background: var(--ok-bg) !important; border-inline-start-color: var(--g7) !important; }
+.nk-form .nav-item.active .nav-text { font-weight: 600 !important; }
+
+.nk-form .form-content { padding: 32px 40px 0 !important; background: #fff !important; min-width: 0; }
+.nk-form .section-title {
+    margin: 0 0 24px !important; padding: 0 0 14px !important; border: 0 !important; border-bottom: 1px solid var(--line) !important;
+    font: 600 1.45rem/1.25 var(--serif) !important; letter-spacing: -.01em !important; text-transform: none !important; color: var(--ink) !important;
+}
+[dir="rtl"] .nk-form .section-title { font-family: var(--arabic) !important; letter-spacing: 0 !important; }
+.nk-form .form-section h4, .nk-form .form-section h5 { font: 600 1.05rem var(--serif); color: var(--ink); text-transform: none; letter-spacing: 0; }
+.nk-form .form-row { gap: 22px 24px !important; margin-bottom: 22px !important; }
+.nk-form .form-group label { display: block; margin: 0 0 6px !important; font: 500 .85rem/1.35 var(--sans) !important; color: var(--ink) !important; text-transform: none !important; letter-spacing: 0 !important; }
+.nk-form .form-group .required, .nk-form .form-group label span.required { color: var(--bad) !important; }
+.nk-form .form-group :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]) {
+    box-sizing: border-box; width: 100%; min-height: 42px; height: auto !important; padding: 9px 12px !important;
+    background: #fff !important; color: var(--ink) !important; border: 1.5px solid var(--line-2) !important; border-radius: 6px !important;
+    box-shadow: none !important; font: 400 .92rem/1.4 var(--sans) !important; transition: border-color .15s, box-shadow .15s;
+}
+.nk-form .form-group textarea { min-height: 96px; }
+.nk-form .form-group :is(input, select, textarea):hover { border-color: #aab6af !important; }
+.nk-form .form-group :is(input, select, textarea):focus { border-color: var(--g7) !important; box-shadow: 0 0 0 3px rgba(23, 138, 74, .16) !important; outline: none; }
+.nk-form .form-group :is(input, select, textarea):is(.error, .is-invalid, [aria-invalid="true"]) { border-color: var(--bad) !important; box-shadow: 0 0 0 3px rgba(168, 50, 42, .12) !important; background: #fffafa !important; }
+.nk-form .form-group .select2-container { width: 100% !important; display: block; }
+.nk-form .form-group input::placeholder { color: #8b9890; opacity: 1; }
+.nk-form .form-group input:is(:disabled, [readonly]) { background: var(--canvas) !important; color: var(--muted) !important; }
+.nk-form :is(.upload-area, .photo-upload, .file-upload, [class*="upload"]):not(input):not(label) { border: 1.5px dashed var(--line-2) !important; border-radius: 8px !important; background: #fafbfa !important; box-shadow: none !important; }
+.nk-form :is(.upload-area, .photo-upload, .file-upload):hover { border-color: var(--g7) !important; background: var(--ok-bg) !important; }
+
+.nk-form .form-navigation {
+    position: sticky; bottom: 0; z-index: 15; margin: 36px -40px 0 !important; padding: 14px 40px !important;
+    background: rgba(255, 255, 255, .97) !important; border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 0 8px 0;
+    gap: 12px;
+}
+.nk-form .left-buttons { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nk-form .form-navigation .btn { width: auto; margin: 0 !important; padding: 11px 22px !important; border-radius: 6px !important; box-shadow: none !important; transform: none !important; font: 600 .9rem/1.2 var(--sans) !important; text-transform: none !important; letter-spacing: 0; gap: 8px; }
+.nk-form .form-navigation .btn-primary { background: var(--g7) !important; color: #fff !important; border: 1.5px solid var(--g7) !important; }
+.nk-form .form-navigation .btn-primary:hover { background: var(--g8) !important; border-color: var(--g8) !important; }
+.nk-form .form-navigation .btn-secondary { background: #fff !important; color: var(--ink) !important; border: 1.5px solid var(--line-2) !important; }
+.nk-form .form-navigation .btn-secondary:hover { border-color: var(--g7) !important; }
+.nk-form .form-navigation .btn-outline { background: transparent !important; color: var(--muted) !important; border: 0 !important; padding-inline: 8px !important; }
+.nk-form .form-navigation .btn-outline:hover { color: var(--ink) !important; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+    .nk-form .main-content { grid-template-columns: minmax(0, 1fr); }
+    .nk-form .sidebar { display: none; }
+    .nk-form .progress-container { padding: 16px 16px 12px !important; overflow-x: auto; }
+    .nk-form .form-content { padding: 22px 20px 0 !important; }
+    .nk-form .form-navigation { margin: 28px -20px 0 !important; padding: 12px 20px !important; flex-wrap: wrap; }
+    .nk-form .header { flex-wrap: wrap; gap: 8px 14px; padding-block: 8px !important; }
+    .nk-form .app-id-left { order: 5; width: 100%; margin: 0; justify-content: space-between; }
+    .nk-form .header .btn-dashboard { margin-inline-start: auto; }
+}
+
+
+/* ==========================================================================
+   Shell integration (added): the form now lives inside the staff shell, so it
+   is a card in the page instead of a full-screen document.
+   ========================================================================== */
+.nk-form { background: #fff; border: 1px solid #e1e6e3; border-radius: 12px; overflow: hidden; min-height: 0; margin: 0; }
+.nk-form .nk-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 20px; background: #f8faf9; border-bottom: 1px solid #e1e6e3; }
+.nk-form .nk-appid { display: flex; align-items: baseline; gap: 8px; font-size: .85rem; color: #66756c; }
+.nk-form .nk-appid b { font-size: .95rem; color: #14241b; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.nk-form .nk-toolbar .language-selector { background: transparent; }
+.nk-form .nk-toolbar .lang-btn { color: #14241b; border-color: #cfd6d2; }
+.nk-form .nk-toolbar .lang-btn.active { background: #0a3320; color: #fff; }
+.nk-form .main-content { min-height: 0; }
+.nk-form .sidebar { position: sticky; top: 76px; align-self: flex-start; }
+@media (max-width: 991px) { .nk-form .sidebar { display: none; } }
