@@ -4,7 +4,7 @@
     stays role-scoped exactly as before. One design, one accent per service:
         Nikah = green, Divorce = navy, Inheritance = teal (all with the system gold).
 
-    Page order: white hero -> registration journey -> action required -> figures ribbon
+    Page order: hero -> registration journey -> action required -> figures ribbon
                 -> 12-column grid (each row stretches to one height) -> latest records.
 
     A module view can add its own section under the latest records with:
@@ -105,24 +105,27 @@
 
 <div class="ud rg rg--{{ $m }}" id="md" data-apex="{{ asset('js/vendor/apexcharts.min.js') }}" data-accent="{{ $cfg['accent'] }}" data-prefix="{{ $m }}">
 
-    {{-- ============ HERO (white) ============ --}}
+    {{-- ============ HERO ============ --}}
     <section class="rg-hero" aria-label="{{ $cfg['title'] }}">
         @if ($m === 'nikah')
+            {{-- Nikah: two interlocking rings, the wedding motif --}}
             <svg class="rg-hero__art" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
                 <circle cx="125" cy="100" r="78" /><circle cx="195" cy="100" r="78" />
-                <circle class="gold thin" cx="125" cy="100" r="64" /><circle class="gold thin" cx="195" cy="100" r="64" />
+                <circle class="thin" cx="125" cy="100" r="64" /><circle class="thin" cx="195" cy="100" r="64" />
             </svg>
         @elseif ($m === 'divorce')
+            {{-- Divorce: one ring parted into two halves with a dashed line between them --}}
             <svg class="rg-hero__art" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
-                <circle cx="100" cy="100" r="78" /><circle cx="226" cy="100" r="78" />
-                <circle class="gold thin" cx="100" cy="100" r="64" /><circle class="gold thin" cx="226" cy="100" r="64" />
-                <path class="dash thin" d="M178 100h-28" />
+                <path d="M146 22A78 78 0 0 0 146 178" /><path d="M174 22A78 78 0 0 1 174 178" />
+                <path class="thin" d="M146 36A64 64 0 0 0 146 164" /><path class="thin" d="M174 36A64 64 0 0 1 174 164" />
+                <path class="thin dash" d="M160 10V190" />
             </svg>
         @else
+            {{-- Inheritance: eight-pointed star (two squares) inside concentric rings, shares out equally --}}
             <svg class="rg-hero__art" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
-                <circle cx="160" cy="100" r="78" /><circle class="gold thin" cx="160" cy="100" r="64" />
-                <path class="thin" d="M160 100V22M160 100l67.5 39M160 100l-67.5 39" />
-                <path class="fill" d="M160 100V22a78 78 0 0 1 67.5 39z" />
+                <path d="M112 52h96v96h-96z" /><path d="M160 32.1L227.9 100 160 167.9 92.1 100z" />
+                <circle class="thin" cx="160" cy="100" r="80" /><circle class="thin" cx="160" cy="100" r="30" />
+                <path class="thin" d="M112 100h96M160 52v96" />
             </svg>
         @endif
 
