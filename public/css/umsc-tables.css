@@ -1,0 +1,103 @@
+/* ==========================================================================
+   UMSC Directorate of Sharia: one look for every table in the staff shell
+
+     - header row in deep green #0A3320 with white text
+     - curved outer corners on the header (change --tbl-radius to taste)
+     - body rows light up on hover, with a green edge on the first cell
+
+   Loaded LAST in layouts/header.blade.php so it wins over the template, umsc-ui.css
+   and umsc-iteb-theme.css, and scoped to tables inside the page content and modals
+   of the staff shell (body.umsc-app). Date-picker calendars (.table-condensed) are
+   left alone, and any single table can opt out with class="umsc-plain".
+   The sidebar colour (#0a3320) is not touched here.
+   ========================================================================== */
+
+body.umsc-app {
+    --tbl-head: #0A3320;
+    --tbl-head-ink: #ffffff;
+    --tbl-radius: 12px;
+    --tbl-line: #e8eeea;
+    --tbl-hover: #e7f2ec;
+    --tbl-hover-edge: #1e7a3d;
+}
+
+/* ---------- shape: separate borders so the header can have rounded corners ---------- */
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* ---------- header ---------- */
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > thead > tr > th,
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > thead > tr > td {
+    background-color: var(--tbl-head) !important;
+    background-image: none !important;
+    color: var(--tbl-head-ink) !important;
+    border: 0 !important;
+    padding: .85rem 1rem;
+    vertical-align: middle;
+    white-space: nowrap;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+/* anything inside a header cell (links, icons, muted text, sort buttons) stays white */
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > thead th :is(a, span, i, small, label, strong, b, em, div, button, p):not(.badge) {
+    color: inherit !important;
+}
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > thead th a:hover { text-decoration: underline; }
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > thead th input[type="checkbox"] { accent-color: #c9a227; }
+body.umsc-app table.dataTable thead .sorting::before,
+body.umsc-app table.dataTable thead .sorting::after,
+body.umsc-app table.dataTable thead .sorting_asc::before,
+body.umsc-app table.dataTable thead .sorting_asc::after,
+body.umsc-app table.dataTable thead .sorting_desc::before,
+body.umsc-app table.dataTable thead .sorting_desc::after { color: #fff !important; }
+
+/* curved outer corners (logical, so Arabic / RTL mirrors itself) */
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > thead > tr:first-child > :first-child { border-start-start-radius: var(--tbl-radius); }
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > thead > tr:first-child > :last-child { border-start-end-radius: var(--tbl-radius); }
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > thead > tr:last-child > :first-child { border-end-start-radius: calc(var(--tbl-radius) * .35); }
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > thead > tr:last-child > :last-child { border-end-end-radius: calc(var(--tbl-radius) * .35); }
+
+/* ---------- body ---------- */
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > tbody > tr > td {
+    border-bottom: 1px solid var(--tbl-line);
+    vertical-align: middle;
+    transition: background-color .15s ease, box-shadow .15s ease;
+}
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > tbody > tr:last-child > td { border-bottom-color: transparent; }
+
+/* ---------- row hover ---------- */
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > tbody > tr:hover > td {
+    background-color: var(--tbl-hover) !important;
+    --bs-table-accent-bg: transparent;
+    --bs-table-bg-state: transparent;
+    box-shadow: none !important;
+}
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > tbody > tr:hover > td:first-child {
+    box-shadow: inset 3px 0 0 var(--tbl-hover-edge) !important;
+}
+[dir="rtl"] body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > tbody > tr:hover > td:first-child {
+    box-shadow: inset -3px 0 0 var(--tbl-hover-edge) !important;
+}
+/* a lone "nothing here yet" cell is not a row worth highlighting */
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > tbody > tr:hover > td[colspan]:only-child {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* ---------- tables with their own cell padding ---------- */
+body.umsc-app .ud-table > thead > tr > th,
+body.umsc-app .ud-table > tbody > tr > td { padding-inline: 14px; }
+body.umsc-app .ud-table > tbody > tr > td { padding-block: 11px; }
+body.umsc-app .rec-table > thead > tr > th,
+body.umsc-app .rec-table > tbody > tr > td { padding: 10px 16px; }
+body.umsc-app .rec-table > thead > tr > th:last-child,
+body.umsc-app .rec-table > tbody > tr > td:last-child { padding-inline-end: 16px; }
+
+/* keyboard users get the same highlight as the mouse */
+body.umsc-app :where(.content-wrapper, .modal) table:where(:not(.umsc-plain, .table-condensed)) > tbody > tr:focus-within > td { background-color: var(--tbl-hover); }
+
+@media print {
+    body.umsc-app :where(.content-wrapper, .modal) table > thead > tr > th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

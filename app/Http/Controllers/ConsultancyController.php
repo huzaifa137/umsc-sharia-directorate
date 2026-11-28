@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 use App\Models\ConsultancyApplication;
 use App\Models\SearchIndex;
 use App\Services\AccessControl;
+use App\Services\ModuleDashboardData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -55,7 +56,9 @@ class ConsultancyController extends Controller
         
         $recent = $query->orderByDesc('created_at')->limit(10)->get();
         
-        return view('consultancy.dashboard', compact('stats', 'recent'));
+        $dash = ModuleDashboardData::build('consultancy', request('period'));
+
+        return view('consultancy.dashboard', compact('stats', 'recent', 'dash'));
     }
 
     /**

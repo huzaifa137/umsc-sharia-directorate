@@ -10,6 +10,7 @@
     'afterLabel' => null,
     'requiredIf' => null,
     'showIf' => null,
+    'minYear' => null,
 ])
 @php $id = $id ?: $name; @endphp
 {{-- A plain calendar date stored as one YYYY-MM-DD column (unlike <x-form.date>, which is a
@@ -21,6 +22,7 @@
         <input type="date" id="{{ $id }}" name="{{ $name }}" data-rule="date"
             {{ $attributes->class(['form-control']) }}
             @if ($notFuture) data-not-future="1" max="{{ now()->format('Y-m-d') }}" @endif
+            @if ($minYear) data-min-year="{{ $minYear }}" @endif
             @if ($after) data-after="{{ $after }}" @endif
             @if ($afterLabel) data-after-label="{{ $afterLabel }}" @endif
             @if ($required) required @endif

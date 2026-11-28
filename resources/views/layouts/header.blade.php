@@ -63,6 +63,8 @@
     <link rel="stylesheet" href="{{ asset('css/umsc-polish.css') }}">
     <!-- ITEB look: fonts, white sidebar/top bar, cards, buttons (loaded last so it wins) -->
     <link rel="stylesheet" href="{{ asset('css/umsc-iteb-theme.css') }}?v={{ @filemtime(public_path('css/umsc-iteb-theme.css')) }}">
+    <!-- Tables: #0A3320 header, white text, curved header corners, row hover (loaded after everything else) -->
+    <link rel="stylesheet" href="{{ asset('css/umsc-tables.css') }}?v={{ @filemtime(public_path('css/umsc-tables.css')) }}">
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 

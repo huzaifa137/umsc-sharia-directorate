@@ -16,7 +16,7 @@
      the LAST entry in :steps is the review step and is generated for you.
      Behaviour lives in public/js/umsc-form-kit.js. --}}
 @php $total = count($steps); $isEdit = $mode === 'edit'; @endphp
-<div class="uf" data-uf data-mode="{{ $mode }}" data-submit-label="{{ $submitLabel }}"
+<div {{ $attributes->class(['uf']) }} data-uf data-mode="{{ $mode }}" data-submit-label="{{ $submitLabel }}"
     data-draft-key="{{ $draftKey }}:{{ auth()->id() }}" data-total="{{ $total }}"
     @if ($redirect) data-redirect="{{ $redirect }}" @endif
     data-locations-url="{{ asset('data/uganda-locations.json') }}">

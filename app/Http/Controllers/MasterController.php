@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\Permission;
 use App\Models\SearchIndex;
 use App\Services\AccessControl;
+use App\Services\ModuleDashboardData;
 use App\Services\NikahRecordEraser;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Cache;
@@ -472,7 +473,9 @@ class MasterController extends Controller
         $applications = AccessControl::scopeApplications(GuardianshipApplication::query())
             ->orderBy('created_at', 'desc')->paginate(10);
 
-        return view('guardianship.guardianship-dashboard', compact('applications', 'stats'));
+        $dash = ModuleDashboardData::build('guardianship', request('period'));
+
+        return view('guardianship.guardianship-dashboard', compact('applications', 'stats', 'dash'));
     }
 
     public function convertApplication()
@@ -564,7 +567,9 @@ class MasterController extends Controller
         $Rejected = AccessControl::scopeApplications(DivorceApplication::query())->where('status', 'rejected')->count();
         $Finalised = AccessControl::scopeApplications(DivorceApplication::query())->where('status', 'accomplished')->count();
 
-        return view('divorce.divorce-dashboard', compact(['all', 'pending', 'Rejected', 'Finalised']));
+        $dash = ModuleDashboardData::build('divorce', request('period'));
+
+        return view('divorce.divorce-dashboard', compact(['all', 'pending', 'Rejected', 'Finalised', 'dash']));
     }
 
     public function inheritanceDashboard()
@@ -577,7 +582,9 @@ class MasterController extends Controller
 
         $applications = AccessControl::scopeApplications(InheritanceApplication::query())->latest()->paginate(5);
 
-        return view('inheritance.inheritance-dashboard', compact(['all', 'pending', 'Rejected', 'Finalised', 'applications']));
+        $dash = ModuleDashboardData::build('inheritance', request('period'));
+
+        return view('inheritance.inheritance-dashboard', compact(['all', 'pending', 'Rejected', 'Finalised', 'applications', 'dash']));
     }
 
     public function nikahDashboard()
@@ -599,7 +606,10 @@ class MasterController extends Controller
         // Recent registrations (latest 5)
         $recentNikah = AccessControl::scopeApplications(NikkahApplication::query())->latest()->take(5)->get();
 
+        $dash = ModuleDashboardData::build('nikah', request('period'));
+
         return view('nikah.nikah-dashboard', compact(
+            'dash',
             'totalNikah',
             'submittedNikah',
             'approvedNikah',
@@ -930,7 +940,9 @@ class MasterController extends Controller
             'religions' => $religions,
         ];
 
-        return view('converts.convert-dashboard', compact('stats', 'applications', 'accomplished'));
+        $dash = ModuleDashboardData::build('convert', request('period'));
+
+        return view('converts.convert-dashboard', compact('stats', 'applications', 'accomplished', 'dash'));
     }
 
     public function convertStatusApplications($statusId)

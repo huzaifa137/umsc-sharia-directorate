@@ -6,6 +6,9 @@
     'use strict';
 
     var $j = window.jQuery;
+    // Page scripts can register extra validation rules: UMSCFormRules.myRule = function (el, value, wizard) { return 'message' or ''; }
+    // The rule name is used in data-rule. Existing forms are unaffected.
+    window.UMSCFormRules = window.UMSCFormRules || {};
     var qs = function (s, r) { return (r || document).querySelector(s); };
     var qsa = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
     var LEVELS = ['district', 'county', 'sub_county', 'parish', 'village'];
@@ -179,12 +182,19 @@
         return out;
     };
 
+    // Lets a page script create dynamic controls (repeating rows) before values are poured in.
+    // detail.record is the map about to be applied; a listener may adjust its values in place.
+    Wizard.prototype.beforeFill = function (keys, record) {
+        this.root.dispatchEvent(new CustomEvent('uf:beforefill', { detail: { keys: keys, record: record } }));
+    };
+
     Wizard.prototype.loadPrefill = function () {
         var self = this, node = qs('script[data-prefill]', this.root), rec = null;
         if (!node) return;
         try { rec = JSON.parse(node.textContent); } catch (e) { return; }
         var L = window.UMSCLoader, token = L ? L.show('Loading application...') : null;
         (this.locReady || Promise.resolve()).then(function () {
+            self.beforeFill(Object.keys(rec), rec);
             self.applyFields(self.fieldsFromRecord(rec), 1);
             self.editBaseline = self.snapshot();
         }).catch(function () {
@@ -515,10 +525,11 @@
                 var mode = this.dowryMode(el);
                 return mode === 'cash' ? 'Enter the dowry amount in UGX.' : mode === 'asset' ? 'Describe the dowry asset.' : 'Choose a dowry type first.';
             }
-            if (el.type === 'file') return 'Please upload a photograph.';
+            if (el.type === 'file') return el.dataset.rule === 'doc' ? 'Upload the document (PDF or photo).' : 'Please upload a photograph.';
             if (el.tagName === 'SELECT') return 'Please choose an option.';
             return 'This field is required.';
         }
+        if (rule && window.UMSCFormRules[rule]) return window.UMSCFormRules[rule](el, val, this) || '';
         switch (rule) {
             case 'name':
                 if (val.length < 2) return 'Enter at least 2 characters.';
@@ -563,7 +574,7 @@
                         return 'This date cannot be before the ' + (el.dataset.afterLabel || 'earlier date') + '.';
                     }
                 }
-                if (dv.getFullYear() < 1950) return 'Please check the year.';
+                if (dv.getFullYear() < parseInt(el.dataset.minYear || '1950', 10)) return 'Please check the year.';
                 break;
             case 'amount':
                 if (!/^\d{1,3}(,\d{3})*$|^\d+$/.test(val)) return 'Enter the amount in UGX, numbers only.';
@@ -627,7 +638,7 @@
         var field = el.closest('[data-field]');
         if (el.matches('[data-dob] input[type=date]')) this.syncDob(el);
         if (el.closest('[data-phone]')) this.syncPhone(el.closest('[data-phone]'));
-        if (el.type === 'file') this.renderPhoto(el);
+        if (el.type === 'file') { if (el.closest('[data-photo]')) this.renderPhoto(el); else this.recalcFiles(); }
         if (el.hasAttribute('data-addable')) this.toggleAddable(el);
         if (el.dataset && el.dataset.transform === 'upper') { var p = el.selectionStart; el.value = el.value.toUpperCase(); try { el.setSelectionRange(p, p); } catch (e) {} }
         if (el.dataset && el.dataset.level) this.cascade(el);
@@ -797,7 +808,7 @@
             qsa('[data-section]', p).forEach(function (sec) {
                 var rows = '';
                 qsa('[data-field]', sec).forEach(function (f) {
-                    if (f.hidden) return;
+                    if (f.hidden || f.closest('[data-review-skip]')) return;
                     var lab = qs('.uf-label-text', f); if (!lab) return;
                     var c = qs('input:not([type=hidden]):not([data-addnew]), select', f);
                     if (c && c.disabled && !self.displayValue(f)) return;
@@ -815,6 +826,7 @@
             });
         });
         body.innerHTML = html;
+        this.root.dispatchEvent(new CustomEvent('uf:review', { detail: { body: body } }));
         var alert = qs('[data-review-alert]', this.root);
         if (problems.length) {
             alert.hidden = false;
@@ -887,6 +899,7 @@
         var self = this, d = this.readDraft();
         if (!d) return;
         (this.locReady || Promise.resolve()).then(function () {
+            self.beforeFill(Object.keys(d.fields), d.fields);
             self.applyFields(d.fields, d.step);
             self.hideBanner();
             toast('success', 'Draft restored. Add the photographs again.');
@@ -923,6 +936,7 @@
             qsa('[data-dowry-type]', self.form).forEach(function (i) { self.syncDowry(i, false); });
             self.updateIdLabels(); self.refreshAllRequired(); self.updateCounters(); self.updateStats();
             self.show(Math.min(d.step || 1, self.total - 1), true);
+            self.root.dispatchEvent(new CustomEvent('uf:filled'));
         };
         run();
     };
@@ -939,6 +953,7 @@
             self.updateIdLabels();
             qsa('[data-field]', self.form).forEach(function (f) { self.setFieldState(f, '', false); });
             self.show(1); self.updateStats();
+            self.root.dispatchEvent(new CustomEvent('uf:cleared'));
         };
         if (window.Swal) window.Swal.fire({ title: 'Clear everything?', text: 'This removes the saved draft and empties the form.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Clear form' }).then(function (r) { if (r.isConfirmed) go(); });
         else if (confirm('Clear the form and draft?')) go();
@@ -1018,7 +1033,16 @@
     Wizard.prototype.showServerErrors = function (errors, message) {
         var self = this, firstStep = null, firstEl = null;
         Object.keys(errors).forEach(function (name) {
-            var el = qs('[name="' + name + '"]', self.form); if (!el) return;
+            var el = qs('[name="' + name + '"]', self.form) ||
+                qs('[name="' + name.replace(/\.(\w+)/g, '[$1]') + '"]', self.form);          // properties.0.type -> properties[0][type]
+            if (!el) {                                                                       // an error on a whole list, e.g. "properties"
+                var rep = qs('[data-repeater-error="' + name.split('.')[0] + '"]', self.form);
+                if (!rep) return;
+                var rp = rep.closest('.uf-panel');
+                rep.textContent = errors[name][0]; rep.hidden = false;
+                if (!firstEl) { firstEl = rep; firstStep = rp ? +rp.dataset.step : null; }
+                return;
+            }
             var f = el.closest('[data-field]'), p = el.closest('.uf-panel');
             self.setFieldState(f, errors[name][0], true);
             if (!firstEl) { firstEl = el; firstStep = p ? +p.dataset.step : null; }
