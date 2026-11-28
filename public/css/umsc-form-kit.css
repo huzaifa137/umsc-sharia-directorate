@@ -195,3 +195,14 @@
 .uf-words { margin-top: .35rem; font-size: .8rem; line-height: 1.35; color: var(--uf-brand); font-weight: 600; word-break: break-word; }
 .uf-words::first-letter { text-transform: uppercase; }
 .uf-field .form-control[readonly]:not([data-keep-bg]) { background: var(--uf-soft); cursor: not-allowed; }
+
+/* ---------- edit mode ---------- */
+.uf-edit-banner {
+    display: flex; align-items: flex-start; gap: .75rem;
+    margin-bottom: 1rem; padding: .85rem 1rem;
+    background: var(--uf-brand-bg); border: 1px solid #bfe0cd; border-radius: var(--uf-radius);
+    color: var(--uf-brand-2);
+}
+.uf-edit-banner > i { font-size: 1.4rem; line-height: 1; margin-top: .1rem; }
+.uf-edit-banner b { display: block; }
+.uf-edit-banner span { font-size: .86rem; color: var(--uf-muted); }

@@ -110,6 +110,7 @@ Route::controller(MasterController::class)->group(function () {
         Route::get('nikah-dashboard', 'nikahDashboard')->name('nikah.dashboard')->middleware('permission:nikah.view');
         Route::get('/nikah', 'nikahRegistration')->name('landing.nikah')->middleware('permission:nikah.create');
         Route::get('/nikah/{id}/edit', 'editNikahApplication')->middleware('permission:nikah.edit');
+        Route::get('/nikah/{id}/edit-form', 'editNikahForm')->name('nikah.edit.form')->middleware('permission:nikah.edit');
         Route::get('/nikah-applications', 'nikahApplications')->name('nikkah.applications')->middleware('permission:nikah.view');
         Route::get('/nikah/applications/{id}', 'shownikahApplicationInformation')
             ->name('nikah.show')->middleware('permission:nikah.view');

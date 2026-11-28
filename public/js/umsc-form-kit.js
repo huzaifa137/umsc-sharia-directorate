@@ -83,6 +83,8 @@
         this.total = parseInt(root.dataset.total, 10);
         this.cur = 1;
         this.submitting = false;
+        this.edit = root.dataset.mode === 'edit';          // editing an existing record
+        this.submitLabel = root.dataset.submitLabel || 'Submit application';
         this.dirtyFiles = false;
         this.draftKey = 'umsc-draft:' + root.dataset.draftKey;
         this.saveTimer = null;
@@ -126,12 +128,73 @@
         });
 
         window.addEventListener('beforeunload', function (e) {
-            if (self.dirtyFiles && !self.submitted) { e.preventDefault(); e.returnValue = ''; }
+            var changed = self.edit && self.editBaseline && self.snapshot() !== self.editBaseline;
+            if ((self.dirtyFiles || changed) && !self.submitted) { e.preventDefault(); e.returnValue = ''; }
         });
 
-        this.offerDraft();
+        if (!this.edit) this.offerDraft();
         this.show(1, true);
         this.updateStats();
+        if (this.edit) this.loadPrefill();
+    };
+
+    /* ---------- edit mode: fill the form from the stored record ---------- */
+
+    // Turns one stored record into the same {fieldKey: value} map a draft uses, so editing
+    // reuses the proven restore path (cascading locations, phones, dowry, dob, visibility).
+    Wizard.prototype.fieldsFromRecord = function (rec) {
+        var self = this, out = {};
+        var val = function (k) { return rec[k] == null ? '' : String(rec[k]); };
+        this.draftControls().forEach(function (c) {
+            var k = c.name || c.dataset.draft;
+            if (!k) return;
+            var m;
+            if (c.type === 'date' && (m = /^(.*)_dob$/.exec(k))) {                  // groom_dob <- 3 columns
+                var y = val(m[1] + '_year_date_of_birth'), mo = val(m[1] + '_month_date_of_birth'), d = val(m[1] + '_day_date_of_birth');
+                if (y && mo && d) out[k] = y.padStart(4, '0') + '-' + mo.padStart(2, '0') + '-' + d.padStart(2, '0');
+                return;
+            }
+            if ((m = /^(.*)_(code|number)$/.exec(k)) && c.closest('[data-phone]')) {  // +256772123456 -> code + number
+                var full = val(m[1]);
+                if (!full) return;
+                var digits = full.replace(/\D/g, ''), box = c.closest('[data-phone]');
+                var opts = qsa('.uf-phone-code option', box).map(function (o) { return { v: o.value, d: String(o.value).replace(/\D/g, '') }; })
+                    .filter(function (o) { return o.d && digits.indexOf(o.d) === 0; })
+                    .sort(function (a, b) { return b.d.length - a.d.length; });
+                var pick = opts[0];
+                if (m[2] === 'code') { if (pick) out[k] = pick.v; }
+                else out[k] = pick ? digits.slice(pick.d.length) : digits;
+                return;
+            }
+            if (/__new$/.test(k)) return;
+            var v = val(k);
+            if (!v) return;
+            if (c.tagName === 'SELECT' && c.hasAttribute('data-addable') &&
+                !Array.prototype.some.call(c.options, function (o) { return o.value === v; })) {
+                out[k] = '__new__'; out[k + '__new'] = v;                              // tribe not in the list
+                return;
+            }
+            out[k] = v;
+        });
+        return out;
+    };
+
+    Wizard.prototype.loadPrefill = function () {
+        var self = this, node = qs('script[data-prefill]', this.root), rec = null;
+        if (!node) return;
+        try { rec = JSON.parse(node.textContent); } catch (e) { return; }
+        var L = window.UMSCLoader, token = L ? L.show('Loading application...') : null;
+        (this.locReady || Promise.resolve()).then(function () {
+            self.applyFields(self.fieldsFromRecord(rec), 1);
+            self.editBaseline = self.snapshot();
+        }).catch(function () {
+            toast('error', 'Some saved values could not be loaded. Please review every step.');
+        }).then(function () { if (L) L.hide(token); });
+    };
+
+    // A cheap fingerprint of the form, used to warn about leaving with unsaved edits.
+    Wizard.prototype.snapshot = function () {
+        return this.draftControls().map(function (c) { return (c.name || c.dataset.draft) + '=' + c.value; }).join('|');
     };
 
     /* ---------- enhancement widgets ---------- */
@@ -299,7 +362,18 @@
         var box = inp.closest('[data-photo]'), prev = qs('.uf-photo-preview', box), drop = qs('.uf-photo-drop', box);
         var f = inp.files && inp.files[0];
         if (prev.dataset.url) { URL.revokeObjectURL(prev.dataset.url); prev.dataset.url = ''; }
-        if (!f) { prev.hidden = true; drop.hidden = false; this.recalcFiles(); return; }
+        var rm = qs('[data-photo-remove]', box), keep = box.dataset.existing;
+        if (!f) {
+            if (keep) {                                     // fall back to the stored photograph
+                qs('img', prev).src = keep;
+                qs('[data-photo-name]', prev).textContent = 'Current photograph';
+                qs('[data-photo-size]', prev).textContent = 'Choose Replace to upload a new one';
+                if (rm) rm.hidden = true;
+                prev.hidden = false; drop.hidden = true;
+            } else { prev.hidden = true; drop.hidden = false; }
+            this.recalcFiles(); return;
+        }
+        if (rm) rm.hidden = false;
         var url = URL.createObjectURL(f);
         prev.dataset.url = url;
         qs('img', prev).src = url;
@@ -724,6 +798,7 @@
     };
 
     Wizard.prototype.queueSave = function () {
+        if (this.edit) return;                              // editing a saved record: no local drafts
         var self = this; clearTimeout(this.saveTimer);
         this.setSaveState('Saving...');
         this.saveTimer = setTimeout(function () { self.saveDraft(); }, 700);
@@ -736,6 +811,7 @@
     };
 
     Wizard.prototype.saveDraft = function (force) {
+        if (this.edit) return;
         var fields = {}, any = false;
         this.draftControls().forEach(function (c) {
             var k = c.name || c.dataset.draft;
@@ -773,6 +849,15 @@
     Wizard.prototype.restoreDraft = function () {
         var self = this, d = this.readDraft();
         if (!d) return;
+        (this.locReady || Promise.resolve()).then(function () {
+            self.applyFields(d.fields, d.step);
+            self.hideBanner();
+            toast('success', 'Draft restored. Add the photographs again.');
+        });
+    };
+
+    Wizard.prototype.applyFields = function (fields, step) {
+        var self = this, d = { fields: fields, step: step };
         var run = function () {
             // controls are in DOM order, so a location group restores district > county > ... in sequence
             self.draftControls().forEach(function (c) {
@@ -782,7 +867,12 @@
                 if (c.tagName === 'SELECT') {
                     if (c.hasAttribute('data-addable') && v === '__new__') { c.value = '__new__'; }
                     else {
-                        if (v && !Array.prototype.some.call(c.options, function (o) { return o.value === v; }) && !c.dataset.level) return;
+                        var known = Array.prototype.some.call(c.options, function (o) { return o.value === v; });
+                        if (v && !known && !c.dataset.level) return;
+                        if (v && !known && c.dataset.level) {            // stored place missing from the list: keep it
+                            var extra = document.createElement('option'); extra.value = v; extra.textContent = v; c.appendChild(extra);
+                            c.disabled = false;
+                        }
                         c.value = v;
                     }
                     refreshSelect(c);
@@ -795,11 +885,9 @@
             self.applyVisibility();
             qsa('[data-dowry-type]', self.form).forEach(function (i) { self.syncDowry(i, false); });
             self.updateIdLabels(); self.refreshAllRequired(); self.updateStats();
-            self.hideBanner();
             self.show(Math.min(d.step || 1, self.total - 1), true);
-            toast('success', 'Draft restored. Add the photographs again.');
         };
-        (this.locReady || Promise.resolve()).then(run);
+        run();
     };
 
     Wizard.prototype.confirmClear = function () {
@@ -826,7 +914,7 @@
         qsa('select[data-addable]', this.form).forEach(function (s) {
             if (s.value === '__new__') fd.set(s.name, self.valueOf(s));
         });
-        fd.set('status', 'submitted');
+        if (!this.edit) fd.set('status', 'submitted');      // an edit never changes the workflow status
         return fd;
     };
 
@@ -842,7 +930,10 @@
             }
         }
         var send = function () { self.send(); };
-        if (window.Swal) window.Swal.fire({ title: 'Submit this application?', text: 'Please confirm the details on this page are correct.', icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, submit' }).then(function (r) { if (r.isConfirmed) send(); });
+        var ask = this.edit
+            ? { title: 'Save these changes?', text: 'The record will be updated with the details on this page.', confirmButtonText: 'Yes, save changes' }
+            : { title: 'Submit this application?', text: 'Please confirm the details on this page are correct.', confirmButtonText: 'Yes, submit' };
+        if (window.Swal) window.Swal.fire({ title: ask.title, text: ask.text, icon: 'question', showCancelButton: true, confirmButtonText: ask.confirmButtonText }).then(function (r) { if (r.isConfirmed) send(); });
         else send();
     };
 
@@ -850,30 +941,34 @@
         var b = qs('[data-submit]', this.root);
         this.submitting = on; b.disabled = on;
         qs('.spinner-border', b).classList.toggle('d-none', !on);
-        qs('[data-submit-text]', b).textContent = on ? 'Submitting...' : 'Submit application';
+        qs('[data-submit-text]', b).textContent = on ? (this.edit ? 'Saving...' : 'Submitting...') : this.submitLabel;
+        qsa('[data-prev], [data-next]', this.root).forEach(function (x) { x.disabled = on; });
     };
 
     Wizard.prototype.send = function () {
         var self = this, token = qs('input[name=_token]', this.form);
         this.setBusy(true);
+        var L = window.UMSCLoader, lt = L ? L.show(this.edit ? 'Saving your changes...' : 'Submitting application...', 'Please do not close or refresh this page.') : null;
+        var done = function () { if (L) L.hide(lt); };
         fetch(this.form.action, {
             method: 'POST',
             headers: { 'X-CSRF-TOKEN': token ? token.value : '', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             body: this.buildFormData(),
+            loader: false,                                  // the wizard shows its own loader
             credentials: 'same-origin'
         }).then(function (res) {
             return res.json().catch(function () { return {}; }).then(function (json) { return { res: res, json: json }; });
         }).then(function (o) {
-            self.setBusy(false);
+            self.setBusy(false); done();
             if (o.res.status === 422) return self.showServerErrors(o.json.errors || {}, o.json.message);
             if (o.res.status === 419) return self.fail('Your session expired', 'Your draft is saved on this device. Refresh the page, sign in if asked, then press Restore.');
             if (!o.res.ok || o.json.success === false) return self.fail('Submission failed', o.json.message || 'Something went wrong. Your draft is still saved.');
             self.submitted = true; self.dirtyFiles = false; self.clearDraft();
             var go = function () { if (self.root.dataset.redirect) window.location.href = self.root.dataset.redirect; };
-            if (window.Swal) window.Swal.fire({ icon: 'success', title: 'Application submitted', text: o.json.application_id ? 'Application ID: ' + o.json.application_id : '', confirmButtonText: 'Continue' }).then(go);
+            if (window.Swal) window.Swal.fire({ icon: 'success', title: self.edit ? 'Application updated' : 'Application submitted', text: o.json.application_id ? 'Application ID: ' + o.json.application_id : '', confirmButtonText: 'Continue', allowOutsideClick: false }).then(function () { if (window.UMSCLoader) window.UMSCLoader.show('Opening...'); go(); });
             else go();
         }).catch(function () {
-            self.setBusy(false);
+            self.setBusy(false); done();
             self.fail('No connection', 'Could not reach the server. Your draft is saved. Try again when you are back online.');
         });
     };

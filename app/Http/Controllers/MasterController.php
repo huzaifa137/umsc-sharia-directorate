@@ -65,7 +65,7 @@ class MasterController extends Controller
      * Server-side rules for a NEW nikah application. The form validates the same things in the
      * browser (public/js/umsc-form-kit.js); this is the backstop for anything that skips it.
      */
-    private function validateNikahSubmission(Request $request)
+    private function validateNikahSubmission(Request $request, ?NikkahApplication $existing = null)
     {
         // Phone numbers arrive combined, e.g. +256772123456. Uganda: exactly 9 digits after +256.
         $phone = function (string $attribute, $value, $fail) {
@@ -101,6 +101,16 @@ class MasterController extends Controller
 
             'groomMotherTribe' => ['nullable', 'string', 'max:100'],
             'brideMotherTribe' => ['nullable', 'string', 'max:100'],
+
+            // Photographs: required for a new record, optional on edit when one is already stored
+            'groomPhoto' => [
+                ($existing && $existing->groom_photo_path) ? 'nullable' : 'required',
+                'image', 'mimes:jpg,jpeg,png,webp', 'max:5120',
+            ],
+            'bridePhoto' => [
+                ($existing && $existing->bride_photo_path) ? 'nullable' : 'required',
+                'image', 'mimes:jpg,jpeg,png,webp', 'max:5120',
+            ],
         ];
 
         if ($request->input('dowery_type') === 'cash') {
@@ -918,14 +928,53 @@ class MasterController extends Controller
         ]);
     }
 
+    /**
+     * Opens the same wizard used for registration, pre-filled with an existing record.
+     */
+    public function editNikahForm($id)
+    {
+        $application = AccessControl::scopeApplications(NikkahApplication::query())->findOrFail($id);
+
+        $countries = Cache::rememberForever('countries.list', function () {
+            return Countries::select('iso_3166_2', 'name', 'calling_code')
+                ->orderBy('name')
+                ->get();
+        });
+
+        return view('landing.nikah', compact('countries', 'application'));
+    }
+
     public function updateNikahApplication(Request $request, $id)
     {
         $application = AccessControl::scopeApplications(NikkahApplication::query())->findOrFail($id);
 
+        $validator = $this->validateNikahSubmission($request, $application);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please correct the highlighted fields.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        // Identity, ownership and workflow fields can never be changed from the edit form.
         $data = $request->except([
             '_token',
+            '_method',
+            'id',
+            'application_id',
+            'status',
+            'created_by',
+            'officer_region',
+            'officer_district',
+            'officer_county',
+            'created_at',
+            'updated_at',
             'groomPhoto',
             'bridePhoto',
+            'groom_photo_path',
+            'bride_photo_path',
         ]);
 
 
@@ -963,7 +1012,9 @@ class MasterController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Application updated successfully'
+            'message' => 'Application updated successfully',
+            'id' => $application->id,
+            'application_id' => $application->application_id,
         ]);
     }
 

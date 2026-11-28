@@ -8,13 +8,16 @@
     'submitLabel' => 'Submit application',
     'idLabel' => 'Application ID',
     'appId' => null,
+    'mode' => 'create',
+    'prefill' => null,
 ])
 {{-- Wizard shell: stepper, sticky right rail (progress, live summary, draft status),
      action bar and an auto-built review step. Pass your <x-form.step> panels as the slot;
      the LAST entry in :steps is the review step and is generated for you.
      Behaviour lives in public/js/umsc-form-kit.js. --}}
-@php $total = count($steps); @endphp
-<div class="uf" data-uf data-draft-key="{{ $draftKey }}:{{ auth()->id() }}" data-total="{{ $total }}"
+@php $total = count($steps); $isEdit = $mode === 'edit'; @endphp
+<div class="uf" data-uf data-mode="{{ $mode }}" data-submit-label="{{ $submitLabel }}"
+    data-draft-key="{{ $draftKey }}:{{ auth()->id() }}" data-total="{{ $total }}"
     @if ($redirect) data-redirect="{{ $redirect }}" @endif
     data-locations-url="{{ asset('data/uganda-locations.json') }}">
 
@@ -29,6 +32,14 @@
 
     <div class="uf-layout">
         <div class="uf-main">
+            @if ($isEdit && $prefill)
+                <script type="application/json" data-prefill>@json($prefill)</script>
+                <div class="uf-alert uf-edit-banner">
+                    <i class="bx bx-edit-alt"></i>
+                    <div><b>You are editing an existing record</b>
+                        <span>Every step is pre-filled. Review, change what is needed, then save on the last step.</span></div>
+                </div>
+            @endif
             <div class="uf-draft-banner" data-draft-banner hidden>
                 <i class="bx bx-history"></i>
                 <div><b>You have an unfinished draft</b><span data-draft-when></span></div>
@@ -86,6 +97,7 @@
                 </div>
             @endif
 
+            @unless ($isEdit)
             <div class="uf-rail-card uf-rail-draft">
                 <span class="uf-rail-label">Draft</span>
                 <p class="mb-2" data-rail-save>Your answers are kept on this device as you type.</p>
@@ -95,6 +107,7 @@
                 </div>
                 <small class="text-muted d-block mt-2">Photographs are not stored in drafts and must be added again after restoring.</small>
             </div>
+            @endunless
         </aside>
     </div>
 </div>

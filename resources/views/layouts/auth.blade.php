@@ -24,6 +24,7 @@
 </head>
 
 <body class="umsc-public umsc-auth">
+    @include('layouts.page-loader')
     <div class="a-shell">
 
         <aside class="a-aside">

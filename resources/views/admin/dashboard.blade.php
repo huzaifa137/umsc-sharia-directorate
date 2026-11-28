@@ -70,9 +70,12 @@
                                     <h3 class="ud-panel__title" data-d="c_trend">Registration activity</h3>
                                     <p class="ud-panel__sub" data-d="c_trend_sub">New records by service</p>
                                 </div>
-                                <div class="ud-toggle" id="ud-trange" role="group" aria-label="Time range">
-                                    <button type="button" data-value="daily" data-d="r_30d">30 days</button>
-                                    <button type="button" data-value="monthly" class="is-on" data-d="r_12m">12 months</button>
+                                <div class="ud-panel__tools">
+                                    <div class="ud-toggle" id="ud-trange" role="group" aria-label="Time range">
+                                        <button type="button" data-value="daily" data-d="r_30d">30 days</button>
+                                        <button type="button" data-value="monthly" class="is-on" data-d="r_12m">12 months</button>
+                                    </div>
+                                    @include('admin.partials.chart-export', ['key' => 'trend'])
                                 </div>
                             </div>
                             <div class="ud-panel__body"><div id="chart-trend" class="ud-chart"></div></div>
@@ -120,6 +123,7 @@
                                     <h3 class="ud-panel__title" data-d="c_cum">Cumulative registrations</h3>
                                     <p class="ud-panel__sub" data-d="c_cum_sub">Running total over the last 12 months</p>
                                 </div>
+                                @include('admin.partials.chart-export', ['key' => 'growth'])
                             </div>
                             <div class="ud-panel__body"><div id="chart-growth" class="ud-chart"></div></div>
                         </div>
@@ -142,6 +146,7 @@
                                     <h3 class="ud-panel__title" data-d="c_heat">Activity calendar</h3>
                                     <p class="ud-panel__sub" data-d="c_heat_sub">New records per day, last 12 weeks</p>
                                 </div>
+                                @include('admin.partials.chart-export', ['key' => 'heat'])
                             </div>
                             <div class="ud-panel__body"><div id="chart-heat" class="ud-chart"></div></div>
                         </div>

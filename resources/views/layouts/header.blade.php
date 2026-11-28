@@ -109,4 +109,5 @@
 </head>
 
 <body class="umsc-app">
+    @include('layouts.page-loader')
     <a href="#main-content" class="s-skip">Skip to content</a>

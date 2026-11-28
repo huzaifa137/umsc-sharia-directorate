@@ -7,12 +7,15 @@
      Translations are intentionally not wired yet. --}}
 
 @push('styles')
+    <link rel="preload" href="{{ asset('data/uganda-locations.json') }}" as="fetch" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="{{ asset('css/umsc-form-kit.css') }}?v={{ @filemtime(public_path('css/umsc-form-kit.css')) }}">
 @endpush
 
 @section('content')
     @php
+        // Edit mode: the very same wizard, pre-filled from an existing record.
+        $isEdit = isset($application) && $application;
         $countryOptions = $countries->pluck('name', 'iso_3166_2')->all();
         $tribes = \App\Support\FormOptions::tribes();
         $idTypes = \App\Support\FormOptions::foreignIdTypes();
@@ -21,8 +24,13 @@
         // Every other role keeps the editable fields.
         $officer = \App\Services\AccessControl::user();
         $isImaam = \App\Services\AccessControl::role()?->slug === 'imaam';
-        $imamName = \Helper::fullname();
-        $masjidName = $isImaam ? trim((string) ($officer?->mosque_name)) : '';
+        $imamName = $isEdit ? ($application->imam_name ?? '') : \Helper::fullname();
+        $masjidName = $isEdit
+            ? ($application->masjid_name ?? '')
+            : ($isImaam ? trim((string) ($officer?->mosque_name)) : '');
+        $photoUrl = function ($path) {
+            return $path ? asset('storage/' . ltrim($path, '/')) : null;
+        };
         $steps = [
             ['title' => 'Groom', 'icon' => 'bx-male'],
             ['title' => 'Bride', 'icon' => 'bx-female'],
@@ -52,12 +60,24 @@
     @endphp
 
     <div class="container-xxl flex-grow-1 container-p-y">
-        <x-ui.page-header title="Nikah application"
-            subtitle="Register a marriage: groom, bride, parents, witnesses and photographs."
-            :crumbs="['Dashboard' => route('user.dashboard'), 'Nikah' => route('nikah.dashboard'), 'New application' => null]" />
+        @if ($isEdit)
+            <x-ui.page-header title="Edit Nikah application"
+                :subtitle="'Update the record ' . $application->application_id . '. Your changes apply only when you save.'"
+                :crumbs="['Dashboard' => route('user.dashboard'), 'Nikah' => route('nikah.dashboard'), 'Applications' => route('nikkah.applications'), 'Edit' => null]" />
+        @else
+            <x-ui.page-header title="Nikah application"
+                subtitle="Register a marriage: groom, bride, parents, witnesses and photographs."
+                :crumbs="['Dashboard' => route('user.dashboard'), 'Nikah' => route('nikah.dashboard'), 'New application' => null]" />
+        @endif
 
-        <x-form.wizard id="nikkahForm" :action="route('nikkah.save')" :steps="$steps" draft-key="nikah"
-            :redirect="route('nikah.dashboard')" submit-label="Submit application"
+        <x-form.wizard id="nikkahForm"
+            :action="$isEdit ? url('/nikah/' . $application->id . '/update') : route('nikkah.save')"
+            :steps="$steps" :draft-key="$isEdit ? 'nikah-edit-' . $application->id : 'nikah'"
+            :redirect="$isEdit ? route('nikkah.applications') : route('nikah.dashboard')"
+            :submit-label="$isEdit ? 'Save changes' : 'Submit application'"
+            :mode="$isEdit ? 'edit' : 'create'"
+            :prefill="$isEdit ? $application->toArray() : null"
+            :app-id="$isEdit ? $application->application_id : null"
             :summary="[
                 'Groom' => ['groom_given_name', 'groom_surname'],
                 'Bride' => ['bride_given_name', 'bride_surname'],
@@ -158,8 +178,14 @@
             <x-form.step :n="5" title="Photographs">
                 <x-form.section title="Passport photographs" subtitle="Clear, front-facing, plain background"
                     icon="bx-camera">
-                    <x-form.photo name="groomPhoto" label="Groom's photograph" required />
-                    <x-form.photo name="bridePhoto" label="Bride's photograph" required />
+                    @php
+                        $groomExisting = $isEdit ? $photoUrl($application->groom_photo_path) : null;
+                        $brideExisting = $isEdit ? $photoUrl($application->bride_photo_path) : null;
+                    @endphp
+                    <x-form.photo name="groomPhoto" label="Groom's photograph" :required="!$groomExisting"
+                        :existing="$groomExisting" />
+                    <x-form.photo name="bridePhoto" label="Bride's photograph" :required="!$brideExisting"
+                        :existing="$brideExisting" />
                 </x-form.section>
             </x-form.step>
         </x-form.wizard>

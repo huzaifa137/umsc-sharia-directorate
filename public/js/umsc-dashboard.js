@@ -287,6 +287,11 @@
             }
             try {
                 if (label) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', label); }
+                if (EXPORT_NAMES[key]) {
+                    var nm = exportName(key);
+                    options.chart = options.chart || {};
+                    options.chart.toolbar = { show: false, export: { csv: { filename: nm }, svg: { filename: nm }, png: { filename: nm } } };
+                }
                 var ch = new window.ApexCharts(el, options);
                 state.charts[key] = ch;
                 var p = ch.render();
@@ -295,12 +300,15 @@
         }
         whenApex(function (err) { if (err) { return failed(key, el, err); } attempt(false); });
     }
+    var EXPORT_NAMES = { trend: 'registration-activity', growth: 'cumulative-registrations', heat: 'activity-calendar' };
+    function exportName(key) { return 'umsc-' + (EXPORT_NAMES[key] || key) + '-' + new Date().toISOString().slice(0, 10); }
     function base(type, height, extra) {
         var c = { type: type, height: height, fontFamily: 'inherit', foreColor: C.axis, toolbar: { show: false }, animations: { enabled: !REDUCED, speed: 600 } };
         Object.keys(extra || {}).forEach(function (k) { c[k] = extra[k]; });
         return c;
     }
-    var DL = { show: true, tools: { download: true, selection: false, zoom: false, zoomin: false, zoomout: false, pan: false, reset: false } };
+    // The built-in chart menu (three lines inside the chart) is off: exports live in each panel header (data-export).
+    var DL = { show: false };
     var GRID = { borderColor: C.grid, strokeDashArray: 4, padding: { left: 6, right: 6 } };
 
     /* ------------------------------------------------------------------
@@ -721,6 +729,28 @@
     var tabs = $('#ud-tabs'); if (tabs) { tabs.addEventListener('click', function (e) { var b = e.target.closest('.ud-tab'); if (!b) { return; } state.service = b.getAttribute('data-value'); renderTabs(state.payload); load(false); }); }
     var rg = $('#ud-range'); if (rg) { rg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) { return; } state.period = b.getAttribute('data-value'); syncRange(); load(false); }); }
     var tr = $('#ud-trange'); if (tr) { tr.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) { return; } state.range = b.getAttribute('data-value'); $$('button', tr).forEach(function (x) { x.classList.toggle('is-on', x === b); }); renderTrend(); }); }
+    /* chart export menus in the panel headers */
+    function closeExports(except) { $$('.ud-export__menu').forEach(function (m) { if (m.parentNode !== except) { m.hidden = true; var b = m.parentNode.querySelector('[data-export-toggle]'); if (b) { b.setAttribute('aria-expanded', 'false'); } } }); }
+    document.addEventListener('click', function (e) {
+        var wrap = e.target.closest ? e.target.closest('.ud-export') : null;
+        if (!wrap) { return closeExports(null); }
+        var tg = e.target.closest('[data-export-toggle]'), item = e.target.closest('[data-export-as]');
+        if (tg) {
+            var menu = wrap.querySelector('.ud-export__menu'), open = menu.hidden;
+            closeExports(wrap); menu.hidden = !open; tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        } else if (item) {
+            var key = wrap.getAttribute('data-export'), ch = state.charts[key], how = item.getAttribute('data-export-as');
+            closeExports(null);
+            if (!ch || !ch.exports) { return toast(t('no_data'), 'error'); }
+            try {
+                if (how === 'svg') { ch.exports.exportToSVG(); }
+                else if (how === 'png') { ch.exports.exportToPng(); }
+                else { ch.exports.exportToCSV({ series: ch.w.config.series, fileName: exportName(key), columnDelimiter: ',' }); }
+            } catch (err) { if (window.console) { console.error(err); } toast(t('chart_fail'), 'error'); }
+        }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeExports(null); } });
+
     var br = $('#btn-refresh'); if (br) { br.addEventListener('click', function () { load(true); }); }
     var bp = $('#btn-print'); if (bp) { bp.addEventListener('click', function () { window.print(); }); }
     var lv = $('#ud-live'); if (lv) { lv.addEventListener('click', function () { state.live = !state.live; schedule(); }); }

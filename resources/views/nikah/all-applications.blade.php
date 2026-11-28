@@ -1212,4 +1212,7 @@
             });
         });
     </script>
+    <script src="{{ asset('js/umsc-nikah-edit.js') }}?v={{ @filemtime(public_path('js/umsc-nikah-edit.js')) }}"></script>
+    <link rel="stylesheet" href="{{ asset('css/umsc-nikah-preview.css') }}?v={{ @filemtime(public_path('css/umsc-nikah-preview.css')) }}">
+    <script src="{{ asset('js/umsc-nikah-preview.js') }}?v={{ @filemtime(public_path('js/umsc-nikah-preview.js')) }}"></script>
 @endsection

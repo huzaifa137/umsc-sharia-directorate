@@ -26,6 +26,7 @@
 </head>
 
 <body class="umsc-public">
+    @include('layouts.page-loader')
     <a href="#main" class="u-skip">Skip to content</a>
 
     <div class="u-strip">
