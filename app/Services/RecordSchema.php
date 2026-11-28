@@ -424,6 +424,13 @@ class RecordSchema
 
     private static function convert(): array
     {
+        $witness = fn (string $p) => [
+            ['Full name', [$p . '_given_name', $p . '_surname'], 'text', ' '],
+            ['National ID (NIN)', $p . '_nin', 'nin'],
+            ['Telephone', $p . '_phone', 'phone'],
+            ['Address', $p . '_address'],
+        ];
+
         return [
             'label' => 'Convert',
             'noun' => 'Conversion registration',
@@ -433,9 +440,10 @@ class RecordSchema
             'list' => 'convert-status-applications/0',
             'dashboard' => 'convert-dashboard',
             'certificate' => 'convert',
+            'edit' => 'convert/{id}/edit',
             'status' => [
                 'url' => '/convert-status-update/{id}',
-                'options' => ['pending' => 'Pending', 'accomplished' => 'Accomplished', 'rejected' => 'Rejected'],
+                'options' => ['submitted' => 'Pending', 'accomplished' => 'Certified', 'rejected' => 'Rejected'],
                 'done' => ['accomplished'],
             ],
             'title' => fn ($r) => (string) ($r->new_names ?: $r->former_names),
@@ -444,35 +452,61 @@ class RecordSchema
                 ['New name', $r->new_names],
                 ['Former religion', $r->former_religion],
                 ['Converted on', self::date($r->conversion_date)],
+                ['Masjid', $r->mosque_name],
             ],
             'sections' => [
                 ['id' => 'person', 'title' => 'The convert', 'fields' => [
                     ['Former name', 'former_names'],
                     ['New name', 'new_names'],
-                    ['Former religion', 'former_religion'],
+                    ['Gender', 'gender', 'headline'],
                     ['Date of birth', 'date_of_birth', 'date'],
+                    ['Marital status', 'marital_status', 'headline'],
+                    ['National ID (NIN)', 'nin', 'nin'],
+                    ['ID document', ['id_type', 'id_type_other'], 'headline', ' '],
+                    ['Nationality', 'country'],
+                    ['Tribe', 'tribe'],
                     ['Occupation', 'occupation'],
-                    ['Contact', 'contact', 'phone'],
-                    ['Current residence', 'current_residence'],
-                    ['Home address', 'home_address'],
-                    ['County / District', ['county', 'district'], 'text', ' / '],
+                    ['Telephone', 'contact', 'phone'],
+                    ['Email', 'email'],
                 ]],
-                ['id' => 'family', 'title' => 'Family', 'fields' => [
+                ['id' => 'background', 'title' => 'Background and family', 'fields' => [
+                    ['Former religion', 'former_religion'],
+                    ['Denomination', 'former_denomination'],
+                    ['Current residence', 'current_residence'],
+                    ['Home address', ['village', 'parish', 'sub_county', 'county', 'district'], 'address'],
                     ['Father', 'father_name'],
                     ['Mother', 'mother_name'],
+                    ['Family aware', 'family_aware', 'headline'],
                 ]],
-                ['id' => 'conversion', 'title' => 'Conversion', 'fields' => [
+                ['id' => 'consent', 'title' => 'Parental consent (under 18)', 'fields' => [
+                    ['Given by', 'consent_given_by'],
+                    ['Relationship', 'consent_relationship', 'headline'],
+                    ['Telephone', 'consent_phone', 'phone'],
+                ]],
+                ['id' => 'conversion', 'title' => 'The shahada', 'fields' => [
                     ['Date of conversion', 'conversion_date', 'date'],
                     ['Place of conversion', 'conversion_place'],
+                    ['Masjid', 'mosque_name'],
+                    ['Imam', 'imam_name'],
+                    ['Imam registration', 'imam_reg'],
                     ['Reasons', 'conversion_reasons', 'long'],
-                    ['Declaration date', 'declaration_date', 'date'],
-                    ['Declaration agreed', 'declaration_agreement', 'yesno'],
+                    ['Free-will declaration confirmed', 'declaration_agreement', 'yesno'],
+                ]],
+                ['id' => 'witnesses', 'title' => 'Witnesses', 'groups' => [
+                    ['First witness', $witness('w1')],
+                    ['Second witness', $witness('w2')],
                 ]],
                 ['id' => 'guardian', 'title' => 'Sponsor', 'fields' => [
                     ['Name', 'guardian_name'],
+                    ['Relationship', 'guardian_relationship', 'headline'],
                     ['Occupation', 'guardian_occupation'],
-                    ['Declaration date', 'guardian_declaration_date', 'date'],
-                    ['Declaration', 'guardian_declaration', 'long'],
+                    ['Telephone', 'guardian_phone', 'phone'],
+                    ['Address', 'guardian_address'],
+                    ['Statement', 'guardian_declaration', 'long'],
+                ]],
+                ['id' => 'support', 'title' => 'Support after conversion', 'fields' => [
+                    ['Help needed', 'support_needed', 'headline'],
+                    ['Notes', 'support_notes', 'long'],
                 ]],
                 ['id' => 'verification', 'title' => 'Officer verification', 'fields' => [
                     ['Officer', 'officer_name'],
@@ -482,7 +516,10 @@ class RecordSchema
                     ['Remarks', 'officer_remarks', 'long'],
                 ]],
             ],
-            'files' => [],
+            'files' => [
+                ['Photograph', 'photo_path', 'image'],
+                ['Signature', 'signature', 'document'],
+            ],
         ];
     }
 

@@ -47,7 +47,7 @@ class ActionRequired
         ],
         'convert' => [
             'model' => ConvertApplication::class, 'label' => 'Converts', 'icon' => 'bx-user-plus',
-            'pending' => ['pending'], 'permission' => 'convert.approve', 'color' => '#d9722b',
+            'pending' => ['submitted', 'pending'], 'permission' => 'convert.approve', 'color' => '#d9722b',
             'list' => 'convert-status-applications/0',
         ],
         'consultancy' => [

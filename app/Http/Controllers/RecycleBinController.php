@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ConvertApplication;
 use App\Models\DivorceApplication;
 use App\Models\InheritanceApplication;
 use App\Models\NikkahApplication;
 use App\Models\User;
 use App\Services\AccessControl;
+use App\Services\ConvertRecordEraser;
 use App\Services\DivorceRecordEraser;
 use App\Services\InheritanceRecordEraser;
 use App\Services\NikahRecordEraser;
@@ -35,6 +37,10 @@ class RecycleBinController extends Controller
         'inheritance' => [
             'model' => InheritanceApplication::class, 'eraser' => InheritanceRecordEraser::class,
             'label' => 'Inheritance', 'icon' => 'bx-pie-chart-alt', 'color' => '#2f7fa3', 'subject' => 'Deceased',
+        ],
+        'convert' => [
+            'model' => ConvertApplication::class, 'eraser' => ConvertRecordEraser::class,
+            'label' => 'Converts', 'icon' => 'bx-user-plus', 'color' => '#136a3b', 'subject' => 'Convert',
         ],
     ];
 
@@ -70,9 +76,11 @@ class RecycleBinController extends Controller
 
         foreach (preg_split('/\s+/', $q, -1, PREG_SPLIT_NO_EMPTY) as $word) {
             $like = '%' . addcslashes($word, '%_\\') . '%';
-            $columns = $category === 'inheritance'
-                ? ['application_id', 'deceased_name']
-                : ['application_id', 'groom_given_name', 'groom_surname', 'bride_given_name', 'bride_surname'];
+            $columns = match ($category) {
+                'inheritance' => ['application_id', 'deceased_name'],
+                'convert' => ['application_id', 'former_names', 'new_names'],
+                default => ['application_id', 'groom_given_name', 'groom_surname', 'bride_given_name', 'bride_surname'],
+            };
             $query->where(function ($w) use ($columns, $like) {
                 foreach ($columns as $column) {
                     $w->orWhere($column, 'like', $like);
@@ -92,6 +100,9 @@ class RecycleBinController extends Controller
             if ($category === 'inheritance') {
                 $subject = trim((string) $a->deceased_name) ?: 'Name not recorded';
                 $detail = $a->total_estate_value ? 'Estate UGX ' . number_format($a->total_estate_value) : null;
+            } elseif ($category === 'convert') {
+                $subject = trim((string) ($a->new_names ?: $a->former_names)) ?: 'Name not recorded';
+                $detail = $a->new_names && $a->former_names ? 'Formerly ' . trim($a->former_names) : null;
             } else {
                 $groom = trim($a->groom_given_name . ' ' . $a->groom_surname);
                 $bride = trim($a->bride_given_name . ' ' . $a->bride_surname);

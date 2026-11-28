@@ -16,3 +16,6 @@ Artisan::command('inspire', function () {
 
 // And the Inheritance recycle bin (documents included).
 \Illuminate\Support\Facades\Schedule::command('inheritance:purge-trash')->dailyAt('02:20')->onOneServer();
+
+// And the Converts recycle bin (photograph and signature included).
+\Illuminate\Support\Facades\Schedule::command('convert:purge-trash')->dailyAt('02:30')->onOneServer();

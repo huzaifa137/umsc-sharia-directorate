@@ -132,7 +132,7 @@ class ReportDefinitions
                 'title' => 'Convert Applications Report',
                 'permission' => 'convert.view',
                 'model' => ConvertApplication::class,
-                'statusOptions' => ['pending' => 'Pending', 'accomplished' => 'Accomplished', 'rejected' => 'Rejected'],
+                'statusOptions' => ['submitted' => 'Pending', 'accomplished' => 'Certified', 'rejected' => 'Rejected'],
                 'columns' => [
                     ['key' => 'application_id', 'label' => 'Application ID', 'weight' => 1.2],
                     ['key' => 'former_name', 'label' => 'Former Name', 'weight' => 1.3],

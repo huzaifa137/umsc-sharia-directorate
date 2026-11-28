@@ -272,4 +272,88 @@ class FormOptions
             'pending' => 'Case pending in court',
         ];
     }
+
+    /* ---------------------------------------------------------------------
+     * Converts register
+     * ------------------------------------------------------------------- */
+
+    /** The faith the person leaves. 'none' covers someone who held no religion. */
+    public static function formerReligions(): array
+    {
+        return [
+            'Christianity' => 'Christianity',
+            'Traditional African religion' => 'Traditional African religion',
+            'Hinduism' => 'Hinduism',
+            'Buddhism' => 'Buddhism',
+            'Bahai' => "Baha'i",
+            'Judaism' => 'Judaism',
+            'No religion' => 'No religion / atheist',
+        ];
+    }
+
+    /** Offered when the former religion is Christianity (any other answer is typed in). */
+    public static function formerDenominations(): array
+    {
+        return [
+            'Catholic' => 'Catholic',
+            'Anglican (Church of Uganda)' => 'Anglican (Church of Uganda)',
+            'Pentecostal / Born again' => 'Pentecostal / Born again',
+            'Seventh-day Adventist' => 'Seventh-day Adventist',
+            'Orthodox' => 'Orthodox',
+            'Jehovah\'s Witness' => "Jehovah's Witness",
+        ];
+    }
+
+    /** Who stands with the convert. */
+    public static function sponsorRelationships(): array
+    {
+        return [
+            'imam' => 'Imam / Sheikh',
+            'teacher' => 'Teacher / Daayi',
+            'relative' => 'Relative',
+            'friend' => 'Friend / colleague',
+            'spouse' => 'Spouse or fiance(e)',
+            'other' => 'Other',
+        ];
+    }
+
+    /** Who gave consent for a convert under 18. */
+    public static function consentRelationships(): array
+    {
+        return [
+            'father' => 'Father',
+            'mother' => 'Mother',
+            'guardian' => 'Legal guardian',
+            'other' => 'Other relative',
+        ];
+    }
+
+    public static function familyAwareness(): array
+    {
+        return ['yes' => 'Yes, the family knows', 'partly' => 'Some of the family know', 'no' => 'No, not yet'];
+    }
+
+    /** Help the new Muslim may need in the first months. 'none' is a real answer. */
+    public static function convertSupportNeeds(): array
+    {
+        return [
+            'none' => 'None for now',
+            'education' => 'Learning the basics of Islam',
+            'quran' => 'Learning to read the Qur\'an',
+            'mentor' => 'A mentor / sponsor',
+            'family' => 'Support with the family',
+            'accommodation' => 'Safe accommodation',
+            'livelihood' => 'Livelihood / work support',
+            'legal' => 'Legal advice',
+        ];
+    }
+
+    public static function convertStatusLabels(): array
+    {
+        return [
+            'submitted' => 'Submitted, awaiting review',
+            'accomplished' => 'Certified',
+            'rejected' => 'Rejected',
+        ];
+    }
 }

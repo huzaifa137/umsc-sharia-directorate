@@ -51,8 +51,8 @@
             { value: 'rejected',     label: 'Rejected',     color: '#dc2626' },
         ],
         convert: [
-            { value: 'pending',      label: 'Pending',      color: '#b58900' },
-            { value: 'accomplished', label: 'Accomplished', color: '#059568' },
+            { value: 'submitted',    label: 'Pending',      color: '#b58900' },
+            { value: 'accomplished', label: 'Certified',    color: '#059568' },
             { value: 'rejected',     label: 'Rejected',     color: '#dc2626' },
         ],
         nikah: [
@@ -121,7 +121,7 @@
                 cancelButtonColor: '#6c757d',
                 confirmButtonText: 'Yes, update',
                 // Nikah and Divorce rejections need a reason (kept internally, never shown on the public check page).
-                ...((module === 'nikah' || module === 'divorce') && newStatus === 'rejected' ? {
+                ...((module === 'nikah' || module === 'divorce' || module === 'convert') && newStatus === 'rejected' ? {
                     input: 'textarea',
                     inputLabel: 'Reason for rejecting this application',
                     inputAttributes: { maxlength: 500 },

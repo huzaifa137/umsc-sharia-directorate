@@ -60,7 +60,7 @@ class DashboardData
         ],
         'convert' => [
             'model' => ConvertApplication::class, 'label' => 'Converts', 'icon' => 'bx-user-plus',
-            'pending' => ['pending'], 'done' => ['accomplished'], 'rejected' => ['rejected'],
+            'pending' => ['submitted', 'pending'], 'done' => ['accomplished'], 'rejected' => ['rejected'],
             'dashboard' => 'convert-dashboard', 'create' => 'convert-application', 'list' => 'convert-status-applications/0',
             'color' => '#d9722b',
         ],

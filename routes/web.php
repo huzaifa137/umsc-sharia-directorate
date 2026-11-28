@@ -15,6 +15,8 @@ use App\Http\Controllers\DivorceController;
 use App\Http\Controllers\DivorceRecycleBinController;
 use App\Http\Controllers\InheritanceController;
 use App\Http\Controllers\InheritanceRecycleBinController;
+use App\Http\Controllers\ConvertController;
+use App\Http\Controllers\ConvertRecycleBinController;
 
 
 use Illuminate\Support\Facades\Hash;
@@ -111,7 +113,7 @@ Route::controller(MasterController::class)->group(function () {
         // Unfinished form drafts live in the browser (localStorage); this page just lists and resumes them.
         Route::get('/my-drafts', [\App\Http\Controllers\DraftController::class, 'index'])->name('drafts.index');
         Route::get('/guardianship-application', 'guardianshipApplication')->name('guardianship.application')->middleware('permission:guardianship.create');
-        Route::get('/convert-application', 'convertApplication')->name('convert.application')->middleware('permission:convert.create');
+        Route::get('/convert-application', [ConvertController::class, 'create'])->name('convert.application')->middleware('permission:convert.create');
 
         // Nikah Routes 
 
@@ -202,16 +204,17 @@ Route::controller(MasterController::class)->group(function () {
 
         });
 
-        // Converts Routes 
+        // Converts Routes (same shape as Divorce: wizard form, quick-view JSON, review, recycle bin)
 
         Route::get('/convert-status-applications/{statusId}', 'convertStatusApplications')->name('convert.status.applications')->middleware('permission:convert.view');
         Route::get('convert-dashboard', 'convertDashboard')->name('convert.dashboard')->middleware('permission:convert.view');
-        Route::post('/save-convert-application', 'saveconvertApplication')->name('save.convert.application')->middleware('permission:convert.create');
-        Route::post('/convert-status-update/{id}', 'updateApplicationStatus')->name('convert.status.update')->defaults('type', 'convert')->middleware('permission:convert.approve');
-
-        Route::get('applications/{application}',  'show')->name('show')->middleware('permission:convert.view');
-        Route::put('applications/{application}',  'update')->name('update')->middleware('permission:convert.edit');
-        Route::delete('applications/{application}',  'destroy')->name('destroy')->middleware('permission:convert.delete');
+        Route::post('/save-convert-application', [ConvertController::class, 'store'])->name('save.convert.application')->middleware('permission:convert.create');
+        Route::get('/convert/{id}/edit', [ConvertController::class, 'edit'])->whereNumber('id')->name('convert.edit.applications')->middleware('permission:convert.edit');
+        Route::post('/convert/{id}/save', [ConvertController::class, 'update'])->whereNumber('id')->name('convert.update')->middleware('permission:convert.edit');
+        Route::get('/convert/{id}/details', [ConvertController::class, 'details'])->whereNumber('id')->name('convert.details')->middleware('permission:convert.view');
+        Route::post('/convert-status-update/{id}', [ConvertController::class, 'updateStatus'])->whereNumber('id')->name('convert.status.update')->middleware('permission:convert.approve');
+        // "Delete" = recycle bin (reason required); the bin itself is further down with the other services' bins.
+        Route::delete('/convert/{id}', [ConvertController::class, 'destroy'])->whereNumber('id')->name('convert.destroy')->middleware('permission:convert.delete');
 
         // Users Routes
 
@@ -325,7 +328,7 @@ Route::controller(MasterController::class)->group(function () {
         Route::get('/divorce/view/{id}', 'viewDivorceRecords')->middleware('permission:divorce.view');
         Route::get('/inheritance/view/{id}', 'viewInheritanceRecords')->middleware('permission:inheritance.view');
         Route::get('/guardianship/view/{id}', 'viewGuardianshipRecords')->middleware('permission:guardianship.view');
-        Route::get('/convert/view/{id}', 'viewConvertRecords')->middleware('permission:convert.view');
+        Route::get('/convert/view/{id}', 'viewConvertRecords')->whereNumber('id')->middleware('permission:convert.view');
 
     });
 });
@@ -339,7 +342,7 @@ Route::middleware(['AdminAuth'])->group(function () {
         ->name('records.show');
 });
 
-// One recycle bin for Nikah, Divorce and Inheritance: the officer switches category on the page.
+// One recycle bin for Nikah, Divorce, Inheritance and Converts: the officer switches category on the page.
 // Which categories appear depends on their <service>.delete permissions (checked in the controller).
 Route::middleware(['AdminAuth'])->group(function () {
     Route::get('/recycle-bin', [\App\Http\Controllers\RecycleBinController::class, 'index'])->name('recycle-bin');
@@ -376,6 +379,17 @@ Route::middleware(['AdminAuth'])->group(function () {
         ->whereNumber('id')->middleware('permission:inheritance.delete')->name('inheritance.restore');
     Route::delete('/inheritance/{id}/purge', [InheritanceRecycleBinController::class, 'purge'])
         ->whereNumber('id')->middleware('permission:inheritance.delete')->name('inheritance.purge');
+});
+
+// Converts recycle bin: delete is reversible for 30 days, purge is permanent (Director only).
+Route::middleware(['AdminAuth'])->group(function () {
+    // Old per-service address: now just opens the shared recycle bin on this category.
+    Route::get('/convert-recycle-bin', fn () => redirect()->route('recycle-bin', ['category' => 'convert']))
+        ->middleware('permission:convert.delete')->name('convert.recycle-bin');
+    Route::post('/convert/{id}/restore', [ConvertRecycleBinController::class, 'restore'])
+        ->whereNumber('id')->middleware('permission:convert.delete')->name('convert.restore');
+    Route::delete('/convert/{id}/purge', [ConvertRecycleBinController::class, 'purge'])
+        ->whereNumber('id')->middleware('permission:convert.delete')->name('convert.purge');
 });
 
 Route::get('/test1', function () {
