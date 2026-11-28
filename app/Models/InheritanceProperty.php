@@ -12,10 +12,25 @@ class InheritanceProperty extends Model
         'description',
         'value',
         'location',
+        'reference',
+        'ownership_percent',
+        'is_disputed',
+    ];
+
+    protected $casts = [
+        'value' => 'float',
+        'ownership_percent' => 'integer',
+        'is_disputed' => 'boolean',
     ];
 
     public function application()
     {
-        return $this->belongsTo(InheritanceApplication::class);
+        return $this->belongsTo(InheritanceApplication::class, 'inheritance_application_id');
+    }
+
+    /** The part of the asset's value that belongs to the deceased (a share of a jointly owned plot). */
+    public function getEstateValueAttribute(): float
+    {
+        return round((float) $this->value * ((int) ($this->ownership_percent ?: 100)) / 100, 2);
     }
 }
