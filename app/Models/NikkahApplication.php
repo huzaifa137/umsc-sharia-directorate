@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class NikkahApplication extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
 
@@ -115,7 +116,23 @@ class NikkahApplication extends Model
         // Photos (paths only)
         'groom_photo_path',
         'bride_photo_path',
+
+        // Lifecycle (set by the status and deletion workflows, not the form)
+        'approved_at',
+        'rejected_at',
+        'rejection_reason',
+        'reviewed_by',
     ];
+
+    protected $casts = [
+        'approved_at' => 'datetime',
+        'rejected_at' => 'datetime',
+    ];
+
+    public function remover()
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
+    }
 
     public function creator()
     {

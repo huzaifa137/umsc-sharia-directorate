@@ -29,7 +29,12 @@
             <div>
                 <h2 class="mb-0 fw-bold" style="font-family: 'Algerian', sans-serif;">ALL NIKKAH APPLICATIONS</h2>
             </div>
-            <div class="avatar-group">
+            <div class="avatar-group align-items-center gap-2">
+                @if (\App\Services\AccessControl::can('nikah.delete'))
+                    <a href="{{ route('nikah.recycle-bin') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bx bx-trash me-1"></i> Recycle bin
+                    </a>
+                @endif
                 <div class="bg-light p-2 rounded-3">
                     <i class="bx bx-calendar text-success me-2"></i>
                     <span id="currentDateFull" class="small fw-medium"></span>
@@ -1159,59 +1164,7 @@
         });
     </script>
 
-    <script>
-        $(document).on('click', '.delete-application', function() {
-            let id = $(this).data('id');
-            let row = $(this).closest('tr');
-
-            Swal.fire({
-                title: 'Delete Application?',
-                text: 'This action cannot be undone!',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#dc2626',
-                cancelButtonColor: '#6b7280',
-                confirmButtonText: 'Yes, Delete',
-                cancelButtonText: 'Cancel'
-            }).then((result) => {
-                if (result.isConfirmed) {
-
-                    $.ajax({
-                        url: `/nikah/${id}`,
-                        type: 'DELETE',
-                        headers: {
-                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                        },
-                        success: function(res) {
-
-                            Swal.fire({
-                                title: 'Deleted!',
-                                text: 'Application deleted successfully.',
-                                icon: 'success',
-                                confirmButtonColor: '#16a34a'
-                            }).then(() => {
-                                row.fadeOut(300, function() {
-                                    $(this).remove();
-                                });
-                            });
-
-                        },
-                        // error: function() {
-                        //     Swal.fire(
-                        //         'Error!',
-                        //         'Something went wrong. Try again.',
-                        //         'error'
-                        //     );
-                        // }
-                        error: function(data) {
-                            $('body').html(data.responseText);
-                        }
-                    });
-
-                }
-            });
-        });
-    </script>
+    @include('layouts.views.nikah-delete')
     <script src="{{ asset('js/umsc-nikah-edit.js') }}?v={{ @filemtime(public_path('js/umsc-nikah-edit.js')) }}"></script>
     <link rel="stylesheet" href="{{ asset('css/umsc-nikah-preview.css') }}?v={{ @filemtime(public_path('css/umsc-nikah-preview.css')) }}">
     <script src="{{ asset('js/umsc-nikah-preview.js') }}?v={{ @filemtime(public_path('js/umsc-nikah-preview.js')) }}"></script>

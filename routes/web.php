@@ -10,6 +10,9 @@ use App\Http\Controllers\BulkImportController;
 
 use App\Http\Controllers\ConsultancyController;
 use App\Http\Controllers\RecordController;
+use App\Http\Controllers\NikahRecycleBinController;
+use App\Http\Controllers\DivorceController;
+use App\Http\Controllers\DivorceRecycleBinController;
 
 
 use Illuminate\Support\Facades\Hash;
@@ -130,27 +133,25 @@ Route::controller(MasterController::class)->group(function () {
         // Divorce Routes 
 
         Route::get('divorce-dashboard', 'divorceDashboard')->name('divorce.dashboard')->middleware('permission:divorce.view');
-        Route::get('/divorce-application', 'divorceApplication')->name('divorce.application')->middleware('permission:divorce.create');
+        Route::get('/divorce-application', [DivorceController::class, 'create'])->name('divorce.application')->middleware('permission:divorce.create');
+        Route::get('/divorce/lookup-marriage', [DivorceController::class, 'lookupMarriage'])->name('divorce.lookup-marriage')->middleware('permission:divorce.create');
         Route::get('/divorce-status-applications/{statusId}', 'divorceStatusApplications')
             ->name('divorce.status.applications')->middleware('permission:divorce.view');
 
-        Route::get('/divorce/{id}/edit', 'editDivorceApplication')->name('divorce.edit.applications')->middleware('permission:divorce.edit');
+        Route::get('/divorce/{id}/edit', [DivorceController::class, 'edit'])->whereNumber('id')->name('divorce.edit.applications')->middleware('permission:divorce.edit');
         Route::get('/divorce/{id}/view', 'viewDivorceApplication')->name('divorce.view.applications')->middleware('permission:divorce.view');
-        Route::get('/divorce/{id}/delete', 'deleteDivorceApplication')->name('divorce.delete.applications')->middleware('permission:divorce.delete');
 
         Route::get('/nikah/divorce/{id}', 'showdivorceApplicationInformation')
             ->name('nikah.show')->middleware('permission:divorce.view');
 
-        Route::post('/save-submitted-divorce-application', 'saveDivorceApplication')->name('save.divorce.application')->middleware('permission:divorce.create');
-        Route::post('/divorce-status-update/{id}', 'updateApplicationStatus')->name('divorce.status.update')->defaults('type', 'divorce')->middleware('permission:divorce.approve');
-        Route::post('/save-updated-divorce-application-data', 'saveUpdatedDivorceApplication')->name('save.updated.divorce.application.data')->middleware('permission:divorce.edit');
+        Route::post('/save-submitted-divorce-application', [DivorceController::class, 'store'])->name('save.divorce.application')->middleware('permission:divorce.create');
+        Route::post('/divorce/{id}/save', [DivorceController::class, 'update'])->whereNumber('id')->name('divorce.update')->middleware('permission:divorce.edit');
+        Route::post('/divorce-status-update/{id}', [DivorceController::class, 'updateStatus'])->name('divorce.status.update')->middleware('permission:divorce.approve');
 
         Route::get('divorce/{id}/details', 'showDivorceInformation')->middleware('permission:divorce.view');
 
-        Route::get('divorce/{id}/edit-data', 'editDivorceInformation')->middleware('permission:divorce.edit');
-        Route::post('divorce/{id}/update', 'updateDivorceInformation')->middleware('permission:divorce.edit');
-
-        Route::post('/divorce/{id}/delete', 'deleteApplication')->middleware('permission:divorce.delete');
+        // "Delete" = recycle bin (reason required); the bin itself is further down with the Nikah one.
+        Route::delete('/divorce/{id}', [DivorceController::class, 'destroy'])->whereNumber('id')->middleware('permission:divorce.delete');
 
         // Inheritance Routes 
 
@@ -326,6 +327,26 @@ Route::middleware(['AdminAuth'])->group(function () {
         ->where('module', 'nikah|divorce|inheritance|guardianship|convert')
         ->where('id', '[0-9]+')
         ->name('records.show');
+});
+
+// Nikah recycle bin: delete is reversible for 30 days, purge is permanent (Director only).
+Route::middleware(['AdminAuth'])->group(function () {
+    Route::get('/nikah-recycle-bin', [NikahRecycleBinController::class, 'index'])
+        ->middleware('permission:nikah.delete')->name('nikah.recycle-bin');
+    Route::post('/nikah/{id}/restore', [NikahRecycleBinController::class, 'restore'])
+        ->whereNumber('id')->middleware('permission:nikah.delete')->name('nikah.restore');
+    Route::delete('/nikah/{id}/purge', [NikahRecycleBinController::class, 'purge'])
+        ->whereNumber('id')->middleware('permission:nikah.delete')->name('nikah.purge');
+});
+
+// Divorce recycle bin: delete is reversible for 30 days, purge is permanent (Director only).
+Route::middleware(['AdminAuth'])->group(function () {
+    Route::get('/divorce-recycle-bin', [DivorceRecycleBinController::class, 'index'])
+        ->middleware('permission:divorce.delete')->name('divorce.recycle-bin');
+    Route::post('/divorce/{id}/restore', [DivorceRecycleBinController::class, 'restore'])
+        ->whereNumber('id')->middleware('permission:divorce.delete')->name('divorce.restore');
+    Route::delete('/divorce/{id}/purge', [DivorceRecycleBinController::class, 'purge'])
+        ->whereNumber('id')->middleware('permission:divorce.delete')->name('divorce.purge');
 });
 
 Route::get('/test1', function () {

@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DivorceApplication extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'application_id',
         'status',
@@ -68,7 +71,67 @@ class DivorceApplication extends Model
         'children_involved',
         'num_children',
         'custody_arrangement',
+
+        // Link to the marriage and its dates
+        'nikah_application_id',
+        'nikah_reference',
+        'marriage_date',
+        'divorce_date',
+
+        // Non-Ugandan spouses
+        'groom_country',
+        'groom_id_type',
+        'groom_id_type_other',
+        'bride_country',
+        'bride_id_type',
+        'bride_id_type_other',
+
+        // Sharia particulars
+        'khul_compensation',
+        'faskh_ground',
+        'reconciliation_attempted',
+        'reconciliation_details',
+        'wife_pregnant',
+        'iddah_end_date',
+        'mahr_status',
+        'mahr_notes',
+        'child_maintenance',
+
+        // Lifecycle (set by the system, never by the form)
+        'approved_at',
+        'rejected_at',
+        'rejection_reason',
+        'reviewed_by',
+        'deleted_by',
+        'deletion_reason',
     ];
+
+    protected $casts = [
+        'marriage_date' => 'date:Y-m-d',
+        'divorce_date' => 'date:Y-m-d',
+        'iddah_end_date' => 'date:Y-m-d',
+        'approved_at' => 'datetime',
+        'rejected_at' => 'datetime',
+    ];
+
+    /** Fields the edit form may never change (identity, ownership, workflow). */
+    public const PROTECTED_FIELDS = [
+        '_token', '_method', 'id', 'application_id', 'status', 'created_by',
+        'officer_region', 'officer_district', 'officer_county', 'created_at', 'updated_at',
+        'deleted_at', 'deleted_by', 'deletion_reason', 'approved_at', 'rejected_at',
+        'rejection_reason', 'reviewed_by', 'nikah_application_id',
+        'groomPhoto', 'bridePhoto', 'groom_photo_path', 'bride_photo_path',
+    ];
+
+    public function nikah()
+    {
+        return $this->belongsTo(NikkahApplication::class, 'nikah_application_id');
+    }
+
+    public function remover()
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
+    }
 
     public function creator()
     {

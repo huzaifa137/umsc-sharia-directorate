@@ -2081,59 +2081,7 @@
     </script>
 
 
-    <script>
-        $(document).on('click', '.delete-application', function () {
-            let id = $(this).data('id');
-            let row = $(this).closest('tr');
-
-            Swal.fire({
-                title: 'Delete Application?',
-                text: 'This action cannot be undone!',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#dc2626',
-                cancelButtonColor: '#6b7280',
-                confirmButtonText: 'Yes, Delete',
-                cancelButtonText: 'Cancel'
-            }).then((result) => {
-                if (result.isConfirmed) {
-
-                    $.ajax({
-                        url: `/nikah/${id}`,
-                        type: 'DELETE',
-                        headers: {
-                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                        },
-                        success: function (res) {
-
-                            Swal.fire({
-                                title: 'Deleted!',
-                                text: 'Application deleted successfully.',
-                                icon: 'success',
-                                confirmButtonColor: '#16a34a'
-                            }).then(() => {
-                                row.fadeOut(300, function () {
-                                    $(this).remove();
-                                });
-                            });
-
-                        },
-                        // error: function() {
-                        //     Swal.fire(
-                        //         'Error!',
-                        //         'Something went wrong. Try again.',
-                        //         'error'
-                        //     );
-                        // }
-                        error: function (data) {
-                            $('body').html(data.responseText);
-                        }
-                    });
-
-                }
-            });
-        });
-    </script>
+    @include('layouts.views.nikah-delete')
 
 
     <script>

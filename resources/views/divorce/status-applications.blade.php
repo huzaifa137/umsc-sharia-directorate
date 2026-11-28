@@ -45,7 +45,17 @@
                     </h2>
                 @endif
             </div>
-            <div class="avatar-group">
+            <div class="avatar-group align-items-center gap-2">
+                @if (\App\Services\AccessControl::can('divorce.create'))
+                    <a href="{{ route('divorce.application') }}" class="btn btn-success btn-sm">
+                        <i class="bx bx-plus me-1"></i> New application
+                    </a>
+                @endif
+                @if (\App\Services\AccessControl::can('divorce.delete'))
+                    <a href="{{ route('divorce.recycle-bin') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bx bx-trash me-1"></i> Recycle bin
+                    </a>
+                @endif
                 <div class="bg-light p-2 rounded-3">
                     <i class="bx bx-calendar text-success me-2"></i>
                     <span id="currentDateFull" class="small fw-medium"></span>

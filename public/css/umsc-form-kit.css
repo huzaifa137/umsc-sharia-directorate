@@ -206,3 +206,15 @@
 .uf-edit-banner > i { font-size: 1.4rem; line-height: 1; margin-top: .1rem; }
 .uf-edit-banner b { display: block; }
 .uf-edit-banner span { font-size: .86rem; color: var(--uf-muted); }
+
+/* Multi-line fields: live character counter */
+.uf-control textarea.form-control { resize: vertical; min-height: 84px; }
+.uf-counter { display: block; text-align: right; margin-top: 2px; font-size: .72rem; }
+
+/* Marriage lookup result (Divorce form) */
+.uf-lookup { display: flex; gap: .85rem; align-items: flex-start; padding: .9rem 1rem; border: 1px solid #cfe3d7; background: #f4faf6; border-radius: 10px; }
+.uf-lookup > i { font-size: 1.5rem; color: var(--uf-brand); margin-top: .1rem; }
+.uf-lookup.is-warn { border-color: #f0dca8; background: #fffaf0; } .uf-lookup.is-warn > i { color: #b7791f; }
+.uf-lookup.is-bad { border-color: #efc3bd; background: #fff6f5; } .uf-lookup.is-bad > i { color: var(--uf-bad); }
+.uf-lookup b { display: block; } .uf-lookup small { color: #5b6a62; display: block; }
+.uf-lookup .btn { margin-top: .55rem; }

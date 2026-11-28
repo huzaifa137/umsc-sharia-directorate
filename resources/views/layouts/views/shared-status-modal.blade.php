@@ -120,6 +120,13 @@
                 confirmButtonColor: '#00580f',
                 cancelButtonColor: '#6c757d',
                 confirmButtonText: 'Yes, update',
+                // Nikah and Divorce rejections need a reason (kept internally, never shown on the public check page).
+                ...((module === 'nikah' || module === 'divorce') && newStatus === 'rejected' ? {
+                    input: 'textarea',
+                    inputLabel: 'Reason for rejecting this application',
+                    inputAttributes: { maxlength: 500 },
+                    inputValidator: v => (!v || v.trim().length < 5) ? 'Please give a reason (at least 5 characters).' : undefined,
+                } : {}),
             }).then(result => {
                 if (!result.isConfirmed) return;
 
@@ -134,7 +141,7 @@
                         'X-CSRF-TOKEN': csrfToken,
                         'Accept': 'application/json',
                     },
-                    body: JSON.stringify({ status: newStatus }),
+                    body: JSON.stringify({ status: newStatus, reason: typeof result.value === 'string' ? result.value.trim() : null }),
                 })
                 .then(async res => {
                     const text = await res.text();

@@ -281,7 +281,10 @@
             var m = /^(#[^!=]+)(!?=)(.*)$/.exec(f.dataset.showIf);
             if (!m) return;
             var src = qs(m[1], self.form), show = false;
-            if (src && !src.disabled && src.value) show = m[2] === '=' ? src.value === m[3] : src.value !== m[3];
+            if (src && !src.disabled && src.value) {
+                var list = m[3].split('|');                              // "#type=talaq|khul" matches either
+                show = m[2] === '=' ? list.indexOf(src.value) !== -1 : list.indexOf(src.value) === -1;
+            }
             f.hidden = !show;
             qsa('input, select, textarea', f).forEach(function (c) {
                 if (c.disabled === !show) return;
@@ -550,6 +553,25 @@
                 if (age < parseInt(el.dataset.minAge, 10)) return 'Must be at least ' + el.dataset.minAge + ' years old.';
                 if (age > parseInt(el.dataset.maxAge, 10)) return 'Please check the year.';
                 break;
+            case 'date':
+                var dv = new Date(val + 'T00:00:00');
+                if (isNaN(dv)) return 'Enter a valid date.';
+                if (el.dataset.notFuture && dv > new Date()) return 'The date cannot be in the future.';
+                if (el.dataset.after) {
+                    var other = qs(el.dataset.after, this.form);
+                    if (other && other.value && !other.disabled && dv < new Date(other.value + 'T00:00:00')) {
+                        return 'This date cannot be before the ' + (el.dataset.afterLabel || 'earlier date') + '.';
+                    }
+                }
+                if (dv.getFullYear() < 1950) return 'Please check the year.';
+                break;
+            case 'amount':
+                if (!/^\d{1,3}(,\d{3})*$|^\d+$/.test(val)) return 'Enter the amount in UGX, numbers only.';
+                if (parseInt(val.replace(/\D/g, ''), 10) > 999999999999) return 'That amount looks too large.';
+                break;
+            case 'longtext':
+                if (val.length < parseInt(el.dataset.min || '10', 10)) return 'Add a little more detail (at least ' + (el.dataset.min || 10) + ' characters).';
+                break;
             case 'file':
                 var f = el.files[0], max = parseFloat(el.closest('[data-photo]').dataset.maxMb) * 1048576;
                 if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return 'Use a JPG, PNG or WebP image.';
@@ -618,8 +640,23 @@
             var target = qs('input:not([type=hidden]):not([data-addnew]), select:not(.uf-phone-code), textarea', field) || el;
             this.validateControl(target, true);
         }
+        var self = this;
+        if (el.id) {                                     // a date other dates depend on: re-check them
+            qsa('[data-after="#' + el.id + '"]', this.form).forEach(function (dep) {
+                if (dep.value && !dep.disabled) self.validateControl(dep, true);
+            });
+        }
+        this.updateCounters();
         this.queueStats();
         this.queueSave();
+    };
+
+    // Live "n / max" counter under multi-line fields.
+    Wizard.prototype.updateCounters = function () {
+        qsa('[data-counter]', this.form).forEach(function (n) {
+            var ta = n.closest('.uf-control').querySelector('textarea');
+            if (ta) n.textContent = ta.value.length + ' / ' + n.dataset.max;
+        });
     };
 
     Wizard.prototype.dowryChanged = function (el) {
@@ -884,7 +921,7 @@
             qsa('[data-phone]', self.form).forEach(function (b) { self.syncPhone(b); });
             self.applyVisibility();
             qsa('[data-dowry-type]', self.form).forEach(function (i) { self.syncDowry(i, false); });
-            self.updateIdLabels(); self.refreshAllRequired(); self.updateStats();
+            self.updateIdLabels(); self.refreshAllRequired(); self.updateCounters(); self.updateStats();
             self.show(Math.min(d.step || 1, self.total - 1), true);
         };
         run();

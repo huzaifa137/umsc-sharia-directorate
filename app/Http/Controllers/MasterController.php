@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\Permission;
 use App\Models\SearchIndex;
 use App\Services\AccessControl;
+use App\Services\NikahRecordEraser;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -253,106 +254,8 @@ class MasterController extends Controller
         ]);
     }
 
-    public function divorceApplication()
-    {
-        $countries = Cache::rememberForever('countries.list', function () {
-            return Countries::select('iso_3166_2', 'name')
-                ->orderBy('name')
-                ->get();
-        });
 
-        return view('divorce.divorce-application', compact('countries'));
-    }
 
-    public function saveDivorceApplication(Request $request)
-    {
-        DB::beginTransaction();
-
-        try {
-            $data = $request->except(['groomPhoto', 'bridePhoto']);
-
-            // Generate Application ID (DV-UMSC)
-            $datePart = Carbon::now()->format('dmy');
-            $randomPart = random_int(1000000, 9999999);
-            $data['application_id'] = 'DV-UMSC' . $datePart . $randomPart;
-            $data['status'] = 'submitted';
-            $data = array_merge($data, AccessControl::officerStamp());
-
-            // Store photos
-            if ($request->hasFile('groomPhoto')) {
-                $data['groom_photo_path'] = $request
-                    ->file('groomPhoto')
-                    ->store('divorce/groom_photos', 'public');
-            }
-
-            if ($request->hasFile('bridePhoto')) {
-                $data['bride_photo_path'] = $request
-                    ->file('bridePhoto')
-                    ->store('divorce/bride_photos', 'public');
-            }
-
-            $application = DivorceApplication::create($data);
-
-            Helper::syncSearchIndex([
-                'module' => 'divorce',
-                'application_id' => $application->application_id,
-                'reference_id' => $application->id,
-                'title' => 'Divorce Application - ' .
-                    trim($application->groom_given_name . ' ' . $application->groom_surname),
-
-                'keywords' => implode(' ', array_filter([
-                    // Application
-                    $application->application_id,
-
-                    // Groom
-                    $application->groom_given_name,
-                    $application->groom_surname,
-                    $application->groom_nin,
-                    $application->groom_phone,
-                    $application->groom_email,
-
-                    // Bride
-                    $application->bride_given_name,
-                    $application->bride_surname,
-                    $application->bride_nin,
-                    $application->bride_phone,
-                    $application->bride_email,
-
-                    // Imam / Mosque
-                    $application->imam_name,
-                    $application->imam_reg,
-                    $application->qadhi_area,
-                    $application->mosque_name,
-                ])),
-
-                'status' => $application->status,
-                'application_date' => $application->created_at->toDateString(),
-                'required_role' => 1, // Imaam
-            ]);
-
-            DB::commit();
-
-            return response()->json([
-                'success' => true,
-                'application_id' => $application->application_id,
-                'message' => 'Divorce application submitted successfully'
-            ]);
-
-        } catch (\Throwable $e) {
-            DB::rollBack();
-
-            return response()->json([
-                'success' => true,
-                'application_id' => $application->application_id,
-                'message' => 'Divorce Application Submitted'
-            ]);
-        }
-    }
-
-    public function saveUpdatedDivorceApplication(Request $request)
-    {
-        dd($request->all());
-    }
 
     public function inheritanceApplication()
     {
@@ -1018,23 +921,27 @@ class MasterController extends Controller
         ]);
     }
 
-    public function deleteNikahApplication($id)
+    /**
+     * "Delete" moves the record to the recycle bin (reason required). Photos
+     * and data are only erased by a purge from there; see NikahRecordEraser.
+     */
+    public function deleteNikahApplication(Request $request, $id)
     {
+        $data = $request->validate([
+            'reason' => 'required|string|min:5|max:500',
+        ], [
+            'reason.required' => 'Please say why this application is being deleted.',
+            'reason.min' => 'Please give a little more detail (at least 5 characters).',
+        ]);
+
         $application = AccessControl::scopeApplications(NikkahApplication::query())->findOrFail($id);
 
-        if ($application->groom_photo_path && Storage::disk('public')->exists($application->groom_photo_path)) {
-            Storage::disk('public')->delete($application->groom_photo_path);
-        }
-
-        if ($application->bride_photo_path && Storage::disk('public')->exists($application->bride_photo_path)) {
-            Storage::disk('public')->delete($application->bride_photo_path);
-        }
-
-        $application->delete();
+        app(NikahRecordEraser::class)->trash($application, $data['reason']);
 
         return response()->json([
             'success' => true,
-            'message' => 'Application and photos deleted successfully'
+            'message' => 'Application moved to the recycle bin. It can be restored for '
+                . NikahRecordEraser::RETENTION_DAYS . ' days, after which it and its photos are erased.',
         ]);
     }
 
@@ -1078,13 +985,44 @@ class MasterController extends Controller
     public function updateNikkahApplicationStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:submitted,pending,approved,rejected'
+            'status' => 'required|in:submitted,pending,approved,rejected',
+            'reason' => 'nullable|string|max:500',
         ]);
 
-        $application = AccessControl::scopeApplications(NikkahApplication::query())->findOrFail($id);
         // "Pending" is stored as 'submitted' everywhere else (lists, dashboard, counts).
-        $application->status = $request->status === 'pending' ? 'submitted' : $request->status;
-        $application->save();
+        $new = $request->status === 'pending' ? 'submitted' : $request->status;
+
+        if ($new === 'rejected' && strlen(trim((string) $request->reason)) < 5) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please give a reason for rejecting this application (at least 5 characters).',
+            ], 422);
+        }
+
+        $application = AccessControl::scopeApplications(NikkahApplication::query())->findOrFail($id);
+        $old = $application->status;
+
+        if ($old !== $new) {
+            $application->status = $new;
+            $application->reviewed_by = AccessControl::user()?->id;
+            // Keep the decision dates honest: only the current decision is dated.
+            $application->approved_at = $new === 'approved' ? now() : null;
+            $application->rejected_at = $new === 'rejected' ? now() : null;
+            $application->rejection_reason = $new === 'rejected' ? trim((string) $request->reason) : null;
+            $application->save();
+
+            SearchIndex::where('module', 'nikah')->where('reference_id', $application->id)->update(['status' => $new]);
+
+            Helper::auditTrail(
+                'nikah.status_changed',
+                'nikah',
+                (int) $application->id,
+                'success',
+                ['application_id' => $application->application_id, 'status' => $old],
+                ['status' => $new],
+                $new === 'rejected' ? 'Rejected. Reason: ' . trim((string) $request->reason) : null
+            );
+        }
 
         return response()->json(['success' => true, 'status' => $application->status]);
     }
@@ -1216,11 +1154,6 @@ class MasterController extends Controller
 
     // No internet
 
-    public function editDivorceApplication($id)
-    {
-        $application = AccessControl::scopeApplications(DivorceApplication::query())->findOrFail($id);
-        return view('divorce.edit-application', compact('application'));
-    }
 
 
     public function viewDivorceApplication($id)
@@ -1232,20 +1165,6 @@ class MasterController extends Controller
     }
 
 
-    public function deleteDivorceApplication($id)
-    {
-
-        $application = AccessControl::scopeApplications(DivorceApplication::query())->findOrFail($id);
-        $application_id = $application->application_id;
-
-        $application->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Divorce application Deleted successfully',
-            'application_id' => $application_id,
-        ]);
-    }
 
     public function showdivorceApplicationInformation($id)
     {
@@ -1633,47 +1552,8 @@ class MasterController extends Controller
         return response()->json($application);
     }
 
-    public function editDivorceInformation($id)
-    {
-        return AccessControl::scopeApplications(DivorceApplication::query())->findOrFail($id);
-    }
 
-    public function updateDivorceInformation(Request $request, $id)
-    {
-        $application = AccessControl::scopeApplications(DivorceApplication::query())->findOrFail($id);
 
-        $application->update($request->except(['_token']));
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Application updated successfully'
-        ]);
-    }
-
-    public function deleteApplication($id)
-    {
-        $application = AccessControl::scopeApplications(DivorceApplication::query())->findOrFail($id);
-
-        // Delete groom photo if exists
-        if ($application->groom_photo_path && Storage::disk('public')->exists($application->groom_photo_path)) {
-            Storage::disk('public')->delete($application->groom_photo_path);
-        }
-
-        // Delete bride photo if exists
-        if ($application->bride_photo_path && Storage::disk('public')->exists($application->bride_photo_path)) {
-            Storage::disk('public')->delete($application->bride_photo_path);
-        }
-
-        // OPTIONAL: remove from search index if you have it
-        Helper::removeFromSearchIndex('divorce', $application->id);
-
-        // Delete application record
-        $application->delete();
-
-        return response()->json([
-            'success' => true
-        ]);
-    }
 
     /**
      * Director-only: update the status of a case in one of the four

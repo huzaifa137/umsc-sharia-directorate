@@ -6,3 +6,10 @@ use Illuminate\Support\Facades\Artisan;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Records sit in the Nikah recycle bin for 30 days, then this erases them
+// (photos included). Needs the usual `* * * * * php artisan schedule:run` cron.
+\Illuminate\Support\Facades\Schedule::command('nikah:purge-trash')->dailyAt('02:00')->onOneServer();
+
+// Same for the Divorce recycle bin.
+\Illuminate\Support\Facades\Schedule::command('divorce:purge-trash')->dailyAt('02:10')->onOneServer();

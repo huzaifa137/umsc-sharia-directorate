@@ -539,7 +539,7 @@ class AdminController extends Controller
 
     public function allCertifcates()
     {
-        $allCertificates = DB::table('nikkah_applications')->orderBy('created_at', 'desc')->get();
+        $allCertificates = DB::table('nikkah_applications')->whereNull('deleted_at')->orderBy('created_at', 'desc')->get();
 
         return view('admin.all-certificates', compact('allCertificates'));
     }

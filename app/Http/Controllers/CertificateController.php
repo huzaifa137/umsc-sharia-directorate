@@ -172,7 +172,7 @@ class CertificateController extends Controller
         $certificateNumber = $application->application_id
             ?? ('UMSC-' . strtoupper($type) . '-' . $application->id);
 
-        $verifyUrl = url('/certificates/verify/' . $type . '/' . $application->id);
+        $verifyUrl = CertificateVerifier::url($type, $application->id);
         $qrCode = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' . urlencode($verifyUrl);
 
         return view($module['view'], compact('application', 'certificateNumber', 'qrCode'));
@@ -234,14 +234,17 @@ class CertificateController extends Controller
 
         $result = CertificateVerifier::find($type, $id);
         $given = $request->query('c');
+        $codeMatches = $result ? CertificateVerifier::codeMatches($type, $id, $given) : false;
 
-        return view('certificates.verify', [
-            'result' => $result,
+        $view = CertificateVerifier::assess($result, [
             'type' => $type,
+            'reference' => '',
+            'source' => 'link',
             'codeGiven' => filled($given),
-            'codeMatches' => $result ? CertificateVerifier::codeMatches($type, $id, $given) : false,
-            'reference' => null,
+            'codeMatches' => $codeMatches,
         ]);
+
+        return $this->renderVerify($result, $type, '', $view);
     }
 
     /**
@@ -253,18 +256,34 @@ class CertificateController extends Controller
     public function verifyLookup(Request $request)
     {
         $type = (string) $request->query('type', 'nikah');
-        $reference = trim((string) $request->query('reference', ''));
-
         abort_unless(in_array($type, CertificateVerifier::types(), true), 404);
 
+        $reference = CertificateVerifier::normalizeReference($request->query('reference', ''));
         $result = $reference !== '' ? CertificateVerifier::findByReference($type, $reference) : null;
 
-        return view('certificates.verify', [
-            'result' => $result,
+        $view = CertificateVerifier::assess($result, [
             'type' => $type,
+            'reference' => $reference,
+            'source' => 'reference',
             'codeGiven' => false,
             'codeMatches' => false,
-            'reference' => $reference,
+            'otherType' => ($reference !== '' && ! $result) ? CertificateVerifier::otherTypeFor($reference, $type) : null,
         ]);
+
+        return $this->renderVerify($result, $type, $reference, $view);
+    }
+
+    private function renderVerify(?array $result, string $type, string $reference, array $view)
+    {
+        return response()
+            ->view('certificates.verify', [
+                'result' => $result,
+                'type' => $type,
+                'reference' => $reference,
+                'view' => $view,
+                'checkedAt' => now(),
+            ])
+            // A verdict must never be served from a browser or proxy cache.
+            ->header('Cache-Control', 'no-store, max-age=0');
     }
 }

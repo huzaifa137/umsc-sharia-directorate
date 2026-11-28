@@ -79,6 +79,14 @@
                     <a href="{{ route('divorce.application') }}" class="menu-link"><div data-shell="application">Application</div></a>
                 </li>
                 @endcan_permission
+                <li class="menu-item {{ request()->routeIs('divorce.status.applications') ? 'active' : '' }}">
+                    <a href="{{ route('divorce.status.applications', 100) }}" class="menu-link"><div data-shell="all_applications">All applications</div></a>
+                </li>
+                @can_permission('divorce.delete')
+                <li class="menu-item {{ request()->routeIs('divorce.recycle-bin') ? 'active' : '' }}">
+                    <a href="{{ route('divorce.recycle-bin') }}" class="menu-link"><div data-shell="recycle_bin">Recycle bin</div></a>
+                </li>
+                @endcan_permission
             </ul>
         </li>
         @endcan_permission
