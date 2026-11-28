@@ -7,6 +7,8 @@
 </button>
 
 
+php artisan db:seed --class=DemoDataSeeder
+
 
 
 <script type="text/javascript"></script>

@@ -39,9 +39,9 @@
                                 <span><i class="bx bx-map" aria-hidden="true"></i>{{ $payload['meta']['jurisdiction'] }}</span>
                             @endif
                         </div>
-                    </div>
+                    <!-- </div>
 
-                    <div class="ud-focus" id="ud-focus" aria-live="polite"></div>
+                    <div class="ud-focus" id="ud-focus" aria-live="polite"></div> -->
                 </section>
 
                 {{-- ============ CONTROL STRIP ============ --}}
