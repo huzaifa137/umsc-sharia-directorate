@@ -6,7 +6,7 @@
     $showReports = \App\Services\AccessControl::canAny([
         'nikah.view', 'divorce.view', 'inheritance.view', 'guardianship.view', 'convert.view',
     ]);
-    $showBin = \App\Services\AccessControl::canAny(['nikah.delete', 'divorce.delete', 'inheritance.delete', 'convert.delete']);
+    $showBin = \App\Services\AccessControl::canAny(['nikah.delete', 'divorce.delete', 'inheritance.delete', 'convert.delete', 'guardianship.delete']);
     $showRecords = $showReports || $showBin || \App\Services\AccessControl::canAny(['certificates.view', 'fatwa.view', 'bulk_import.view']);
     $showAdmin = \App\Services\AccessControl::canAny(['users.view', 'roles.view', 'activity_logs.view']);
     $showComms = \App\Services\AccessControl::can('chat.view');

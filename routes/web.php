@@ -17,6 +17,8 @@ use App\Http\Controllers\InheritanceController;
 use App\Http\Controllers\InheritanceRecycleBinController;
 use App\Http\Controllers\ConvertController;
 use App\Http\Controllers\ConvertRecycleBinController;
+use App\Http\Controllers\GuardianshipController;
+use App\Http\Controllers\GuardianshipRecycleBinController;
 
 
 use Illuminate\Support\Facades\Hash;
@@ -112,7 +114,6 @@ Route::controller(MasterController::class)->group(function () {
         Route::get('/', 'landingHomePage')->name('landing.index');
         // Unfinished form drafts live in the browser (localStorage); this page just lists and resumes them.
         Route::get('/my-drafts', [\App\Http\Controllers\DraftController::class, 'index'])->name('drafts.index');
-        Route::get('/guardianship-application', 'guardianshipApplication')->name('guardianship.application')->middleware('permission:guardianship.create');
         Route::get('/convert-application', [ConvertController::class, 'create'])->name('convert.application')->middleware('permission:convert.create');
 
         // Nikah Routes 
@@ -181,28 +182,24 @@ Route::controller(MasterController::class)->group(function () {
         // "Delete" = recycle bin (reason required); the bin itself is further down with the Nikah and Divorce ones.
         Route::delete('/inheritance/{id}', [InheritanceController::class, 'destroy'])->whereNumber('id')->name('inheritance.delete')->middleware('permission:inheritance.delete');
 
-        // Guardianship Routes 
+        // Guardianship Routes (same shape as Divorce and Inheritance: wizard form, lookups, recycle bin)
 
         Route::get('guardianship-dashboard', 'guardianshipDashboard')->name('guardianship.dashboard')->middleware('permission:guardianship.view');
-
+        Route::get('/guardianship-application', [GuardianshipController::class, 'create'])->name('guardianship.application')->middleware('permission:guardianship.create');
         Route::get('/guardianship-status-applications/{statusId}', 'guardianshipStatusApplications')
             ->name('guardianship.status.applications')->middleware('permission:guardianship.view');
 
-        Route::post('/save-guardianship-application', 'saveguardianshipApplication')->name('save.guardianship.application')->middleware('permission:guardianship.create');
-        Route::post('/guardianship-status-update/{id}', 'updateApplicationStatus')->name('guardianship.status.update')->defaults('type', 'guardianship')->middleware('permission:guardianship.approve');
+        Route::get('/guardianship/check-duplicate', [GuardianshipController::class, 'checkDuplicate'])->name('guardianship.check-duplicate')->middleware('permission:guardianship.create');
 
-        Route::prefix('guardianship')->group(function () {
+        Route::post('/save-guardianship-application', [GuardianshipController::class, 'store'])->name('save.guardianship.application')->middleware('permission:guardianship.create');
+        Route::post('/guardianship-status-update/{id}', [GuardianshipController::class, 'updateStatus'])->name('guardianship.status.update')->middleware('permission:guardianship.approve');
 
-            Route::get('{id}/details', 'getGuardianshipDetails')
-                ->name('guardianship.details')->middleware('permission:guardianship.view');
+        Route::get('/guardianship/{id}/edit', [GuardianshipController::class, 'edit'])->whereNumber('id')->name('guardianship.edit.applications')->middleware('permission:guardianship.edit');
+        Route::post('/guardianship/{id}/save', [GuardianshipController::class, 'update'])->whereNumber('id')->name('guardianship.update')->middleware('permission:guardianship.edit');
+        Route::get('/guardianship/{id}/details', [GuardianshipController::class, 'details'])->whereNumber('id')->name('guardianship.details')->middleware('permission:guardianship.view');
 
-            Route::post('{id}/update', 'updateGuardianshipApplication')
-                ->name('guardianship.update')->middleware('permission:guardianship.edit');
-
-            Route::post('{id}/delete', 'deleteGuardianshipApplication')
-                ->name('guardianship.delete')->middleware('permission:guardianship.delete');
-
-        });
+        // "Delete" = recycle bin (reason required); the bin itself is further down with the other ones.
+        Route::delete('/guardianship/{id}', [GuardianshipController::class, 'destroy'])->whereNumber('id')->name('guardianship.delete')->middleware('permission:guardianship.delete');
 
         // Converts Routes (same shape as Divorce: wizard form, quick-view JSON, review, recycle bin)
 
@@ -343,7 +340,7 @@ Route::middleware(['AdminAuth'])->group(function () {
         ->name('records.show');
 });
 
-// One recycle bin for Nikah, Divorce, Inheritance and Converts: the officer switches category on the page.
+// One recycle bin for Nikah, Divorce, Inheritance, Converts and Guardianship: the officer switches category on the page.
 // Which categories appear depends on their <service>.delete permissions (checked in the controller).
 Route::middleware(['AdminAuth'])->group(function () {
     Route::get('/recycle-bin', [\App\Http\Controllers\RecycleBinController::class, 'index'])->name('recycle-bin');
@@ -391,6 +388,16 @@ Route::middleware(['AdminAuth'])->group(function () {
         ->whereNumber('id')->middleware('permission:convert.delete')->name('convert.restore');
     Route::delete('/convert/{id}/purge', [ConvertRecycleBinController::class, 'purge'])
         ->whereNumber('id')->middleware('permission:convert.delete')->name('convert.purge');
+});
+
+// Guardianship recycle bin: delete is reversible for 30 days, purge is permanent (Director only).
+Route::middleware(['AdminAuth'])->group(function () {
+    Route::get('/guardianship-recycle-bin', fn () => redirect()->route('recycle-bin', ['category' => 'guardianship']))
+        ->middleware('permission:guardianship.delete')->name('guardianship.recycle-bin');
+    Route::post('/guardianship/{id}/restore', [GuardianshipRecycleBinController::class, 'restore'])
+        ->whereNumber('id')->middleware('permission:guardianship.delete')->name('guardianship.restore');
+    Route::delete('/guardianship/{id}/purge', [GuardianshipRecycleBinController::class, 'purge'])
+        ->whereNumber('id')->middleware('permission:guardianship.delete')->name('guardianship.purge');
 });
 
 Route::get('/test1', function () {

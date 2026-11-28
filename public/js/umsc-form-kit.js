@@ -234,7 +234,7 @@
             var k = c.name || c.dataset.draft;
             if (!k) return;
             var m;
-            if (c.type === 'date' && (m = /^(.*)_dob$/.exec(k))) {                  // groom_dob <- 3 columns
+            if (c.type === 'date' && c.closest('[data-dob]') && (m = /^(.*)_dob$/.exec(k))) {                  // groom_dob <- 3 columns
                 var y = val(m[1] + '_year_date_of_birth'), mo = val(m[1] + '_month_date_of_birth'), d = val(m[1] + '_day_date_of_birth');
                 if (y && mo && d) out[k] = y.padStart(4, '0') + '-' + mo.padStart(2, '0') + '-' + d.padStart(2, '0');
                 return;
@@ -658,6 +658,11 @@
                     }
                 }
                 if (dv.getFullYear() < parseInt(el.dataset.minYear || '1950', 10)) return 'Please check the year.';
+                if (el.dataset.minAge) {
+                    var nw = new Date(), yrs = nw.getFullYear() - dv.getFullYear();
+                    if (nw < new Date(nw.getFullYear(), dv.getMonth(), dv.getDate())) yrs--;
+                    if (yrs < parseInt(el.dataset.minAge, 10)) return 'Must be at least ' + el.dataset.minAge + ' years old.';
+                }
                 break;
             case 'amount':
                 if (!/^\d{1,3}(,\d{3})*$|^\d+$/.test(val)) return 'Enter the amount in UGX, numbers only.';

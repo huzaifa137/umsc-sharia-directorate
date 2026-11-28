@@ -8,7 +8,7 @@
 @section('content')
     @php
         $v = fn (string $f) => @filemtime(public_path($f));
-        $singular = $category === 'inheritance' ? 'inheritance application' : $category . ' application';
+        $singular = $category . ' application';
     @endphp
 
     <link rel="stylesheet" href="{{ asset('css/umsc-module-list.css') }}?v={{ $v('css/umsc-module-list.css') }}">
@@ -68,7 +68,7 @@
                     <input type="hidden" name="category" value="{{ $category }}">
                     <i class="bx bx-search-alt-2"></i>
                     <input type="search" name="q" value="{{ $q }}" autocomplete="off" aria-label="Search the recycle bin"
-                        placeholder="{{ $category === 'inheritance' ? 'Search by reference or name of the deceased' : 'Search by reference or names' }}">
+                        placeholder="{{ match ($category) { 'inheritance' => 'Search by reference or name of the deceased', 'guardianship' => 'Search by reference, ward or guardian', default => 'Search by reference or names' } }}">
                     @if ($q !== '')
                         <a class="clear" href="{{ route('recycle-bin', ['category' => $category]) }}" title="Clear search"><i class="bx bx-x"></i></a>
                     @endif

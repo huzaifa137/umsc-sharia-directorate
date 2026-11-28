@@ -356,4 +356,104 @@ class FormOptions
             'rejected' => 'Rejected',
         ];
     }
+
+    /* ---------------------------------------------------------------------
+     * Guardianship register
+     * Keys are what is stored; they match the values the original form saved,
+     * so existing records keep displaying correctly.
+     * ------------------------------------------------------------------- */
+
+    public static function wardTypes(): array
+    {
+        return [
+            'orphan' => 'Orphan (yatim: the father has died)',
+            'abandoned' => 'Abandoned or without a known family',
+            'special_needs' => 'Child with special needs',
+            'normal' => 'Child in a family needing a formal guardian',
+        ];
+    }
+
+    public static function guardianshipTypes(): array
+    {
+        return [
+            'minor' => 'Guardianship of a minor',
+            'incapacitated' => 'Incapacitated person (any age)',
+            'testamentary' => 'Appointed by a will (wasiyya)',
+            'emergency' => 'Emergency / temporary guardianship',
+        ];
+    }
+
+    public static function parentStatuses(): array
+    {
+        return ['alive' => 'Alive', 'deceased' => 'Deceased', 'unknown' => 'Whereabouts unknown', 'incapacitated' => 'Incapacitated'];
+    }
+
+    public static function educationLevels(): array
+    {
+        return [
+            'none' => 'Not in school',
+            'nursery' => 'Nursery',
+            'primary' => 'Primary',
+            'secondary' => 'Secondary',
+            'vocational' => 'Vocational',
+            'university' => 'University',
+        ];
+    }
+
+    public static function guardianRelationships(): array
+    {
+        return ['father' => 'Father', 'mother' => 'Mother', 'relative' => 'Another relative', 'other' => 'Not related (a trusted person)'];
+    }
+
+    public static function guardianshipDurations(): array
+    {
+        return [
+            'until_majority' => 'Until the ward reaches 18',
+            'specific_period' => 'For a fixed period',
+            'indefinite' => 'Indefinite (an incapacitated adult)',
+        ];
+    }
+
+    public static function reportingFrequencies(): array
+    {
+        return ['monthly' => 'Monthly', 'quarterly' => 'Every three months', 'annually' => 'Once a year', 'none' => 'No reporting required'];
+    }
+
+    public static function guardianshipPowers(): array
+    {
+        return [
+            'custody' => 'Custody and daily care (hadana)',
+            'education' => 'Decisions about schooling',
+            'healthcare' => 'Consent to medical treatment',
+            'property' => 'Managing the ward\'s property (wilayat al-mal)',
+            'marriage' => 'Acting as wali in the ward\'s marriage',
+            'travel' => 'Travel and passport applications',
+            'legal' => 'Representing the ward before officials and courts',
+            'religious' => 'Religious upbringing',
+        ];
+    }
+
+    public static function familyConsent(): array
+    {
+        return [
+            'yes' => 'Yes, the family agrees',
+            'no' => 'No, there is disagreement',
+            'not_applicable' => 'Not applicable (no family can be reached)',
+        ];
+    }
+
+    public static function guardianMaritalStatuses(): array
+    {
+        return ['single' => 'Single', 'married' => 'Married', 'divorced' => 'Divorced', 'widowed' => 'Widowed'];
+    }
+
+    public static function guardianshipStatusLabels(): array
+    {
+        return [
+            'submitted' => 'Submitted, awaiting review',
+            'accomplished' => 'Approved',
+            'active' => 'Approved (active)',
+            'rejected' => 'Rejected',
+        ];
+    }
 }

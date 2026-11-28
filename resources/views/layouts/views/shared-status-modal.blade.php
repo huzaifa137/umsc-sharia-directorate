@@ -46,8 +46,7 @@
         ],
         guardianship: [
             { value: 'submitted',    label: 'Submitted',    color: '#b58900' },
-            { value: 'active',       label: 'Active',       color: '#2563eb' },
-            { value: 'accomplished', label: 'Accomplished', color: '#059568' },
+            { value: 'accomplished', label: 'Approved',     color: '#059568' },
             { value: 'rejected',     label: 'Rejected',     color: '#dc2626' },
         ],
         convert: [
@@ -120,8 +119,8 @@
                 confirmButtonColor: '#00580f',
                 cancelButtonColor: '#6c757d',
                 confirmButtonText: 'Yes, update',
-                // Nikah and Divorce rejections need a reason (kept internally, never shown on the public check page).
-                ...((module === 'nikah' || module === 'divorce' || module === 'convert') && newStatus === 'rejected' ? {
+                // Nikah, Divorce, Converts and Guardianship rejections need a reason (kept internally, never shown on the public check page).
+                ...((module === 'nikah' || module === 'divorce' || module === 'convert' || module === 'guardianship') && newStatus === 'rejected' ? {
                     input: 'textarea',
                     inputLabel: 'Reason for rejecting this application',
                     inputAttributes: { maxlength: 500 },

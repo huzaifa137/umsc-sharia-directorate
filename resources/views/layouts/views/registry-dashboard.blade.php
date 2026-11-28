@@ -1,5 +1,5 @@
 {{--
-    Registry dashboard shared by Nikah, Divorce, Inheritance and Converts.
+    Registry dashboard shared by Nikah, Divorce, Inheritance, Converts and Guardianship.
     Needs $dash = App\Services\ModuleDashboardData::build($module, request('period')), so every number
     stays role-scoped exactly as before. One green & gold design for all four, each hero with its own Islamic motif.
 
@@ -44,6 +44,13 @@
             'first' => 'Recorded', 'create' => 'New application', 'feed' => 'Latest applications',
             'activity' => 'Conversion activity', 'activity_sub' => 'Shahadas recorded and records certified',
             'insights' => 'Who is embracing Islam, and where', 'empty' => 'No applications yet. Recorded conversions will appear here.',
+        ],
+        'guardianship' => [
+            'accent' => '#136a3b', 'icon' => 'bx-shield-quarter', 'title' => 'Guardianship Registry',
+            'eyebrow' => 'Directorate of Sharia', 'eyebrow2' => 'Wards & Guardians',
+            'first' => 'Filed', 'create' => 'New application', 'feed' => 'Latest applications',
+            'activity' => 'Case activity', 'activity_sub' => 'Applications filed and guardians approved',
+            'insights' => 'The wards and their guardians', 'empty' => 'No applications yet. Filed guardianship cases will appear here.',
         ],
     ][$m];
 
@@ -96,6 +103,10 @@
         $es = $k['estate'] ?? null; $ea = $k['estate_avg'] ?? null;
         $cells[] = ['lb' => 'Total estate value', 'icon' => 'bx-wallet', 'value' => $es['value'] ?? null, 'dec' => $es['decimals'] ?? 0, 'suffix' => $es['suffix'] ?? null, 'sub' => $es['sub'] ?? '', 'delta' => null];
         $cells[] = ['lb' => 'Average estate', 'icon' => 'bx-line-chart', 'value' => $ea['value'] ?? null, 'dec' => $ea['decimals'] ?? 0, 'suffix' => $ea['suffix'] ?? null, 'sub' => $ea['sub'] ?? '', 'delta' => null];
+    } elseif ($m === 'guardianship') {
+        $wa = $k['ward_age'] ?? null; $or = $k['orphans'] ?? null;
+        $cells[] = ['lb' => 'Average ward age', 'icon' => 'bx-child', 'value' => $wa['value'] ?? null, 'dec' => 1, 'suffix' => $wa['suffix'] ?? null, 'sub' => $wa['sub'] ?? '', 'delta' => null];
+        $cells[] = ['lb' => 'Orphans in care', 'icon' => 'bx-home-heart', 'value' => $or['value'] ?? 0, 'dec' => 0, 'suffix' => null, 'sub' => $or['sub'] ?? '', 'delta' => null];
     } elseif ($m === 'divorce') {
         $ch = $k['children'] ?? null;
         $cells[] = ['lb' => 'Children affected', 'icon' => 'bx-child', 'value' => $ch['value'] ?? 0, 'dec' => 0, 'suffix' => null, 'sub' => $ch['sub'] ?? '', 'delta' => null];
@@ -144,6 +155,18 @@
                     <path d="M190 78L196 92L211 93L200 103L203 118L190 110L177 118L180 103L169 93L184 92Z" />
                     <path class="thin" d="M160 8V22M160 178V192M68 100H82M238 100H252M95 35L105 45M215 155L225 165M225 35L215 45M105 155L95 165" />
                     <circle class="solid" cx="160" cy="100" r="3.2" />
+                </g>
+            </svg>
+        @elseif ($m === 'guardianship')
+            {{-- Guardianship: a shield around a child under a protecting arch, care and trust --}}
+            <svg class="rg-hero__art" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+                <g transform="translate(160 100) scale(.9) translate(-160 -100)">
+                <path d="M160 22L224 46V102C224 138 196 164 160 178C124 164 96 138 96 102V46Z" />
+                <path class="thin" d="M160 40L208 58V102C208 130 187 150 160 162C133 150 112 130 112 102V58Z" />
+                <circle cx="160" cy="88" r="13" />
+                <path d="M138 130C138 114 148 106 160 106S182 114 182 130" />
+                <path class="thin" d="M116 118C128 108 140 112 150 120M204 118C192 108 180 112 170 120" />
+                <circle class="solid" cx="160" cy="88" r="3.4" />
                 </g>
             </svg>
         @else

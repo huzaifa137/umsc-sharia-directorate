@@ -9,18 +9,18 @@
         </a>
 
         <!-- View -->
-        <button type="button" class="btn btn-white btn-sm px-2 border-end view-guardianship"
+        <button type="button" class="btn btn-white btn-sm px-2 border-end view-application"
             data-id="{{ $application->id }}" title="View Details">
             <i class="bx bx-show-alt fs-5" style="color:#2563eb;"></i>
         </button>
 
-        <!-- Edit -->
-        <button type="button" class="btn btn-white btn-sm px-2 border-end edit-guardianship"
-            data-id="{{ $application->id }}"
-            data-bs-toggle="modal" data-bs-target="#editGuardianshipModal"
+        <!-- Edit (opens the full form) -->
+        @can_permission('guardianship.edit')
+        <a href="{{ route('guardianship.edit.applications', $application->id) }}" class="btn btn-white btn-sm px-2 border-end"
             title="Edit Entry">
             <i class="bx bx-edit-alt fs-5" style="color:#16a34a;"></i>
-        </button>
+        </a>
+        @endcan_permission
 
         @if($isDirector)
             <!-- Change Status -->
@@ -37,7 +37,7 @@
             </a>
 
             <!-- Delete -->
-            <button type="button" class="btn btn-white btn-sm px-2 delete-guardianship"
+            <button type="button" class="btn btn-white btn-sm px-2 delete-application"
                 data-id="{{ $application->id }}" title="Delete Application">
                 <i class="bx bx-trash-alt fs-5" style="color:#dc2626;"></i>
             </button>

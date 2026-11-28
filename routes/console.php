@@ -19,3 +19,6 @@ Artisan::command('inspire', function () {
 
 // And the Converts recycle bin (photograph and signature included).
 \Illuminate\Support\Facades\Schedule::command('convert:purge-trash')->dailyAt('02:30')->onOneServer();
+
+// And the Guardianship recycle bin (photos and documents included).
+\Illuminate\Support\Facades\Schedule::command('guardianship:purge-trash')->dailyAt('02:40')->onOneServer();

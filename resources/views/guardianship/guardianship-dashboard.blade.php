@@ -1,63 +1,88 @@
-@php
-    use Illuminate\Support\Facades\Storage;
-@endphp
 @extends('layouts.app')
 
+{{-- Guardianship Registry dashboard: shared layout, green accent (see layouts/views/registry-dashboard.blade.php). --}}
 @section('content')
     <div class="container-xxl flex-grow-1 container-p-y">
-        @push('md-extra')
-            <h2 class="ud-heading"><i class="bx bx-folder-open" aria-hidden="true"></i><span>Applications</span></h2>
+        @push('rg-extra')
+            <section class="rg-wide" aria-label="Applications">
+                <h2 class="rg-heading"><span>Applications</span></h2>
 
-            <div class="md-section-head">
-                <div>
-                    <h3>Latest applications</h3>
-                    <p>Newest wards and guardians in your scope</p>
-                </div>
-                <a href="{{ route('guardianship.status.applications', ['statusId' => 100]) }}" class="ud-go">View all &rarr;</a>
-            </div>
+                <article class="rg-card rg-card--flush">
+                    <div class="rg-table__head">
+                        <div>
+                            <h2>Recent applications</h2>
+                            <p>Latest wards and guardians in your scope</p>
+                        </div>
+                        <label class="rg-search">
+                            <i class="bx bx-search" aria-hidden="true"></i>
+                            <input type="search" id="guardianshipSearch" placeholder="Search file ID, ward, guardian, status"
+                                aria-label="Search applications">
+                        </label>
+                    </div>
 
-            @if ($applications->count())
-                <div class="ud-case-grid">
-                    @foreach ($applications as $application)
-                        <article class="md-case">
-                            <div class="md-case__top">
-                                <span class="ui-id">#{{ $application->application_id }}</span>
-                                <x-ui.status-badge :status="$application->status" />
-                            </div>
-                            <div class="md-case__who">
-                                @if ($application->ward_photo_path)
-                                    <img class="md-avatar" src="{{ Storage::url($application->ward_photo_path) }}" alt="{{ $application->ward_name }}">
-                                @else
-                                    <span class="md-avatar"><i class="bx bx-child" aria-hidden="true"></i></span>
-                                @endif
-                                <div>
-                                    <h3>{{ $application->ward_name }}</h3>
-                                    <span class="ud-sub">{{ $application->ward_age }} years · {{ ucfirst($application->ward_gender) }}</span>
-                                </div>
-                            </div>
-                            <dl>
-                                <div><dt>Guardian</dt><dd>{{ $application->guardian_name }}</dd></div>
-                                <div><dt>Relationship</dt><dd>{{ ucfirst($application->relationship_to_ward) }}</dd></div>
-                                <div><dt>Type</dt><dd>{{ ucfirst($application->guardianship_type) }}</dd></div>
-                                <div><dt>Contact</dt><dd>{{ $application->guardian_phone }}</dd></div>
-                            </dl>
-                            <div class="md-case__foot">
-                                <span><i class="bx bx-calendar" aria-hidden="true"></i> {{ $application->created_at->format('d M Y') }}</span>
-                                <a href="{{ url('guardianship-status-applications/100') }}" class="ud-go">View details &rarr;</a>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
-                @if ($applications->hasPages())
-                    <div class="mt-4">{{ $applications->links('pagination::bootstrap-5') }}</div>
-                @endif
-            @else
-                <section class="md-card">
-                    <x-ui.empty-state title="No guardianship applications yet" text="Applications submitted in your area will appear here." />
-                </section>
-            @endif
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 ui-table">
+                            <thead>
+                                <tr>
+                                    <th>File ID</th>
+                                    <th>Ward</th>
+                                    <th>Guardian</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($applications as $application)
+                                    <tr>
+                                        <td><span class="ui-id">#{{ $application->application_id }}</span></td>
+                                        <td>
+                                            {{ $application->ward_name }}
+                                            <span class="ui-sub">{{ $application->ward_age }} years · {{ ucfirst($application->ward_gender) }} · {{ \Illuminate\Support\Str::headline((string) $application->guardianship_type) }}</span>
+                                        </td>
+                                        <td>
+                                            {{ $application->guardian_name }}
+                                            <span class="ui-sub">{{ \Illuminate\Support\Str::headline((string) $application->relationship_to_ward) }} · {{ $application->guardian_phone }}</span>
+                                        </td>
+                                        <td><x-ui.status-badge :status="$application->status" /></td>
+                                        @include('layouts.views.guardianship-actions')
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5">
+                                            <x-ui.empty-state title="No guardianship applications yet"
+                                                text="Applications submitted in your area will appear here." />
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @include('layouts.views.guardianship-actions-modals')
+                    @include('layouts.views.shared-status-modal')
+                    @include('layouts.views.case-modal-styles')
+
+                    @if ($applications->hasPages())
+                        <div class="rg-table__foot">{{ $applications->links('pagination::bootstrap-5') }}</div>
+                    @endif
+                </article>
+            </section>
         @endpush
 
-        @include('layouts.views.module-dashboard', ['dash' => $dash])
+        @include('layouts.views.registry-dashboard', ['dash' => $dash])
     </div>
+
+    <script>
+        (function () {
+            var input = document.getElementById('guardianshipSearch');
+            if (!input) return;
+            input.addEventListener('keyup', function () {
+                var q = this.value.toLowerCase();
+                document.querySelectorAll('.ui-table tbody tr').forEach(function (row) {
+                    if (row.querySelector('td[colspan]')) return;
+                    row.style.display = row.innerText.toLowerCase().includes(q) ? '' : 'none';
+                });
+            });
+        })();
+    </script>
 @endsection

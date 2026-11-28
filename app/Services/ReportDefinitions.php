@@ -107,7 +107,7 @@ class ReportDefinitions
                 'title' => 'Guardianship Applications Report',
                 'permission' => 'guardianship.view',
                 'model' => GuardianshipApplication::class,
-                'statusOptions' => ['pending' => 'Pending', 'active' => 'Active', 'accomplished' => 'Accomplished', 'rejected' => 'Rejected'],
+                'statusOptions' => ['pending' => 'Pending', 'active' => 'Active', 'accomplished' => 'Approved', 'rejected' => 'Rejected'],
                 'columns' => [
                     ['key' => 'application_id', 'label' => 'Application ID', 'weight' => 1.2],
                     ['key' => 'ward', 'label' => 'Ward', 'weight' => 1.2],

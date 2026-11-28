@@ -1,0 +1,33 @@
+/* Guardianship form extras. Loaded after umsc-form-kit.css; everything is scoped under .uf.
+   Document upload chips, the powers checklist and the age / duplicate notes. */
+
+/* ---------- Document upload (same look as the Inheritance form) ---------- */
+.uf .uf-doc .form-control { padding: .45rem .6rem; }
+.uf .uf-doc-chip { display: flex; align-items: center; gap: .6rem; margin-top: .5rem; padding: .5rem .75rem; border: 1px solid #cfe3d7; background: #f4faf6; border-radius: 10px; }
+.uf .uf-doc-chip > i { font-size: 1.5rem; color: var(--uf-brand); }
+.uf .uf-doc-chip b { display: block; font-size: .85rem; word-break: break-all; }
+.uf .uf-doc-chip small { color: var(--uf-muted); }
+.uf .uf-doc-current { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .5rem; font-size: .84rem; }
+.uf .uf-doc-current > i { color: var(--uf-brand); font-size: 1.1rem; }
+.uf .uf-doc-current small { color: var(--uf-muted); flex-basis: 100%; }
+
+/* ---------- Powers checklist ---------- */
+.uf .uf-csv { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+.uf .gd-powers { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .6rem; }
+.uf .gd-power { margin: 0; cursor: pointer; }
+.uf .gd-power input { position: absolute; opacity: 0; pointer-events: none; }
+.uf .gd-power span { display: flex; align-items: center; gap: .55rem; padding: .65rem .8rem; border: 1px solid #d5e2da; border-radius: 10px; background: #fff; font-size: .9rem; line-height: 1.3; transition: border-color .15s, background .15s; }
+.uf .gd-power span i { flex: 0 0 auto; width: 1.3rem; height: 1.3rem; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #b9cbc0; border-radius: 6px; color: transparent; font-size: 1rem; }
+.uf .gd-power:hover span { border-color: var(--uf-brand); }
+.uf .gd-power input:checked + span { border-color: var(--uf-brand); background: var(--uf-brand-bg); }
+.uf .gd-power input:checked + span i { background: var(--uf-brand); border-color: var(--uf-brand); color: #fff; }
+.uf .gd-power input:focus-visible + span { outline: 2px solid var(--uf-brand); outline-offset: 2px; }
+.uf .has-error .gd-powers { outline: 1px solid #dc3545; outline-offset: 4px; border-radius: 10px; }
+
+/* ---------- Notes under the ward / term fields ---------- */
+.uf .gd-note { display: flex; gap: .7rem; align-items: flex-start; padding: .8rem 1rem; border-radius: 10px; border: 1px solid #cfe3d7; background: #f4faf6; font-size: .9rem; }
+.uf .gd-note > i { font-size: 1.35rem; color: var(--uf-brand); margin-top: .05rem; }
+.uf .gd-note.is-warn { border-color: #f0dca8; background: #fffaf0; } .uf .gd-note.is-warn > i { color: #b7791f; }
+.uf .gd-note.is-bad { border-color: #f1c0c0; background: #fff5f5; } .uf .gd-note.is-bad > i { color: #c53030; }
+.uf .gd-note b { display: block; }
+.uf .gd-note small { display: block; color: var(--uf-muted); }

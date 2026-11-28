@@ -259,224 +259,13 @@ class MasterController extends Controller
 
 
 
-    public function guardianshipApplication()
-    {
-        $countries = Cache::rememberForever('countries.list', function () {
-            return Countries::select('iso_3166_2', 'name', 'calling_code')
-                ->orderBy('name')
-                ->get();
-        });
-
-        return view('guardianship.guardianship-application', compact(['countries']));
-    }
-
-    public function saveguardianshipApplication(Request $request)
-    {
-        // Validate the request
-        $validated = $request->validate([
-            // Ward Details
-            'ward_name' => 'required|string|max:255',
-            'ward_gender' => 'required|in:male,female',
-            'ward_dob' => 'required|date',
-            'ward_age' => 'required|integer|min:0',
-            'birth_certificate_number' => 'nullable|string|max:255',
-            'ward_type' => 'required|in:orphan,abandoned,special_needs,normal',
-            'guardianship_type' => 'required|in:minor,incapacitated,testamentary,emergency',
-            'health_conditions' => 'nullable|string',
-            'ward_education_level' => 'nullable|in:none,nursery,primary,secondary,vocational,university',
-            'ward_photo' => 'required|image|max:2048',
-
-            // Parental Information
-            'father_name' => 'required|string|max:255',
-            'father_status' => 'required|in:alive,deceased,unknown,incapacitated',
-            'mother_name' => 'nullable|string|max:255',
-            'mother_status' => 'required|in:alive,deceased,unknown,incapacitated',
-            'birth_certificate' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
-
-            // Guardian Applicant Details
-            'guardian_name' => 'required|string|max:255',
-            'guardian_gender' => 'nullable|in:male,female',
-            'guardian_dob' => 'required|date',
-            'guardian_nin' => 'required|string|max:255',
-            'relationship_to_ward' => 'required|in:father,mother,relative,other',
-            'guardian_phone' => 'required|string|max:20',
-            'guardian_address' => 'required|string',
-            'previous_experience' => 'nullable|string',
-            'criminal_record' => 'required|in:yes,no',
-            'health_status' => 'nullable|string|max:255',
-            'religious_background' => 'nullable|string',
-            'motivation' => 'required|string',
-            'guardian_photo' => 'required|image|max:2048',
-
-            // Guardianship Terms
-            'guardianship_duration' => 'required|in:until_majority,specific_period,indefinite',
-            'reporting_frequency' => 'nullable|in:monthly,quarterly,annually,none',
-            'powers_granted' => 'nullable|array',
-            'restrictions' => 'nullable|string',
-
-            // Verification
-            'imam_name' => 'nullable|string|max:255',
-            'imam_reg_number' => 'nullable|string|max:255',
-            'mosque_name' => 'nullable|string|max:255',
-
-            // Witnesses
-            'witness1_name' => 'nullable|string|max:255',
-            'witness1_nin' => 'nullable|string|max:255',
-            'witness2_name' => 'nullable|string|max:255',
-            'witness2_nin' => 'nullable|string|max:255',
-        ]);
-
-        // Handle file uploads
-        $wardPhotoPath = null;
-        $birthCertificatePath = null;
-        $guardianPhotoPath = null;
-
-        if ($request->hasFile('ward_photo')) {
-            $wardPhotoPath = $request->file('ward_photo')->store('guardianship/ward_photos', 'public');
-        }
-
-        if ($request->hasFile('birth_certificate')) {
-            $birthCertificatePath = $request->file('birth_certificate')->store('guardianship/birth_certificates', 'public');
-        }
-
-        if ($request->hasFile('guardian_photo')) {
-            $guardianPhotoPath = $request->file('guardian_photo')->store('guardianship/guardian_photos', 'public');
-        }
-
-        $applicationId = 'GUI-UMSC' . Carbon::now()->format('dmy') . random_int(1000000, 9999999);
-        // Prepare data for database
-        $applicationData = [
-            // Ward Details
-            'application_id' => $applicationId,
-            'ward_name' => $validated['ward_name'],
-            'ward_gender' => $validated['ward_gender'],
-            'ward_dob' => $validated['ward_dob'],
-            'ward_age' => $validated['ward_age'],
-            'birth_certificate_number' => $validated['birth_certificate_number'] ?? null,
-            'ward_type' => $validated['ward_type'],
-            'guardianship_type' => $validated['guardianship_type'],
-            'health_conditions' => $validated['health_conditions'] ?? null,
-            'ward_education_level' => $validated['ward_education_level'] ?? null,
-            'ward_photo_path' => $wardPhotoPath,
-
-            // Parental Information
-            'father_name' => $validated['father_name'],
-            'father_status' => $validated['father_status'],
-            'mother_name' => $validated['mother_name'] ?? null,
-            'mother_status' => $validated['mother_status'],
-            'birth_certificate_path' => $birthCertificatePath,
-
-            // Guardian Applicant Details
-            'guardian_name' => $validated['guardian_name'],
-            'guardian_gender' => $validated['guardian_gender'] ?? null,
-            'guardian_dob' => $validated['guardian_dob'],
-            'guardian_nin' => $validated['guardian_nin'],
-            'relationship_to_ward' => $validated['relationship_to_ward'],
-            'guardian_phone' => $validated['guardian_phone'],
-            'guardian_address' => $validated['guardian_address'],
-            'previous_experience' => $validated['previous_experience'] ?? null,
-            'criminal_record' => $validated['criminal_record'],
-            'health_status' => $validated['health_status'] ?? null,
-            'religious_background' => $validated['religious_background'] ?? null,
-            'motivation' => $validated['motivation'],
-            'guardian_photo_path' => $guardianPhotoPath,
-
-            // Guardianship Terms
-            'guardianship_duration' => $validated['guardianship_duration'],
-            'reporting_frequency' => $validated['reporting_frequency'] ?? null,
-            'powers_granted' => $validated['powers_granted'] ?? null,
-            'restrictions' => $validated['restrictions'] ?? null,
-
-            // Verification
-            'imam_name' => $validated['imam_name'] ?? null,
-            'imam_reg_number' => $validated['imam_reg_number'] ?? null,
-            'mosque_name' => $validated['mosque_name'] ?? null,
-
-            // Witnesses
-            'witness1_name' => $validated['witness1_name'] ?? null,
-            'witness1_nin' => $validated['witness1_nin'] ?? null,
-            'witness2_name' => $validated['witness2_name'] ?? null,
-            'witness2_nin' => $validated['witness2_nin'] ?? null,
-
-            // Status
-            'status' => 'submitted',
-        ];
-
-        $applicationData = array_merge($applicationData, AccessControl::officerStamp());
-
-        // Save to database
-        try {
-            $application = GuardianshipApplication::create($applicationData);
-
-            Helper::syncSearchIndex([
-                'module' => 'guardianship',
-                'application_id' => $application->application_id,
-                'reference_id' => $application->id,
-                'title' => 'Guardianship Application - ' . $application->ward_name,
-                'keywords' => implode(' ', array_filter([
-                    $application->application_id,
-
-                    // Ward
-                    $application->ward_name,
-                    $application->birth_certificate_number,
-
-                    // Parents
-                    $application->father_name,
-                    $application->mother_name,
-
-                    // Guardian
-                    $application->guardian_name,
-                    $application->guardian_nin,
-                    $application->guardian_phone,
-                ])),
-
-                'status' => $application->status,
-                'application_date' => $application->created_at->toDateString(),
-                'required_role' => 1,
-            ]);
-
-
-            // Return success response
-            return response()->json([
-                'success' => true,
-                'message' => 'Application submitted successfully!',
-                'data' => $application,
-                'redirect_url' => route('guardianship.dashboard'),
-                'application_id' => $application->application_id,
-            ]);
-
-        } catch (\Exception $e) {
-            // Rollback file uploads if database save fails
-            if ($wardPhotoPath)
-                Storage::disk('public')->delete($wardPhotoPath);
-            if ($birthCertificatePath)
-                Storage::disk('public')->delete($birthCertificatePath);
-            if ($guardianPhotoPath)
-                Storage::disk('public')->delete($guardianPhotoPath);
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to save application: ' . $e->getMessage(),
-            ], 500);
-        }
-    }
-
     public function guardianshipDashboard()
     {
-        // Fetch stats scoped to whatever the logged-in officer is allowed to see
-        $stats = [
-            'total' => AccessControl::scopeApplications(GuardianshipApplication::query())->count(),
-            'pending' => AccessControl::scopeApplications(GuardianshipApplication::query())->where('status', 'submitted')->count(),
-            'approved' => AccessControl::scopeApplications(GuardianshipApplication::query())->where('status', 'accomplished')->count(),
-            'rejected' => AccessControl::scopeApplications(GuardianshipApplication::query())->where('status', 'rejected')->count(),
-        ];
-
-        $applications = AccessControl::scopeApplications(GuardianshipApplication::query())
-            ->orderBy('created_at', 'desc')->paginate(10);
+        $applications = AccessControl::scopeApplications(GuardianshipApplication::query())->latest()->paginate(5);
 
         $dash = ModuleDashboardData::build('guardianship', request('period'));
 
-        return view('guardianship.guardianship-dashboard', compact('applications', 'stats', 'dash'));
+        return view('guardianship.guardianship-dashboard', compact('applications', 'dash'));
     }
 
     public function divorceDashboard()
@@ -787,13 +576,14 @@ class MasterController extends Controller
      * Shared list behind /nikah-status-applications/{id}, /divorce-status-applications/{id},
      * /inheritance-status-applications/{id} and /convert-status-applications/{id}.
      *   $statusId  100 = all, 0 = pending (stored as 'submitted'), 10 = completed, -10 = rejected
-     *   $doneStatus  the stored value that means "completed" for this module
+     *   $doneStatus  the stored value(s) that mean "completed" for this module
      *   $searchable  columns the ?q= box looks in (every word typed must match at least one of them)
      * Everything is limited to the officer's own area by AccessControl::scopeApplications().
      */
-    private function moduleApplicationList(Request $request, int $statusId, string $model, string $module, string $doneStatus, array $searchable)
+    private function moduleApplicationList(Request $request, int $statusId, string $model, string $module, string|array $doneStatus, array $searchable)
     {
-        $stored = [0 => 'submitted', 10 => $doneStatus, -10 => 'rejected'];
+        $done = (array) $doneStatus;
+        $stored = [0 => ['submitted'], 10 => $done, -10 => ['rejected']];
         abort_unless($statusId === 100 || isset($stored[$statusId]), 404);
 
         $base = AccessControl::scopeApplications($model::query());
@@ -807,13 +597,13 @@ class MasterController extends Controller
         $counts = [
             'all' => (int) $byStatus->sum(),
             'pending' => (int) ($byStatus['submitted'] ?? 0),
-            'done' => (int) ($byStatus[$doneStatus] ?? 0),
+            'done' => (int) collect($done)->sum(fn ($s) => (int) ($byStatus[$s] ?? 0)),
             'rejected' => (int) ($byStatus['rejected'] ?? 0),
         ];
 
         $query = clone $base;
         if ($statusId !== 100) {
-            $query->where('status', $stored[$statusId]);
+            $query->whereIn('status', $stored[$statusId]);
         }
 
         $q = trim((string) $request->query('q', ''));
@@ -836,27 +626,17 @@ class MasterController extends Controller
         return view($folder . '.status-applications', compact('applications', 'statusId', 'counts', 'q', 'module'));
     }
 
-    public function guardianshipStatusApplications($statusId)
+    public function guardianshipStatusApplications(Request $request, $statusId)
     {
-        $base = AccessControl::scopeApplications(GuardianshipApplication::query());
-
-        if ($statusId == 0) {
-
-            $applications = (clone $base)->where('status', 'submitted')->paginate(10);
-            return view('guardianship.status-applications', compact('applications', 'statusId'));
-        } elseif ($statusId == 10) {
-
-            $applications = (clone $base)->where('status', 'accomplished')->paginate(10);
-            return view('guardianship.status-applications', compact('applications', 'statusId'));
-        } elseif ($statusId == -10) {
-
-            $applications = (clone $base)->where('status', 'rejected')->paginate(10);
-            return view('guardianship.status-applications', compact('applications', 'statusId'));
-        } elseif ($statusId == 100) {
-
-            $applications = (clone $base)->orderBy('created_at', 'desc')->paginate(10);
-            return view('guardianship.status-applications', compact('applications', 'statusId'));
-        }
+        // 'active' is the older word for an approved guardianship; the list counts it as approved too.
+        return $this->moduleApplicationList(
+            $request,
+            (int) $statusId,
+            GuardianshipApplication::class,
+            'guardianship',
+            ['accomplished', 'active'],
+            ['application_id', 'ward_name', 'guardian_name', 'guardian_nin', 'guardian_phone', 'father_name', 'mother_name']
+        );
     }
 
 
@@ -1317,57 +1097,6 @@ class MasterController extends Controller
     }
 
     // InheritanceController.php
-
-    // Guardianship crud
-    public function getGuardianshipDetails($id)
-    {
-        $app = AccessControl::scopeApplications(GuardianshipApplication::query())->findOrFail($id);
-
-        return response()->json($app);
-    }
-
-    public function updateGuardianshipApplication(Request $request, $id)
-    {
-        $application = AccessControl::scopeApplications(GuardianshipApplication::query())->findOrFail($id);
-
-        $validated = $request->validate([
-            'ward_name' => 'nullable',
-            'ward_gender' => 'nullable',
-            'ward_age' => 'nullable',
-            'ward_type' => 'nullable',
-            'guardianship_type' => 'nullable',
-
-            'father_name' => 'nullable',
-            'father_status' => 'nullable',
-
-            'guardian_name' => 'nullable',
-            'guardian_nin' => 'nullable',
-            'guardian_phone' => 'nullable',
-            'guardian_address' => 'nullable',
-
-            'guardianship_duration' => 'nullable',
-            'motivation' => 'nullable',
-        ]);
-
-        $application->update($validated);
-
-        return response()->json([
-            'success' => true
-        ]);
-    }
-
-    public function deleteGuardianshipApplication($id)
-    {
-        $app = AccessControl::scopeApplications(GuardianshipApplication::query())->findOrFail($id);
-
-        Helper::removeFromSearchIndex('guardianship', $app->id);
-
-        $app->delete();
-
-        return response()->json([
-            'success' => true
-        ]);
-    }
 
     public function showUser($id)
     {

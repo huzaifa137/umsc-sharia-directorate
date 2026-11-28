@@ -1,6 +1,6 @@
 {{--
-    Shared application list for Nikah, Divorce, Inheritance and Converts ("status applications" pages).
-    Needs: $module ('nikah'|'divorce'|'inheritance'|'convert'), $applications (paginator), $statusId (100 all, 0 pending,
+    Shared application list for Nikah, Divorce, Inheritance, Converts and Guardianship ("status applications" pages).
+    Needs: $module ('nikah'|'divorce'|'inheritance'|'convert'|'guardianship'), $applications (paginator), $statusId (100 all, 0 pending,
            10 completed, -10 rejected), $counts (all/pending/done/rejected) and $q (search text).
     The page that includes it must also include that module's *-actions-modals, shared-status-modal and
     case-modal-styles partials: the row buttons below keep the classes those scripts listen for
@@ -31,6 +31,12 @@
             'lede' => 'Shahadas recorded, new Muslims welcomed and certificates issued.',
             'dash' => route('convert.dashboard'), 'create' => route('convert.application'), 'bin' => route('recycle-bin', ['category' => 'convert']),
             'noun' => 'conversion', 'search' => 'Search by reference, name, telephone or masjid',
+        ],
+        'guardianship' => [
+            'label' => 'Guardianship', 'icon' => 'bx-shield-quarter', 'color' => '#8a5a9e', 'done' => 'Approved',
+            'lede' => 'Applications for the care and custody of wards, with their guardians.',
+            'dash' => route('guardianship.dashboard'), 'create' => route('guardianship.application'), 'bin' => route('recycle-bin', ['category' => 'guardianship']),
+            'noun' => 'guardianship', 'search' => 'Search by reference, ward, guardian or telephone',
         ],
     ][$module];
 
@@ -136,7 +142,7 @@
                 <thead>
                     <tr>
                         <th>Reference</th>
-                        <th>{{ match ($module) { 'inheritance' => 'Deceased', 'divorce' => 'Husband & wife', 'convert' => 'Convert', default => 'Groom & bride' } }}</th>
+                        <th>{{ match ($module) { 'inheritance' => 'Deceased', 'divorce' => 'Husband & wife', 'convert' => 'Convert', 'guardianship' => 'Ward & guardian', default => 'Groom & bride' } }}</th>
                         <th>Key details</th>
                         <th>Submitted</th>
                         <th>Status</th>
@@ -158,6 +164,14 @@
                                 $facts = [
                                     ['bx-calendar-star', $fmt($application->conversion_date) ? 'Shahada ' . $fmt($application->conversion_date) : null, 'Shahada date not recorded'],
                                     ['bx-building-house', $application->mosque_name ?: $application->conversion_place, 'Masjid not recorded'],
+                                ];
+                            } elseif ($module === 'guardianship') {
+                                $a = trim((string) $application->ward_name);
+                                $sub = ($application->ward_age !== null ? $application->ward_age . ' yrs' : 'Age not recorded')
+                                    . ($application->ward_gender ? ' · ' . ucfirst($application->ward_gender) : '');
+                                $facts = [
+                                    ['bx-user-voice', $application->guardian_name ? 'Guardian: ' . $application->guardian_name : null, 'Guardian not recorded'],
+                                    ['bx-category', $application->guardianship_type ? \Illuminate\Support\Str::headline($application->guardianship_type) : null, 'Type not recorded'],
                                 ];
                             } elseif ($module === 'inheritance') {
                                 $a = trim((string) $application->deceased_name);
@@ -188,7 +202,7 @@
                             $key = $application->status === 'submitted' ? 'pending' : $application->status;
                             $pill = match (true) {
                                 $key === 'pending' => ['s-pending', 'Pending'],
-                                in_array($key, ['approved', 'accomplished'], true) => ['s-done', $cfg['done']],
+                                in_array($key, ['approved', 'accomplished', 'active'], true) => ['s-done', $cfg['done']],
                                 in_array($key, ['rejected', 'cancelled'], true) => ['s-rejected', ucfirst($key)],
                                 default => ['s-other', ucfirst($key)],
                             };
@@ -203,7 +217,7 @@
 
                             <td>
                                 <div class="ml-subject">
-                                    @if (in_array($module, ['inheritance', 'convert'], true))
+                                    @if (in_array($module, ['inheritance', 'convert', 'guardianship'], true))
                                         <span class="ml-avatars"><span class="ml-av solo">{{ $initial($a) }}</span></span>
                                         <div><span class="ml-name">{{ $a !== '' ? $a : 'Name not recorded' }}</span><span class="ml-sub">{{ $sub }}</span></div>
                                     @else
