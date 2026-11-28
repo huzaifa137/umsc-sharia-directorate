@@ -1,0 +1,116 @@
+/* ==========================================================================
+   UMSC Directorate of Sharia: Bulk import.
+   Builds on umsc-module-list.css (hero, table card, pills). Scoped under .bi.
+   ========================================================================== */
+
+.bi .bi-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: step; }
+.bi .bi-steps li {
+    position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 600;
+    color: var(--muted); background: #fff; border: 1px solid var(--hair); counter-increment: step; transition: background .2s, color .2s, border-color .2s;
+}
+.bi .bi-steps li::before {
+    content: counter(step); display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%;
+    font-size: 12.5px; font-weight: 700; color: var(--muted); background: var(--wash); border: 1px solid var(--hair);
+}
+.bi .bi-steps li.is-current { color: var(--g800); border-color: var(--g600); background: var(--g50); }
+.bi .bi-steps li.is-current::before { color: #fff; background: var(--g800); border-color: var(--g800); }
+.bi .bi-steps li.is-done { color: var(--g700); }
+.bi .bi-steps li.is-done::before { content: "\2713"; color: #fff; background: var(--g600); border-color: var(--g600); }
+
+.bi .bi-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.bi .bi-panel { background: #fff; border: 1px solid var(--hair); border-radius: 18px; overflow: hidden; }
+.bi .bi-panel > header { padding: 16px 22px; border-bottom: 1px solid var(--hair); }
+.bi .bi-panel > header b { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
+.bi .bi-panel > header span { font-size: 12.5px; color: var(--muted); }
+.bi .bi-body { padding: 20px 22px 22px; }
+
+/* choose what to import */
+.bi .bi-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.bi .bi-type { position: relative; display: block; margin: 0; cursor: pointer; }
+.bi .bi-type input { position: absolute; opacity: 0; inset: 0; }
+.bi .bi-type > span {
+    display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 14px; border-radius: 14px; border: 1px solid var(--hair); background: #fff;
+    transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.bi .bi-type i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; font-size: 20px; color: var(--g600); background: var(--g50); border: 1px solid var(--g100); }
+.bi .bi-type b { font-size: 13.5px; color: var(--ink); }
+.bi .bi-type small { font-size: 12px; line-height: 1.35; color: var(--muted); }
+.bi .bi-type:hover > span { border-color: var(--g600); }
+.bi .bi-type input:checked + span { border-color: var(--g600); background: var(--g50); box-shadow: 0 0 0 3px rgba(19, 106, 59, .12); }
+.bi .bi-type input:focus-visible + span { box-shadow: 0 0 0 4px rgba(19, 106, 59, .3); }
+
+.bi .bi-cols { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; font-size: 13px; color: var(--text); background: var(--wash); border: 1px solid var(--hair); }
+.bi .bi-cols b { color: var(--ink); }
+.bi .bi-cols code { padding: 1px 7px; border-radius: 6px; font-size: 12px; color: var(--g700); background: var(--g50); border: 1px solid var(--g100); }
+
+/* drop zone */
+.bi .bi-drop {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 30px 20px; text-align: center; cursor: pointer;
+    border: 2px dashed #bcd6c4; border-radius: 16px; background: var(--g50); transition: border-color .15s, background .15s;
+}
+.bi .bi-drop i { font-size: 38px; color: var(--g600); }
+.bi .bi-drop strong { font-size: 14.5px; color: var(--ink); }
+.bi .bi-drop small { font-size: 12.5px; color: var(--muted); }
+.bi .bi-drop:hover, .bi .bi-drop.is-over { border-color: var(--g600); background: #e8f3ec; }
+.bi .bi-drop:focus-visible { outline: 0; box-shadow: 0 0 0 4px rgba(19, 106, 59, .25); }
+.bi .bi-file { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--g100); }
+.bi .bi-file span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.bi .bi-file em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bi .bi-file i { font-size: 20px; color: var(--g600); }
+.bi .bi-x { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.bi .bi-x:hover { background: var(--wash); color: #b42318; }
+
+.bi .bi-btn {
+    display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border: 0; border-radius: 12px; font-size: 14px; font-weight: 600;
+    color: #fff; background: var(--g800); cursor: pointer; transition: background .15s, transform .15s, opacity .15s;
+}
+.bi .bi-btn:hover:not(:disabled) { background: var(--g600); transform: translateY(-1px); }
+.bi .bi-btn:disabled { opacity: .45; cursor: not-allowed; }
+.bi .bi-btn--gold { color: #1c1700; background: var(--gold); }
+.bi .bi-btn--gold:hover:not(:disabled) { background: #d8b30a; }
+.bi .bi-btn--ghost { color: var(--g700); background: #fff; border: 1px solid var(--hair); }
+.bi .bi-btn--ghost:hover:not(:disabled) { background: var(--g50); border-color: var(--g600); }
+
+/* preview */
+.bi .bi-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.bi .bi-tile { padding: 12px 14px; border-radius: 12px; background: var(--wash); border: 1px solid var(--hair); }
+.bi .bi-tile b { display: block; font-size: 22px; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bi .bi-tile span { font-size: 11.5px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+.bi .bi-tile.is-bad b { color: #b42318; }
+.bi .bi-issues { margin: 0 0 14px; border-radius: 14px; border: 1px solid #f5c2bd; background: #fffafa; overflow: hidden; }
+.bi .bi-issues > b { display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 13px; color: #b42318; background: #fdecea; }
+.bi .bi-issues ul { max-height: 190px; margin: 0; padding: 8px 14px; overflow: auto; list-style: none; }
+.bi .bi-issues li { padding: 4px 0; font-size: 13px; color: var(--text); }
+.bi .bi-issues li strong { margin-inline-end: 6px; color: #b42318; font-variant-numeric: tabular-nums; }
+.bi .bi-scroll { max-height: 340px; margin-bottom: 14px; overflow: auto; border: 1px solid var(--hair); border-radius: 14px; }
+.bi .bi-scroll table { margin: 0; width: 100%; }
+.bi .bi-scroll th { position: sticky; top: 0; z-index: 1; padding: 9px 12px; font-size: 11.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); background: var(--g50); white-space: nowrap; }
+.bi .bi-scroll td { padding: 9px 12px; font-size: 13px; border-top: 1px solid var(--hair); }
+.bi .bi-num { width: 1%; font-variant-numeric: tabular-nums; color: var(--muted); }
+.bi .bi-muted { color: #a9b5ae; }
+.bi .bi-note { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; font-size: 13px; color: #7a4a00; background: #fff4de; border: 1px solid #f6dca5; }
+.bi .bi-mono { font-family: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 12.5px; }
+
+/* history */
+.bi .bi-hist-name { display: block; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.bi .bi-hist-sub { display: block; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 230px; }
+.bi .bi-hist-res { display: flex; flex-wrap: wrap; gap: 5px; }
+.bi .bi-view { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--hair); background: #fff; font-size: 12.5px; font-weight: 600; color: var(--g700); cursor: pointer; }
+.bi .bi-view:hover { background: var(--g50); border-color: var(--g600); }
+
+/* modals live outside .bi */
+.bi-modal .modal-header { color: #fff; background: linear-gradient(135deg, #062b1a 0%, #0a3320 48%, #136a3b 130%); border-bottom: 3px solid #c9a500; }
+.bi-modal .modal-title { color: #fff; font-weight: 700; }
+.bi-modal .btn-close { filter: invert(1); }
+.bi-modal .bi-warn { padding: 12px 14px; margin-bottom: 14px; border-radius: 12px; font-size: 13.5px; color: #7a4a00; background: #fff4de; border: 1px solid #f6dca5; }
+.bi-modal table { width: 100%; font-size: 13px; }
+.bi-modal th { padding: 8px 10px; font-size: 11.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: #66756c; background: #f3f8f4; position: sticky; top: 0; }
+.bi-modal td { padding: 8px 10px; border-top: 1px solid #e4eae6; }
+.bi-modal .bi-mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+.bi-modal .bi-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.bi-modal .bi-tabs button { padding: 5px 13px; border-radius: 999px; border: 1px solid #e4eae6; background: #fff; font-size: 12.5px; font-weight: 600; color: #0d4429; cursor: pointer; }
+.bi-modal .bi-tabs button.is-on { color: #fff; background: #0a3320; border-color: #0a3320; }
+
+@media (max-width: 1199px) { .bi .bi-layout { grid-template-columns: 1fr; } }
+@media (max-width: 767px) { .bi .bi-types, .bi .bi-steps { grid-template-columns: 1fr; } .bi .bi-body { padding: 16px; } }
+@media (prefers-reduced-motion: reduce) { .bi .bi-btn, .bi .bi-steps li, .bi .bi-drop { transition: none; } }

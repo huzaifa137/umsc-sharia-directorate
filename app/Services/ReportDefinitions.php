@@ -8,6 +8,7 @@ use App\Models\GuardianshipApplication;
 use App\Models\InheritanceApplication;
 use App\Models\NikkahApplication;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Single source of truth for what a "report" looks like per module — used
@@ -25,6 +26,24 @@ class ReportDefinitions
             'guardianship' => 'Guardianship',
             'convert' => 'Converts',
         ];
+    }
+
+    /** Accent colour, icon and the columns a free-text search looks in, per module. */
+    public static function meta(string $module): array
+    {
+        return match ($module) {
+            'nikah' => ['color' => '#136a3b', 'icon' => 'bx-heart', 'dashboard' => 'nikah-dashboard',
+                'search' => ['application_id', 'groom_given_name', 'groom_surname', 'bride_given_name', 'bride_surname']],
+            'divorce' => ['color' => '#b45309', 'icon' => 'bx-unlink', 'dashboard' => 'divorce-dashboard',
+                'search' => ['application_id', 'groom_given_name', 'groom_surname', 'bride_given_name', 'bride_surname']],
+            'inheritance' => ['color' => '#0e7490', 'icon' => 'bx-balance', 'dashboard' => 'inheritance-dashboard',
+                'search' => ['application_id', 'deceased_name', 'applicant_name']],
+            'guardianship' => ['color' => '#6d28d9', 'icon' => 'bx-shield-alt-2', 'dashboard' => 'guardianship-dashboard',
+                'search' => ['application_id', 'ward_name', 'guardian_name']],
+            'convert' => ['color' => '#be185d', 'icon' => 'bx-refresh', 'dashboard' => 'convert-dashboard',
+                'search' => ['application_id', 'former_names', 'new_names']],
+            default => ['color' => '#136a3b', 'icon' => 'bx-bar-chart-alt-2', 'dashboard' => 'user-dashboard', 'search' => ['application_id']],
+        };
     }
 
     public static function for(string $module): array
@@ -158,23 +177,67 @@ class ReportDefinitions
     }
 
     /**
-     * Apply the standard set of report filters (status + date range) on top
-     * of whatever jurisdiction scope the caller has already applied.
+     * Apply the standard report filters on top of whatever jurisdiction scope the
+     * caller has already applied. $skip names filters to leave out, which is how
+     * the status counts ignore "status" and the trend ignores the date range.
      */
-    public static function applyFilters($query, array $filters)
+    public static function applyFilters($query, array $filters, string $module = 'nikah', array $skip = [])
     {
-        if (!empty($filters['status'])) {
+        $on = fn (string $key) => !in_array($key, $skip, true) && !empty($filters[$key]);
+
+        if ($on('status')) {
             $query->where('status', $filters['status']);
         }
 
-        if (!empty($filters['date_from'])) {
+        if ($on('district')) {
+            $query->where('officer_district', $filters['district']);
+        }
+
+        if ($on('q')) {
+            $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filters['q']) . '%';
+            $columns = self::meta($module)['search'];
+            $query->where(function ($w) use ($columns, $like) {
+                foreach ($columns as $i => $col) {
+                    $i === 0 ? $w->where($col, 'like', $like) : $w->orWhere($col, 'like', $like);
+                }
+            });
+        }
+
+        if ($on('date_from')) {
             $query->whereDate('created_at', '>=', Carbon::parse($filters['date_from']));
         }
 
-        if (!empty($filters['date_to'])) {
+        if ($on('date_to')) {
             $query->whereDate('created_at', '<=', Carbon::parse($filters['date_to']));
         }
 
         return $query;
+    }
+
+    /** [status => count] for a query, in one grouped query. */
+    public static function statusCounts($query): array
+    {
+        return (clone $query)->reorder()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status')
+            ->map(fn ($n) => (int) $n)->all();
+    }
+
+    /** The last $months calendar months as ['2026-06' => count, ...], zero-filled, oldest first. */
+    public static function monthlyTrend($query, int $months = 6): array
+    {
+        $start = now()->startOfMonth()->subMonths($months - 1);
+        $expr = DB::connection()->getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', created_at)"
+            : "DATE_FORMAT(created_at, '%Y-%m')";
+
+        $found = (clone $query)->reorder()->where('created_at', '>=', $start)
+            ->selectRaw("{$expr} as ym, count(*) as n")->groupBy('ym')->pluck('n', 'ym');
+
+        $out = [];
+        for ($i = 0; $i < $months; $i++) {
+            $key = $start->copy()->addMonths($i)->format('Y-m');
+            $out[$key] = (int) ($found[$key] ?? 0);
+        }
+
+        return $out;
     }
 }

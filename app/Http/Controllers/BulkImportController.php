@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\AccessControl;
 use App\Services\SimpleXlsxReader;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -34,22 +35,26 @@ class BulkImportController extends Controller
 
         $mosqueCount = Mosque::count();
         $imaamAccountCount = Mosque::whereNotNull('imaam_user_id')->count();
-        
+
         // Role-based stats
-        $districtKhadhiCount = User::whereHas('role', function($q) {
-            $q->where('slug', 'district_khadhi');
-        })->count();
-        
-        $regionalAssistantCount = User::whereHas('role', function($q) {
-            $q->where('slug', 'regional_assistant');
-        })->count();
+        $districtKhadhiCount = User::whereHas('role', fn ($q) => $q->where('slug', 'district_khadhi'))->count();
+        $regionalAssistantCount = User::whereHas('role', fn ($q) => $q->where('slug', 'regional_assistant'))->count();
+
+        // Totals over every import ever run, not just this page of the history.
+        $history = [
+            'imports' => BulkImportBatch::count(),
+            'created' => (int) BulkImportBatch::sum('created_count'),
+            'errors' => (int) BulkImportBatch::sum('error_count'),
+            'last' => BulkImportBatch::max('created_at'),
+        ];
 
         return view('admin.bulk-import', compact(
-            'batches', 
-            'mosqueCount', 
+            'batches',
+            'mosqueCount',
             'imaamAccountCount',
             'districtKhadhiCount',
-            'regionalAssistantCount'
+            'regionalAssistantCount',
+            'history'
         ));
     }
 
@@ -61,7 +66,12 @@ class BulkImportController extends Controller
         $request->validate([
             'file' => 'required|file|mimes:xlsx,xls|max:10240',
             'import_type' => 'required|in:imaam_directory,district_khadhi,regional_assistant',
+        ], [
+            'file.max' => 'That file is larger than 10 MB.',
+            'file.mimes' => 'Upload an Excel file (.xlsx or .xls).',
         ]);
+
+        $this->pruneStagedFiles();
 
         $token = (string) Str::uuid();
         $path = $request->file('file')->storeAs('bulk-imports', $token . '.xlsx');
@@ -80,13 +90,20 @@ class BulkImportController extends Controller
 
         $summary = $this->buildSummary($rows, $request->import_type);
 
+        // Every problem row, not only those in the first 25 rows, so nothing is a surprise at commit time.
+        $issues = collect($rows)->where('type', 'error')
+            ->map(fn ($r) => ['row_number' => $r['row_number'] ?? null, 'message' => $r['message'] ?? 'Invalid row'])
+            ->values();
+
         return response()->json([
             'status' => true,
             'token' => $token,
-            'original_filename' => $request->file('file')->getClientOriginalName(),
+            'original_filename' => $this->cleanFilename($request->file('file')->getClientOriginalName()),
             'import_type' => $request->import_type,
             'summary' => $summary,
-            'preview' => array_slice($rows, 0, 25),
+            'preview' => collect($rows)->where('type', '!=', 'blank')->take(25)->values(),
+            'issues' => $issues->take(100)->all(),
+            'issues_total' => $issues->count(),
         ]);
     }
 
@@ -99,41 +116,94 @@ class BulkImportController extends Controller
         ini_set('memory_limit', '512M');
 
         $request->validate([
-            'token' => 'required|string',
-            'original_filename' => 'nullable|string',
+            // uuid only: the token becomes part of a storage path, so it must never contain path characters
+            'token' => 'required|uuid',
+            'original_filename' => 'nullable|string|max:255',
             'import_type' => 'required|in:imaam_directory,district_khadhi,regional_assistant',
         ]);
 
         $stagedPath = 'bulk-imports/' . $request->token . '.xlsx';
 
-        if (!Storage::exists($stagedPath)) {
+        // One commit per staged file: a double click or a second tab must not create everything twice.
+        $lock = Cache::lock('bulk-import:' . $request->token, 900);
+
+        if (!$lock->get()) {
             return response()->json([
                 'status' => false,
-                'message' => 'This import session has expired. Please upload the file again.',
-            ], 422);
+                'message' => 'This import is already running. Please wait for it to finish.',
+            ], 409);
         }
 
         try {
-            $rows = $this->parseRows(Storage::path($stagedPath), $request->import_type);
-        } catch (Throwable $e) {
-            Log::error('Bulk import commit failed: ' . $e->getMessage());
+            if (!Storage::exists($stagedPath)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'This import session has expired or was already completed. Please upload the file again.',
+                ], 422);
+            }
 
-            return response()->json([
-                'status' => false,
-                'message' => 'We could not read that file: ' . $e->getMessage(),
-            ], 422);
+            $request->merge(['original_filename' => $this->cleanFilename((string) $request->original_filename)]);
+
+            try {
+                $rows = $this->parseRows(Storage::path($stagedPath), $request->import_type);
+            } catch (Throwable $e) {
+                Log::error('Bulk import commit failed: ' . $e->getMessage());
+
+                return response()->json([
+                    'status' => false,
+                    'message' => 'We could not read that file: ' . $e->getMessage(),
+                ], 422);
+            }
+
+            try {
+                // Dispatch to the appropriate import handler
+                $result = match ($request->import_type) {
+                    'imaam_directory' => $this->commitImaamDirectory($rows, $request),
+                    'district_khadhi' => $this->commitRoleAccounts($rows, $request, 'district_khadhi'),
+                    'regional_assistant' => $this->commitRoleAccounts($rows, $request, 'regional_assistant'),
+                };
+            } catch (Throwable $e) {
+                Log::error('Bulk import failed: ' . $e->getMessage(), ['type' => $request->import_type]);
+
+                Helper::auditTrail(
+                    'Bulk Import Failed',
+                    'BulkImportBatch',
+                    null,
+                    'fail',
+                    null,
+                    ['type' => $request->import_type, 'file' => $request->original_filename],
+                    'A bulk import could not be completed: ' . Str::limit($e->getMessage(), 160)
+                );
+
+                return response()->json([
+                    'status' => false,
+                    'message' => 'The import could not be completed: ' . $e->getMessage(),
+                ], 500);
+            }
+
+            @Storage::delete($stagedPath);
+
+            Helper::auditTrail(
+                'Bulk Import Completed',
+                'BulkImportBatch',
+                $result['batch_id'] ?? null,
+                'success',
+                null,
+                [
+                    'type' => $request->import_type,
+                    'file' => $request->original_filename,
+                    'created' => $result['created'] ?? 0,
+                    'skipped' => $result['duplicates'] ?? 0,
+                    'errors' => $result['errors'] ?? 0,
+                ],
+                'Bulk import (' . str_replace('_', ' ', $request->import_type) . ') from "' . $request->original_filename . '": '
+                    . ($result['created'] ?? 0) . ' created, ' . ($result['duplicates'] ?? 0) . ' skipped, ' . ($result['errors'] ?? 0) . ' errors.'
+            );
+
+            return response()->json($result);
+        } finally {
+            optional($lock)->release();
         }
-
-        // Dispatch to the appropriate import handler
-        $result = match($request->import_type) {
-            'imaam_directory' => $this->commitImaamDirectory($rows, $request),
-            'district_khadhi' => $this->commitRoleAccounts($rows, $request, 'district_khadhi'),
-            'regional_assistant' => $this->commitRoleAccounts($rows, $request, 'regional_assistant'),
-        };
-
-        @Storage::delete($stagedPath);
-
-        return response()->json($result);
     }
 
     /**
@@ -585,12 +655,69 @@ class BulkImportController extends Controller
         ];
     }
 
-    public function batchRows(BulkImportBatch $batch)
+    /**
+     * Row-by-row outcome of one import, for the "View" drawer. Paged and filterable by result,
+     * and only the columns a reader needs: the stored payload can hold personal data.
+     */
+    public function batchRows(Request $request, BulkImportBatch $batch)
     {
+        $status = $request->query('status');
+
+        $rows = $batch->rows()
+            ->when(in_array($status, ['created', 'duplicate', 'error'], true), fn ($q) => $q->where('status', $status))
+            ->orderBy('row_number')
+            ->paginate(50)
+            ->withQueryString();
+
         return response()->json([
-            'batch' => $batch,
-            'rows' => $batch->rows()->orderBy('row_number')->get(),
+            'batch' => [
+                'id' => $batch->id,
+                'label' => $batch->type_label,
+                'file' => $batch->original_filename,
+                'total' => $batch->total_rows,
+                'created' => $batch->created_count,
+                'duplicates' => $batch->duplicate_count,
+                'errors' => $batch->error_count,
+                'when' => optional($batch->created_at)->format('d M Y, H:i'),
+                'by' => $batch->creator->full_name ?? 'System',
+            ],
+            'rows' => collect($rows->items())->map(function ($r) {
+                $p = (array) $r->payload;
+
+                return [
+                    'row' => $r->row_number,
+                    'status' => $r->status,
+                    'message' => $r->message,
+                    'name' => $p['full_name'] ?? $p['imaam'] ?? $p['mosque'] ?? null,
+                    'place' => collect([$p['region'] ?? null, $p['district'] ?? null])->filter()->implode(' / ') ?: null,
+                ];
+            })->all(),
+            'page' => $rows->currentPage(),
+            'last_page' => $rows->lastPage(),
+            'total' => $rows->total(),
         ]);
+    }
+
+    /** Uploaded-and-abandoned workbooks are deleted after a day; they can hold personal data. */
+    private function pruneStagedFiles(): void
+    {
+        try {
+            foreach (Storage::files('bulk-imports') as $file) {
+                if (Storage::lastModified($file) < now()->subDay()->getTimestamp()) {
+                    Storage::delete($file);
+                }
+            }
+        } catch (Throwable $e) {
+            Log::warning('Could not prune staged bulk imports: ' . $e->getMessage());
+        }
+    }
+
+    /** The name is shown on screen and stored: keep it plain and short. */
+    private function cleanFilename(string $name): string
+    {
+        $name = trim(strip_tags(basename(str_replace('\\', '/', $name))));
+
+        return Str::limit($name !== '' ? $name : 'workbook.xlsx', 190, '');
     }
 
     /**

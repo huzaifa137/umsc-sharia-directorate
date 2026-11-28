@@ -1,0 +1,53 @@
+/* ==========================================================================
+   UMSC Directorate of Sharia: Activity log (audit trail).
+   Builds on umsc-module-list.css (hero, tabs, table card). Scoped under .al.
+   ========================================================================== */
+
+.al .al-filters { display: grid; grid-template-columns: minmax(240px, 1.6fr) minmax(150px, 1fr) repeat(2, minmax(130px, .8fr)) auto; gap: 12px; align-items: end; margin-bottom: 18px; padding: 18px 22px; background: #fff; border: 1px solid var(--hair); border-radius: 18px; }
+.al .al-field label { display: block; margin-bottom: 5px; font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+.al .al-field input, .al .al-field select { width: 100%; height: 42px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--hair); background: #fff; font-size: 14px; color: var(--ink); }
+.al .al-field input:focus, .al .al-field select:focus { outline: 0; border-color: var(--g600); box-shadow: 0 0 0 4px rgba(19, 106, 59, .12); }
+.al .al-field.is-invalid input { border-color: #dc2626; }
+.al .al-btns { display: flex; gap: 8px; }
+.al .al-apply, .al .al-clear { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 16px; border-radius: 11px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.al .al-apply { border: 0; color: #fff; background: var(--g800); } .al .al-apply:hover { background: var(--g600); }
+.al .al-clear { color: var(--g700); background: #fff; border: 1px solid var(--hair); } .al .al-clear:hover { background: var(--g50); border-color: var(--g600); color: var(--g700); }
+.al .al-errors { grid-column: 1 / -1; margin: 0; padding: 10px 14px; border-radius: 11px; font-size: 13px; color: #b42318; background: #fdecea; border: 1px solid #f5c2bd; list-style: none; }
+
+.al .al-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.al .al-av { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; font-size: 12px; font-weight: 700; color: var(--g700); background: var(--g50); border: 1px solid var(--g100); }
+.al .al-av.is-system { color: var(--muted); background: var(--wash); border-style: dashed; }
+.al .al-time b { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.al .al-time small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.al .al-action { display: inline-block; max-width: 220px; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--g700); background: var(--g50); border: 1px solid var(--g100); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.al .al-desc { max-width: 420px; font-size: 13.5px; color: var(--text); }
+.al .al-mono { font-family: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 12.5px; }
+.al tr.is-fail > td:first-child { box-shadow: inset 3px 0 0 #dc2626; }
+.al tr.is-open > td { background: var(--wash); }
+
+.al .al-toggle { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--hair); background: #fff; color: var(--muted); cursor: pointer; transition: background .15s, color .15s, transform .15s; }
+.al .al-toggle:hover { background: var(--g50); color: var(--g700); border-color: var(--g100); }
+.al .al-toggle i { font-size: 20px; transition: transform .18s; }
+.al .al-toggle[aria-expanded="true"] i { transform: rotate(180deg); }
+.al .al-toggle:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(19, 106, 59, .25); }
+
+.al tr.al-detail > td { padding: 4px 22px 20px 66px; background: var(--wash); border-top: 0; }
+.al tr.al-detail[hidden] { display: none; }
+.al .al-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 28px; margin: 0 0 14px; }
+.al .al-kv dt { font-size: 11.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
+.al .al-kv dd { margin: 2px 0 0; font-size: 13.5px; color: var(--ink); word-break: break-word; }
+.al .al-diff { width: 100%; max-width: 760px; border: 1px solid var(--hair); border-radius: 12px; overflow: hidden; border-collapse: separate; border-spacing: 0; background: #fff; }
+.al .al-diff th { padding: 8px 12px; font-size: 11.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); background: var(--g50); }
+.al .al-diff td { padding: 8px 12px; font-size: 13px; border-top: 1px solid var(--hair); vertical-align: top; word-break: break-word; }
+.al .al-diff td:nth-child(2) { color: #b42318; background: #fffafa; }
+.al .al-diff td:nth-child(3) { color: #0c6b3a; background: #f8fdf9; }
+.al .al-ua { margin: 12px 0 0; font-size: 12px; color: var(--muted); word-break: break-word; }
+
+.al .al-tools { display: inline-flex; align-items: center; gap: 8px; }
+.al .al-link { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 9px; border: 1px solid var(--hair); background: #fff; font-size: 12.5px; font-weight: 600; color: var(--g700); cursor: pointer; }
+.al .al-link:hover { background: var(--g50); border-color: var(--g600); }
+
+@media (max-width: 1199px) { .al .al-filters { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 575px) { .al .al-filters { grid-template-columns: 1fr; } .al tr.al-detail > td { padding-inline: 16px; } }
+@media (prefers-reduced-motion: reduce) { .al .al-toggle, .al .al-toggle i { transition: none; } }
+@media print { .al .al-filters, .al .al-toggle, .al .al-tools { display: none !important; } .al tr.al-detail[hidden] { display: table-row; } }

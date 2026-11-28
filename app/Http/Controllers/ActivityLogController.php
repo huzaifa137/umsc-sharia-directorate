@@ -3,17 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Services\AccessControl;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ActivityLogController extends Controller
 {
     private const PER_PAGE = 25;
     private const EXPORT_LIMIT = 5000;
+    private const FAILED = ['fail', 'failed', 'error'];
 
     public function index(Request $request)
     {
         $filters = $this->filters($request);
+        $me = AccessControl::user();
+        $scopeKey = (AccessControl::hasFullAccess() ? 'all' : 'u' . ($me?->id ?? 0));
 
         $base = ActivityLog::query()->visibleToOfficer();
 
@@ -23,18 +28,29 @@ class ActivityLogController extends Controller
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
-        $stats = [
+        // Result tabs count everything except the result filter itself.
+        $forTabs = $this->applyFilters((clone $base), $filters, ['status']);
+        $failedExpr = fn ($q) => $q->whereIn('status', self::FAILED);
+        $tabCounts = [
+            'all' => (clone $forTabs)->count(),
+            'fail' => $failedExpr(clone $forTabs)->count(),
+        ];
+        $tabCounts['success'] = $tabCounts['all'] - $tabCounts['fail'];
+
+        // Headline figures ignore the filters on purpose: they describe the log, not the search.
+        $stats = Cache::remember("activity-log:stats:{$scopeKey}", 60, fn () => [
             'today' => (clone $base)->where('created_at', '>=', now()->startOfDay())->count(),
-            'failed' => (clone $base)->where('created_at', '>=', now()->subDays(7))
-                ->whereIn('status', ['fail', 'failed', 'error'])->count(),
+            'failed' => $failedExpr((clone $base)->where('created_at', '>=', now()->subDays(7)))->count(),
             'officers' => (clone $base)->where('created_at', '>=', now()->subDays(7))
                 ->whereNotNull('user_id')->distinct()->count('user_id'),
-            'matching' => $logs->total(),
-        ];
+            'total' => (clone $base)->count(),
+        ]);
+        $stats['matching'] = $logs->total();
 
-        $actions = (clone $base)->select('action')->distinct()->orderBy('action')->limit(80)->pluck('action');
+        $actions = Cache::remember("activity-log:actions:{$scopeKey}", 600, fn () => (clone $base)
+            ->select('action')->distinct()->orderBy('action')->limit(80)->pluck('action')->all());
 
-        return view('admin.activity-logs', compact('logs', 'filters', 'stats', 'actions'));
+        return view('admin.activity-logs', compact('logs', 'filters', 'stats', 'actions', 'tabCounts'));
     }
 
     public function exportCsv(Request $request): StreamedResponse
@@ -67,7 +83,7 @@ class ActivityLogController extends Controller
                 foreach ($rows as $log) {
                     fputcsv($out, array_map([self::class, 'safeCell'], [
                         optional($log->created_at)->format('Y-m-d H:i:s'),
-                        $log->user?->full_name ?: ($log->user_id ? 'User #' . $log->user_id : 'System'),
+                        $log->officer_name,
                         $log->user_role,
                         $log->action,
                         $log->target_type,
@@ -80,7 +96,7 @@ class ActivityLogController extends Controller
             });
 
             fclose($out);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'private, no-store']);
     }
 
     /** Stops spreadsheet apps from treating a cell as a formula. */
@@ -95,10 +111,12 @@ class ActivityLogController extends Controller
     {
         $request->validate([
             'date_from' => 'nullable|date',
-            'date_to' => 'nullable|date',
+            'date_to' => 'nullable|date|after_or_equal:date_from',
             'status' => 'nullable|in:success,fail',
             'q' => 'nullable|string|max:100',
             'action' => 'nullable|string|max:120',
+        ], [
+            'date_to.after_or_equal' => 'The "To" date must be on or after the "From" date.',
         ]);
 
         return [
@@ -110,10 +128,11 @@ class ActivityLogController extends Controller
         ];
     }
 
-    private function applyFilters($query, array $f)
+    /** $skip names filters to leave out (the result tabs count without the result filter). */
+    private function applyFilters($query, array $f, array $skip = [])
     {
         if ($f['q'] !== '') {
-            $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $f['q']) . '%';
+            $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $f['q']) . '%';
             $query->where(function ($q) use ($like) {
                 $q->where('description', 'like', $like)
                     ->orWhere('action', 'like', $like)
@@ -130,10 +149,13 @@ class ActivityLogController extends Controller
             $query->where('action', $f['action']);
         }
 
-        if ($f['status'] === 'fail') {
-            $query->whereIn('status', ['fail', 'failed', 'error']);
-        } elseif ($f['status'] === 'success') {
-            $query->whereNotIn('status', ['fail', 'failed', 'error']);
+        if (!in_array('status', $skip, true)) {
+            if ($f['status'] === 'fail') {
+                $query->whereIn('status', self::FAILED);
+            } elseif ($f['status'] === 'success') {
+                // a NULL status is a success, so NOT IN alone would drop those rows
+                $query->where(fn ($q) => $q->whereNull('status')->orWhereNotIn('status', self::FAILED));
+            }
         }
 
         if ($f['date_from'] !== '') {
