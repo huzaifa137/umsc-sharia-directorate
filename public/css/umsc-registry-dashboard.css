@@ -1,8 +1,8 @@
 /* ==========================================================================
    UMSC Directorate of Sharia: registry dashboards (Nikah, Divorce, Inheritance)
-   One design, three accents, so each service is instantly different from the
-   staff dashboard at /users/dashboard AND from the other registries:
-     Nikah = green, Divorce = navy, Inheritance = teal (all with the system gold).
+   One green & gold design for all three services, so each is instantly different from the
+   staff dashboard at /users/dashboard. Each hero carries its own Islamic motif:
+     Nikah = interlocking rings, Divorce = mizan (balance scales), Inheritance = 12-pointed star.
    Page order:
      hero -> journey (4 stages + outcome bar) -> action required -> figures ribbon
      -> 12-column grid (every row stretches to one height) -> latest records feed
@@ -18,18 +18,6 @@
     --ink: #10231a; --text: #263a30; --muted: #66756c; --hair: #e4eae6;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --card-shadow: 0 1px 2px rgba(15, 30, 22, .04), 0 12px 30px rgba(15, 30, 22, .06);
-}
-.ud.rg--divorce {
-    --g: #27456b; --g-d: #14294a; --g-l: #4a74a8; --g-rgb: 39, 69, 107;
-    --desk-a: #0a1830; --desk-b: #1c3a63;
-    --ivory: #f6f8fb; --line: #e2e8f0; --soft: #edf1f6;
-    --ink: #14213a; --text: #2a3b55; --muted: #64748b;
-}
-.ud.rg--inheritance {
-    --g: #0f6b73; --g-d: #07373d; --g-l: #2d9099; --g-rgb: 15, 107, 115;
-    --desk-a: #04191c; --desk-b: #0b4a51;
-    --ivory: #f5f9f9; --line: #e0eaeb; --soft: #ecf3f3;
-    --ink: #0f2427; --text: #25393c; --muted: #62767a;
 }
 .rg .t-teal  { --tone: #0e7c86; --tint: rgba(14, 124, 134, .11); }
 .rg .t-amber { --tone: #a97500; --tint: rgba(224, 165, 38, .17); }
@@ -54,21 +42,22 @@
     content: ""; position: absolute; inset-inline: 46px; inset-block-end: 0; height: 2px; border-radius: 2px; opacity: .9;
     background: linear-gradient(90deg, transparent, var(--gold-l) 20%, var(--gold) 50%, var(--gold-l) 80%, transparent);
 }
-.rg-hero__art {                        /* module motif: Nikah rings, Divorce split ring, Inheritance star */
+.rg-hero__art {                        /* module motif: Nikah rings, Divorce mizan, Inheritance star */
     position: absolute; z-index: -1; inset-block-start: -24px; inset-inline-end: 3%; width: 460px; max-width: 60%;
     fill: none; stroke: var(--gold-l); stroke-width: 1.6; opacity: .24; pointer-events: none;
 }
 .rg-hero__art .thin { stroke-width: .8; opacity: .55; }
 .rg-hero__art .dash { stroke-dasharray: 4 7; }
+.rg-hero__art .solid { fill: var(--gold-l); stroke: none; opacity: .9; }
 [dir="rtl"] .rg-hero__art { transform: scaleX(-1); }
 
 .rg-hero__main { min-width: 0; max-width: 620px; animation: rgIn .7s cubic-bezier(.2, .7, .2, 1) both; }
 .rg-eyebrow { display: inline-flex; align-items: center; gap: 9px; margin-block-end: 14px; font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-l); }
 .rg-eyebrow i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 14px; color: #0a3320; background: linear-gradient(145deg, #f8e58b, #c9a227); box-shadow: 0 0 0 4px rgba(243, 216, 107, .14); }
 .rg-eyebrow em { font-style: normal; opacity: .55; margin-inline: 3px; }
-.rg-title { font-family: var(--serif); font-size: clamp(2.2rem, 4vw, 3.3rem); line-height: 1.04; font-weight: 600; letter-spacing: -.01em; color: #fff; text-shadow: 0 2px 20px rgba(0, 0, 0, .25); }
+.ud.rg h1.rg-title, .rg-title { color: #fff; font-family: var(--serif); font-size: clamp(2.2rem, 4vw, 3.3rem); line-height: 1.04; font-weight: 600; letter-spacing: -.01em; text-shadow: 0 2px 20px rgba(0, 0, 0, .25); }
 .rg-title::after { content: ""; display: block; width: 64px; height: 3px; margin-block-start: 14px; border-radius: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-l)); }
-.rg .rg-lede { max-width: 520px; margin-block-start: 14px; font-size: 15px; color: rgba(255, 255, 255, .86); }
+.ud.rg .rg-lede { max-width: 520px; margin-block-start: 14px; font-size: 15px; color: rgba(255, 255, 255, .86); }
 .rg-date { margin-block-start: 14px; font-size: 13px; color: rgba(255, 255, 255, .78); }
 .rg-date b { color: #fff; font-weight: 600; }
 .rg-date .sep { display: inline-block; width: 4px; height: 4px; margin: 0 10px; border-radius: 50%; background: var(--gold); vertical-align: middle; }

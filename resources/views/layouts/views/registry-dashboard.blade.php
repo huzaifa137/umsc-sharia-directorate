@@ -1,8 +1,7 @@
 {{--
     Registry dashboard shared by Nikah, Divorce and Inheritance.
     Needs $dash = App\Services\ModuleDashboardData::build($module, request('period')), so every number
-    stays role-scoped exactly as before. One design, one accent per service:
-        Nikah = green, Divorce = navy, Inheritance = teal (all with the system gold).
+    stays role-scoped exactly as before. One green & gold design for all three, each hero with its own Islamic motif.
 
     Page order: hero -> registration journey -> action required -> figures ribbon
                 -> 12-column grid (each row stretches to one height) -> latest records.
@@ -26,14 +25,14 @@
             'insights' => 'Who is marrying, and where', 'empty' => 'No records yet. Registered nikah will appear here.',
         ],
         'divorce' => [
-            'accent' => '#27456b', 'icon' => 'bx-unlink', 'title' => 'Divorce Registry',
+            'accent' => '#136a3b', 'icon' => 'bx-unlink', 'title' => 'Divorce Registry',
             'eyebrow' => 'Directorate of Sharia', 'eyebrow2' => 'Family Matters',
             'first' => 'Filed', 'create' => 'New application', 'feed' => 'Latest applications',
             'activity' => 'Case activity', 'activity_sub' => 'Applications filed and cases finalised',
             'insights' => 'How cases arise, and what follows', 'empty' => 'No applications yet. Filed divorce cases will appear here.',
         ],
         'inheritance' => [
-            'accent' => '#0f6b73', 'icon' => 'bx-pie-chart-alt', 'title' => 'Inheritance Registry',
+            'accent' => '#136a3b', 'icon' => 'bx-pie-chart-alt', 'title' => 'Inheritance Registry',
             'eyebrow' => 'Directorate of Sharia', 'eyebrow2' => 'Estates & Heirship',
             'first' => 'Filed', 'create' => 'New application', 'feed' => 'Latest applications',
             'activity' => 'Estate activity', 'activity_sub' => 'Estates filed and distributions completed',
@@ -114,18 +113,25 @@
                 <circle class="thin" cx="125" cy="100" r="64" /><circle class="thin" cx="195" cy="100" r="64" />
             </svg>
         @elseif ($m === 'divorce')
-            {{-- Divorce: one ring parted into two halves with a dashed line between them --}}
+            {{-- Divorce: the mizan (balance scales), Islamic justice and fair settlement --}}
             <svg class="rg-hero__art" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
-                <path d="M146 22A78 78 0 0 0 146 178" /><path d="M174 22A78 78 0 0 1 174 178" />
-                <path class="thin" d="M146 36A64 64 0 0 0 146 164" /><path class="thin" d="M174 36A64 64 0 0 1 174 164" />
-                <path class="thin dash" d="M160 10V190" />
+                <g transform="translate(160 96) scale(.74) translate(-160 -100)">
+                <path d="M160 34V164M84 56H236" /><circle cx="160" cy="24" r="8" /><circle class="thin" cx="160" cy="56" r="11" />
+                <path class="thin" d="M84 56L52 128M84 56L116 128M236 56L204 128M236 56L268 128" />
+                <path d="M52 128H116A32 24 0 0 1 52 128Z" /><path d="M204 128H268A32 24 0 0 1 204 128Z" />
+                <path d="M118 176H202M138 176C138 164 148 158 160 158S182 164 182 176" />
+                <circle class="solid" cx="84" cy="56" r="3.4" /><circle class="solid" cx="236" cy="56" r="3.4" />
+                </g>
             </svg>
         @else
-            {{-- Inheritance: eight-pointed star (two squares) inside concentric rings, shares out equally --}}
+            {{-- Inheritance: 12-pointed geometric star inside a ring, the estate shared out equally --}}
             <svg class="rg-hero__art" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
-                <path d="M112 52h96v96h-96z" /><path d="M160 32.1L227.9 100 160 167.9 92.1 100z" />
-                <circle class="thin" cx="160" cy="100" r="80" /><circle class="thin" cx="160" cy="100" r="30" />
-                <path class="thin" d="M112 100h96M160 52v96" />
+                <g transform="translate(160 100) scale(.92) translate(-160 -100)">
+                <path d="M160.0 20.0 L175.0 44.0 L200.0 30.7 L201.0 59.0 L229.3 60.0 L216.0 85.0 L240.0 100.0 L216.0 115.0 L229.3 140.0 L201.0 141.0 L200.0 169.3 L175.0 156.0 L160.0 180.0 L145.0 156.0 L120.0 169.3 L119.0 141.0 L90.7 140.0 L104.0 115.0 L80.0 100.0 L104.0 85.0 L90.7 60.0 L119.0 59.0 L120.0 30.7 L145.0 44.0z" />
+                <circle class="thin" cx="160" cy="100" r="90" /><circle class="thin" cx="160" cy="100" r="44" />
+                <path class="thin" d="M160.0 66.0 L166.2 76.8 L177.0 70.6 L177.0 83.0 L189.4 83.0 L183.2 93.8 L194.0 100.0 L183.2 106.2 L189.4 117.0 L177.0 117.0 L177.0 129.4 L166.2 123.2 L160.0 134.0 L153.8 123.2 L143.0 129.4 L143.0 117.0 L130.6 117.0 L136.8 106.2 L126.0 100.0 L136.8 93.8 L130.6 83.0 L143.0 83.0 L143.0 70.6 L153.8 76.8z" />
+                <circle class="solid" cx="160" cy="100" r="4" />
+                </g>
             </svg>
         @endif
 

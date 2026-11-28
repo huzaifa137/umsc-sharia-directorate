@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-{{-- Inheritance Registry dashboard: shared layout, teal accent (see layouts/views/registry-dashboard.blade.php). --}}
+{{-- Inheritance Registry dashboard: shared layout, green accent (see layouts/views/registry-dashboard.blade.php). --}}
 @section('content')
     <div class="container-xxl flex-grow-1 container-p-y">
         @push('rg-extra')
