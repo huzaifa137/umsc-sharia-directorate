@@ -765,35 +765,16 @@ class MasterController extends Controller
         return view('certificates.nikah', compact('application'));
     }
 
-    public function nikahStatusApplications($statusId)
+    public function nikahStatusApplications(Request $request, $statusId)
     {
-        $base = AccessControl::scopeApplications(NikkahApplication::query());
-
-        if ($statusId == 0) {
-
-            $applications = (clone $base)->where('status', 'submitted')
-                ->orderBy('id', 'desc')
-                ->paginate(10);
-
-        } elseif ($statusId == 10) {
-
-            $applications = (clone $base)->where('status', 'approved')
-                ->orderBy('id', 'desc')
-                ->paginate(10);
-
-        } elseif ($statusId == -10) {
-
-            $applications = (clone $base)->where('status', 'rejected')
-                ->orderBy('id', 'desc')
-                ->paginate(10);
-
-        } elseif ($statusId == 100) {
-
-            $applications = (clone $base)->orderBy('id', 'desc')
-                ->paginate(10);
-        }
-
-        return view('nikah.status-applications', compact('applications', 'statusId'));
+        return $this->moduleApplicationList(
+            $request,
+            (int) $statusId,
+            NikkahApplication::class,
+            'nikah',
+            'approved',
+            ['application_id', 'groom_given_name', 'groom_surname', 'bride_given_name', 'bride_surname', 'masjid_name']
+        );
     }
 
     public function updateNikkahApplicationStatus(Request $request, $id)
@@ -841,45 +822,78 @@ class MasterController extends Controller
         return response()->json(['success' => true, 'status' => $application->status]);
     }
 
-    public function divorceStatusApplications($statusId)
+    public function divorceStatusApplications(Request $request, $statusId)
     {
-        $base = AccessControl::scopeApplications(DivorceApplication::query());
-
-        if ($statusId == 0) {
-            $applications = (clone $base)->where('status', 'submitted')->paginate(10);
-            return view('divorce.status-applications', compact('applications', 'statusId'));
-        } elseif ($statusId == 10) {
-            $applications = (clone $base)->where('status', 'accomplished')->paginate(10);
-            return view('divorce.status-applications', compact('applications', 'statusId'));
-        } elseif ($statusId == -10) {
-            $applications = (clone $base)->where('status', 'rejected')->paginate(10);
-            return view('divorce.status-applications', compact('applications', 'statusId'));
-        } elseif ($statusId == 100) {
-            $applications = (clone $base)->orderBy('created_at', 'desc')->paginate(10);
-            return view('divorce.status-applications', compact('applications', 'statusId'));
-        }
+        return $this->moduleApplicationList(
+            $request,
+            (int) $statusId,
+            DivorceApplication::class,
+            'divorce',
+            'accomplished',
+            ['application_id', 'groom_given_name', 'groom_surname', 'bride_given_name', 'bride_surname', 'divorce_type']
+        );
     }
 
-    public function inheritanceStatusApplications($statusId)
+    public function inheritanceStatusApplications(Request $request, $statusId)
     {
-        $base = AccessControl::scopeApplications(InheritanceApplication::query());
+        return $this->moduleApplicationList(
+            $request,
+            (int) $statusId,
+            InheritanceApplication::class,
+            'inheritance',
+            'accomplished',
+            ['application_id', 'deceased_name', 'place_of_death']
+        );
+    }
 
-        if ($statusId == 0) {
-            $applications = (clone $base)->where('status', 'submitted')->paginate(10);
-            return view('inheritance.status-applications', compact('applications', 'statusId'));
-        } elseif ($statusId == 10) {
+    /**
+     * Shared list behind /nikah-status-applications/{id}, /divorce-status-applications/{id} and
+     * /inheritance-status-applications/{id}.
+     *   $statusId  100 = all, 0 = pending (stored as 'submitted'), 10 = completed, -10 = rejected
+     *   $doneStatus  the stored value that means "completed" for this module
+     *   $searchable  columns the ?q= box looks in (every word typed must match at least one of them)
+     * Everything is limited to the officer's own area by AccessControl::scopeApplications().
+     */
+    private function moduleApplicationList(Request $request, int $statusId, string $model, string $module, string $doneStatus, array $searchable)
+    {
+        $stored = [0 => 'submitted', 10 => $doneStatus, -10 => 'rejected'];
+        abort_unless($statusId === 100 || isset($stored[$statusId]), 404);
 
-            $applications = (clone $base)->where('status', 'accomplished')->paginate(10);
-            return view('inheritance.status-applications', compact('applications', 'statusId'));
-        } elseif ($statusId == -10) {
+        $base = AccessControl::scopeApplications($model::query());
 
-            $applications = (clone $base)->where('status', 'rejected')->paginate(10);
-            return view('inheritance.status-applications', compact('applications', 'statusId'));
-        } elseif ($statusId == 100) {
+        // One query for the counters shown in the banner and the status tabs.
+        $byStatus = (clone $base)->reorder()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
 
-            $applications = (clone $base)->orderBy('created_at', 'desc')->paginate(10);
-            return view('inheritance.status-applications', compact('applications', 'statusId'));
+        $counts = [
+            'all' => (int) $byStatus->sum(),
+            'pending' => (int) ($byStatus['submitted'] ?? 0),
+            'done' => (int) ($byStatus[$doneStatus] ?? 0),
+            'rejected' => (int) ($byStatus['rejected'] ?? 0),
+        ];
+
+        $query = clone $base;
+        if ($statusId !== 100) {
+            $query->where('status', $stored[$statusId]);
         }
+
+        $q = trim((string) $request->query('q', ''));
+        foreach (preg_split('/\s+/', $q, -1, PREG_SPLIT_NO_EMPTY) as $word) {
+            $like = '%' . addcslashes($word, '%_\\') . '%';
+            $query->where(function ($w) use ($searchable, $like) {
+                foreach ($searchable as $column) {
+                    $w->orWhere($column, 'like', $like);
+                }
+            });
+        }
+
+        $applications = $query->orderByDesc('created_at')->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view($module . '.status-applications', compact('applications', 'statusId', 'counts', 'q', 'module'));
     }
 
     public function guardianshipStatusApplications($statusId)

@@ -615,7 +615,7 @@ class InheritanceController extends Controller
 
     private function propertyRows(Request $request): array
     {
-        return collect((array) $request->input('properties', []))->filter('is_array')->values()->map(fn ($p) => [
+        return collect((array) $request->input('properties', []))->filter(fn ($row) => is_array($row))->values()->map(fn ($p) => [
             'type' => $p['type'] ?? 'other',
             'description' => trim((string) ($p['description'] ?? '')),
             'value' => $this->amount($p['value'] ?? 0),
@@ -647,7 +647,7 @@ class InheritanceController extends Controller
 
     private function memberRows(Request $request): array
     {
-        return collect((array) $request->input('members', []))->filter('is_array')->values()->map(fn ($m) => [
+        return collect((array) $request->input('members', []))->filter(fn ($row) => is_array($row))->values()->map(fn ($m) => [
             'full_name' => trim((string) $m['full_name']),
             'relationship' => $m['relationship'],
             'gender' => ($m['gender'] ?? '') ?: null,

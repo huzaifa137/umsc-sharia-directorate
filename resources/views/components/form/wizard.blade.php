@@ -42,9 +42,10 @@
             @endif
             <div class="uf-draft-banner" data-draft-banner hidden>
                 <i class="bx bx-history"></i>
-                <div><b>You have an unfinished draft</b><span data-draft-when></span></div>
-                <button type="button" class="btn btn-sm btn-primary" data-draft-restore>Restore</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-draft-discard>Discard</button>
+                <div><b data-draft-title>You have an unfinished draft</b><span data-draft-when></span></div>
+                <button type="button" class="btn btn-sm btn-primary" data-draft-restore>Resume</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-draft-discard>Start a new one</button>
+                <a class="btn btn-sm btn-link" href="{{ route('drafts.index') }}">All drafts</a>
             </div>
 
             <form id="{{ $id }}" method="POST" action="{{ $action }}" enctype="multipart/form-data" novalidate

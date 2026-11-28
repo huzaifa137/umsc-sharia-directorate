@@ -40,6 +40,16 @@
             </a>
         </li>
 
+        @if ($showServices)
+        <li class="menu-item {{ request()->routeIs('drafts.index') ? 'active' : '' }}">
+            <a href="{{ route('drafts.index') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-edit"></i>
+                <div data-shell="my_drafts">My drafts</div>
+                <span class="badge bg-warning rounded-pill ms-auto" data-drafts-badge hidden></span>
+            </a>
+        </li>
+        @endif
+
         {{-- ============ SERVICES ============ --}}
         @if ($showServices)
             <li class="menu-header small text-uppercase"><span class="menu-header-text" data-shell="g_services">Services</span></li>
@@ -286,3 +296,21 @@
 
     </ul>
 </aside>
+
+<script>
+    // Count of this officer's unfinished drafts (kept in the browser) for the "My drafts" badge.
+    (function () {
+        try {
+            var uid = '{{ auth()->id() }}', n = 0, b = document.querySelector('[data-drafts-badge]');
+            if (!b) return;
+            for (var i = 0; i < localStorage.length; i++) {
+                var k = localStorage.key(i);
+                if (k.indexOf('umsc-drafts:') !== 0 && k.indexOf('umsc-draft:') !== 0) continue;
+                var bits = k.split(':'); if (bits[bits.length - 1] !== uid || k.indexOf('-edit-') !== -1) continue;
+                var v = JSON.parse(localStorage.getItem(k) || 'null');
+                n += v && v.items ? v.items.length : (v && v.fields ? 1 : 0);
+            }
+            if (n) { b.textContent = n; b.hidden = false; }
+        } catch (e) {}
+    })();
+</script>

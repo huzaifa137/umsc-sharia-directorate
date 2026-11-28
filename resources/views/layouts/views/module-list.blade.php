@@ -1,0 +1,255 @@
+{{--
+    Shared application list for Nikah, Divorce and Inheritance ("status applications" pages).
+    Needs: $module ('nikah'|'divorce'|'inheritance'), $applications (paginator), $statusId (100 all, 0 pending,
+           10 completed, -10 rejected), $counts (all/pending/done/rejected) and $q (search text).
+    The page that includes it must also include that module's *-actions-modals, shared-status-modal and
+    case-modal-styles partials: the row buttons below keep the classes those scripts listen for
+    (view-application, edit-application, update-status-btn, download-certificate, delete-application).
+--}}
+@php
+    $cfg = [
+        'nikah' => [
+            'label' => 'Nikah', 'icon' => 'bx-heart', 'color' => '#136a3b', 'done' => 'Approved',
+            'lede' => 'Marriage registrations, approvals and certificates across your area.',
+            'dash' => route('nikah.dashboard'), 'create' => route('landing.nikah'), 'bin' => route('nikah.recycle-bin'),
+            'noun' => 'marriage', 'search' => 'Search by reference, groom, bride or mosque',
+        ],
+        'divorce' => [
+            'label' => 'Divorce', 'icon' => 'bx-unlink', 'color' => '#a8870a', 'done' => 'Completed',
+            'lede' => 'Divorce applications, hearings and finalised cases.',
+            'dash' => route('divorce.dashboard'), 'create' => route('divorce.application'), 'bin' => route('divorce.recycle-bin'),
+            'noun' => 'divorce', 'search' => 'Search by reference, husband, wife or type',
+        ],
+        'inheritance' => [
+            'label' => 'Inheritance', 'icon' => 'bx-pie-chart-alt', 'color' => '#2f7fa3', 'done' => 'Completed',
+            'lede' => 'Sharia-compliant asset distribution and legal heirship.',
+            'dash' => route('inheritance.dashboard'), 'create' => route('inheritance.application'), 'bin' => route('inheritance.recycle-bin'),
+            'noun' => 'estate', 'search' => 'Search by reference or name of the deceased',
+        ],
+    ][$module];
+
+    $views = [
+        100 => ['All applications', 'Every ' . $cfg['noun'] . ' application you can access, newest first.'],
+        0 => ['Pending applications', 'Applications waiting for a decision from the Directorate.'],
+        10 => [$cfg['done'] . ' applications', 'Applications that have been ' . strtolower($cfg['done']) . '.'],
+        -10 => ['Rejected applications', 'Applications that were turned down, with the reason on record.'],
+    ];
+    [$viewTitle, $viewLede] = $views[$statusId];
+    $routeName = $module . '.status.applications';
+    $tabs = [
+        [100, 'All', $counts['all'], 'bx-layer', 't-all'],
+        [0, 'Pending', $counts['pending'], 'bx-time-five', 't-amber'],
+        [10, $cfg['done'], $counts['done'], 'bx-check-circle', 't-green'],
+        [-10, 'Rejected', $counts['rejected'], 'bx-x-circle', 't-red'],
+    ];
+    $v = fn (string $f) => @filemtime(public_path($f));
+@endphp
+
+<link rel="stylesheet" href="{{ asset('css/umsc-module-list.css') }}?v={{ $v('css/umsc-module-list.css') }}">
+
+<div class="ml" style="--mod: {{ $cfg['color'] }}">
+
+    {{-- ============ HERO ============ --}}
+    <section class="ml-hero" aria-label="{{ $cfg['label'] }} applications">
+        <div class="ml-hero-grid">
+            <div>
+                <nav class="ml-crumbs" aria-label="Breadcrumb">
+                    <a href="{{ route('user.dashboard') }}">Dashboard</a><i class="bx bx-chevron-right"></i>
+                    <a href="{{ $cfg['dash'] }}">{{ $cfg['label'] }}</a><i class="bx bx-chevron-right"></i>
+                    <span>{{ $viewTitle }}</span>
+                </nav>
+                <h1 class="ml-title"><i class="bx {{ $cfg['icon'] }} ml-title-ico" aria-hidden="true"></i>{{ $viewTitle }}</h1>
+                <p class="ml-lede">{{ $viewLede }}</p>
+                <div class="ml-hero-actions">
+                    @can_permission($module . '.create')
+                        <a href="{{ $cfg['create'] }}" class="ml-btn ml-btn--gold"><i class="bx bx-plus-circle"></i>New application</a>
+                    @endcan_permission
+                    <a href="{{ $cfg['dash'] }}" class="ml-btn"><i class="bx bx-line-chart"></i>Dashboard</a>
+                    @can_permission($module . '.delete')
+                        <a href="{{ $cfg['bin'] }}" class="ml-btn"><i class="bx bx-trash"></i>Recycle bin</a>
+                    @endcan_permission
+                </div>
+            </div>
+
+            <div class="ml-stats">
+                @foreach ($tabs as [$id, $label, $n, $ico, $tone])
+                    <a href="{{ route($routeName, $id) }}" class="ml-stat {{ $statusId === $id ? 'is-on' : '' }}">
+                        <i class="bx {{ $ico }} ml-stat-ico {{ $tone }}"></i>
+                        <div><b>{{ number_format($n) }}</b><span>{{ $id === 100 ? 'Total applications' : $label }}</span></div>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ============ TABS + SEARCH ============ --}}
+    <div class="ml-bar">
+        <nav class="ml-tabs" aria-label="Filter by status">
+            @foreach ($tabs as [$id, $label, $n])
+                <a href="{{ route($routeName, $id) }}{{ $q !== '' ? '?q=' . urlencode($q) : '' }}"
+                    class="ml-tab {{ $statusId === $id ? 'is-on' : '' }}">{{ $label }} <span class="n">{{ number_format($n) }}</span></a>
+            @endforeach
+        </nav>
+
+        <form class="ml-search" method="GET" action="{{ route($routeName, $statusId) }}" role="search">
+            <i class="bx bx-search-alt-2"></i>
+            <input type="search" name="q" value="{{ $q }}" placeholder="{{ $cfg['search'] }}" autocomplete="off" aria-label="Search applications">
+            @if ($q !== '')
+                <a class="clear" href="{{ route($routeName, $statusId) }}" title="Clear search"><i class="bx bx-x"></i></a>
+            @endif
+            <button class="go" type="submit">Search</button>
+        </form>
+    </div>
+
+    @if ($statusId === 100)
+        <details class="ml-global">
+            <summary><i class="bx bx-globe"></i>Search across every service</summary>
+            @include('layouts.search-feature')
+        </details>
+    @endif
+
+    {{-- ============ TABLE ============ --}}
+    <section class="ml-card">
+        <div class="ml-card-head">
+            <b>{{ $viewTitle }}</b>
+            <span>
+                {{ number_format($applications->total()) }} {{ \Illuminate\Support\Str::plural('record', $applications->total()) }}
+                @if ($q !== '') matching <mark>{{ $q }}</mark> @endif
+            </span>
+        </div>
+
+        <div class="ml-scroll">
+            <table class="ml-table">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>{{ $module === 'inheritance' ? 'Deceased' : ($module === 'divorce' ? 'Husband & wife' : 'Groom & bride') }}</th>
+                        <th>Key details</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($applications as $application)
+                        @php
+                            $initial = fn ($t) => mb_strtoupper(mb_substr(trim((string) $t), 0, 1)) ?: '?';
+                            $fmt = fn ($d, $f = 'd M Y') => $d ? \Illuminate\Support\Carbon::parse($d)->format($f) : null;
+
+                            if ($module === 'inheritance') {
+                                $a = trim((string) $application->deceased_name);
+                                $sub = $application->date_of_death ? 'Died ' . $fmt($application->date_of_death) : 'Date of death not recorded';
+                                $facts = [
+                                    ['bx-wallet', $application->total_estate_value ? 'UGX ' . number_format($application->total_estate_value) : null, 'Estate not valued'],
+                                    ['bx-map', $application->residence_district, 'District not recorded'],
+                                ];
+                            } else {
+                                $groom = trim($application->groom_given_name . ' ' . $application->groom_surname);
+                                $bride = trim($application->bride_given_name . ' ' . $application->bride_surname);
+                                if ($module === 'divorce') {
+                                    $type = $application->divorce_type ? ucfirst(str_replace('_', ' ', $application->divorce_type)) : null;
+                                    $sub = $type ? $type . ' divorce' : 'Type not recorded';
+                                    $facts = [
+                                        ['bx-calendar-heart', $fmt($application->marriage_date) ? 'Married ' . $fmt($application->marriage_date) : null, 'Marriage date not recorded'],
+                                        ['bx-building-house', $application->mosque_name, 'Mosque not recorded'],
+                                    ];
+                                } else {
+                                    $sub = $application->groom_district ? $application->groom_district : 'District not recorded';
+                                    $facts = [
+                                        ['bx-building-house', $application->masjid_name, 'Mosque not recorded'],
+                                        ['bx-gift', $application->dowery_type ? ucfirst(str_replace('_', ' ', $application->dowery_type)) . ' dowry' : null, 'Dowry not recorded'],
+                                    ];
+                                }
+                            }
+
+                            $key = $application->status === 'submitted' ? 'pending' : $application->status;
+                            $pill = match (true) {
+                                $key === 'pending' => ['s-pending', 'Pending'],
+                                in_array($key, ['approved', 'accomplished'], true) => ['s-done', $cfg['done']],
+                                in_array($key, ['rejected', 'cancelled'], true) => ['s-rejected', ucfirst($key)],
+                                default => ['s-other', ucfirst($key)],
+                            };
+                        @endphp
+                        <tr>
+                            <td>
+                                <div class="ml-ref">
+                                    <span class="ml-ref-ico"><i class="bx {{ $cfg['icon'] }}"></i></span>
+                                    <div><code>#{{ $application->application_id }}</code><small>{{ $cfg['label'] }}</small></div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="ml-subject">
+                                    @if ($module === 'inheritance')
+                                        <span class="ml-avatars"><span class="ml-av solo">{{ $initial($a) }}</span></span>
+                                        <div><span class="ml-name">{{ $a !== '' ? $a : 'Name not recorded' }}</span><span class="ml-sub">{{ $sub }}</span></div>
+                                    @else
+                                        <span class="ml-avatars">
+                                            <span class="ml-av">{{ $initial($application->groom_given_name) }}</span>
+                                            <span class="ml-av a2">{{ $initial($application->bride_given_name) }}</span>
+                                        </span>
+                                        <div>
+                                            <span class="ml-name">{{ $groom ?: '—' }}<em>&amp;</em>{{ $bride ?: '—' }}</span>
+                                            <span class="ml-sub">{{ $sub }}</span>
+                                        </div>
+                                    @endif
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="ml-facts">
+                                    @foreach ($facts as [$icon, $value, $fallback])
+                                        <span class="ml-fact {{ $value ? '' : 'is-empty' }}"><i class="bx {{ $icon }}"></i>{{ $value ?: $fallback }}</span>
+                                    @endforeach
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="ml-when">
+                                    <b>{{ $application->created_at?->format('d M Y') }}</b>
+                                    <small>{{ $application->created_at?->format('g:i A') }} &middot; {{ $application->created_at?->diffForHumans() }}</small>
+                                </div>
+                            </td>
+
+                            <td><span class="ml-pill {{ $pill[0] }}">{{ $pill[1] }}</span></td>
+
+                            <td>@include('layouts.views.list-actions')</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" style="padding:0">
+                                <div class="ml-empty">
+                                    <span class="ml-empty-ico"><i class="bx {{ $q !== '' ? 'bx-search-alt' : 'bx-folder-open' }}"></i></span>
+                                    <h5>{{ $q !== '' ? 'No matches found' : 'Nothing here yet' }}</h5>
+                                    <p>
+                                        @if ($q !== '')
+                                            No {{ strtolower($cfg['label']) }} application matches &ldquo;{{ $q }}&rdquo; in this view. Check the spelling or try fewer words.
+                                        @elseif ($statusId === 100)
+                                            No {{ strtolower($cfg['label']) }} applications have been recorded in your area yet.
+                                        @else
+                                            There are no {{ strtolower($viewTitle) }} right now.
+                                        @endif
+                                    </p>
+                                    @if ($q !== '')
+                                        <a class="ml-btn" href="{{ route($routeName, $statusId) }}"><i class="bx bx-x"></i>Clear search</a>
+                                    @elseif ($statusId !== 100)
+                                        <a class="ml-btn" href="{{ route($routeName, 100) }}"><i class="bx bx-layer"></i>View all applications</a>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if ($applications->total() > 0)
+            <div class="ml-foot">
+                <small>Showing {{ $applications->firstItem() }}&ndash;{{ $applications->lastItem() }} of {{ number_format($applications->total()) }}</small>
+                @if ($applications->hasPages())
+                    {{ $applications->links('pagination::bootstrap-5') }}
+                @endif
+            </div>
+        @endif
+    </section>
+</div>

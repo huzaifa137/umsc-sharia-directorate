@@ -107,6 +107,8 @@ Route::controller(MasterController::class)->group(function () {
     Route::group(['middleware' => ['AdminAuth']], function () {
 
         Route::get('/', 'landingHomePage')->name('landing.index');
+        // Unfinished form drafts live in the browser (localStorage); this page just lists and resumes them.
+        Route::get('/my-drafts', [\App\Http\Controllers\DraftController::class, 'index'])->name('drafts.index');
         Route::get('/guardianship-application', 'guardianshipApplication')->name('guardianship.application')->middleware('permission:guardianship.create');
         Route::get('/convert-application', 'convertApplication')->name('convert.application')->middleware('permission:convert.create');
 

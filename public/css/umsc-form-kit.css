@@ -218,3 +218,11 @@
 .uf-lookup.is-bad { border-color: #efc3bd; background: #fff6f5; } .uf-lookup.is-bad > i { color: var(--uf-bad); }
 .uf-lookup b { display: block; } .uf-lookup small { color: #5b6a62; display: block; }
 .uf-lookup .btn { margin-top: .55rem; }
+
+/* ---------- Draft picker (SweetAlert list) ---------- */
+.uf-dpick { max-height: 340px; overflow-y: auto; text-align: left; }
+.uf-dpick-row { display: flex; align-items: center; gap: .5rem; padding: .6rem .2rem; border-bottom: 1px solid #eee; }
+.uf-dpick-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.uf-dpick-txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uf-dpick-txt small { color: #777; }
+.uf-dpick-row .swal2-styled { margin: 0; padding: .4rem .8rem; font-size: .8rem; }

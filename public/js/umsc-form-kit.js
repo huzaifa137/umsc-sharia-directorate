@@ -74,6 +74,87 @@
 
     function groupDigits(d) { return d.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
+
+    /* ---------- draft store: many drafts per form, kept on this device ----------
+       localStorage key  umsc-drafts:<form>:<userId>  =>  { v: 2, items: [ { id, ts, step, label, fields } ] }
+       Also used by the "My drafts" page, which is why it is exposed as window.UMSCDrafts. */
+    var DRAFT_PREFIX = 'umsc-drafts:', LEGACY_PREFIX = 'umsc-draft:', DRAFT_TTL = 30 * 864e5, DRAFT_MAX = 25;
+
+    // "Ali Kato & Mary Nanteza": given name + surname of the main parties (groom/bride, husband/wife, deceased, applicant).
+    function draftLabel(fields) {
+        var groups = {}, order = [];
+        Object.keys(fields || {}).forEach(function (k) {
+            var m = /^(.*?)_?(given_name|first_name|surname|last_name|full_name|name)$/i.exec(k);
+            if (!m || !fields[k] || /father|mother|witness|imam|mosque|masjid|guardian|wali|spouse|member|propert|kin|heir|_code/i.test(k)) return;
+            var g = m[1] || 'main';
+            if (!groups[g]) { groups[g] = []; order.push(g); }
+            groups[g].push({ k: k, rank: /given|first/i.test(k) ? 0 : (/sur|last/i.test(k) ? 1 : 2), v: String(fields[k]).trim() });
+        });
+        var out = order.slice(0, 2).map(function (g) {
+            return groups[g].sort(function (a, b) { return a.rank - b.rank; }).map(function (x) { return x.v; }).join(' ');
+        });
+        return out.join(' & ') || 'Untitled draft';
+    }
+
+    var Drafts = window.UMSCDrafts = {
+        storeKey: function (scope) { return DRAFT_PREFIX + scope; },
+        list: function (scope) {
+            var items = [];
+            try {
+                var raw = JSON.parse(localStorage.getItem(DRAFT_PREFIX + scope) || 'null');
+                if (raw && Array.isArray(raw.items)) items = raw.items;
+                var old = JSON.parse(localStorage.getItem(LEGACY_PREFIX + scope) || 'null');   // migrate the old single draft
+                if (old && old.fields) {
+                    items.push({ id: 'legacy' + (old.ts || Date.now()), ts: old.ts || Date.now(), step: old.step || 1, fields: old.fields, label: draftLabel(old.fields) });
+                    localStorage.removeItem(LEGACY_PREFIX + scope);
+                    Drafts.write(scope, items);
+                }
+            } catch (e) { items = []; }
+            var now = Date.now();
+            return items.filter(function (d) {
+                return d && d.fields && now - d.ts <= DRAFT_TTL &&
+                    Object.keys(d.fields).some(function (k) { return d.fields[k] && !/_code$/.test(k); });
+            }).sort(function (a, b) { return b.ts - a.ts; });
+        },
+        write: function (scope, items) {
+            try {
+                items = items.sort(function (a, b) { return b.ts - a.ts; }).slice(0, DRAFT_MAX);
+                if (items.length) localStorage.setItem(DRAFT_PREFIX + scope, JSON.stringify({ v: 2, items: items }));
+                else localStorage.removeItem(DRAFT_PREFIX + scope);
+                return true;
+            } catch (e) { return false; }
+        },
+        get: function (scope, id) { return Drafts.list(scope).filter(function (d) { return d.id === id; })[0] || null; },
+        save: function (scope, draft) {
+            var items = Drafts.list(scope).filter(function (d) { return d.id !== draft.id; });
+            draft.label = draftLabel(draft.fields);
+            items.push(draft);
+            return Drafts.write(scope, items);
+        },
+        remove: function (scope, id) { Drafts.write(scope, Drafts.list(scope).filter(function (d) { return d.id !== id; })); },
+        newId: function () { return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); },
+        // Every draft of this officer across all forms (edit-mode keys are never stored).
+        all: function (userId) {
+            var out = [];
+            try {
+                for (var i = 0; i < localStorage.length; i++) {
+                    var k = localStorage.key(i);
+                    var pre = k.indexOf(DRAFT_PREFIX) === 0 ? DRAFT_PREFIX : (k.indexOf(LEGACY_PREFIX) === 0 ? LEGACY_PREFIX : null);
+                    if (!pre) continue;
+                    var scope = k.slice(pre.length), bits = scope.split(':');
+                    if (String(bits[bits.length - 1]) !== String(userId)) continue;
+                    Drafts.list(scope).forEach(function (d) { out.push({ scope: scope, type: bits[0], draft: d }); });
+                }
+            } catch (e) {}
+            return out;
+        },
+        // Drafts of one form, for the page that opens it.
+        count: function (scope) { return Drafts.list(scope).length; }
+    };
+    window.UMSCDraftLabel = draftLabel;
+
+    function when(ts) { return new Date(ts).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+
     function toast(icon, title) {
         if (window.Swal) {
             window.Swal.fire({ toast: true, position: 'top-end', icon: icon, title: title, showConfirmButton: false, timer: 3200, timerProgressBar: true });
@@ -89,7 +170,8 @@
         this.edit = root.dataset.mode === 'edit';          // editing an existing record
         this.submitLabel = root.dataset.submitLabel || 'Submit application';
         this.dirtyFiles = false;
-        this.draftKey = 'umsc-draft:' + root.dataset.draftKey;
+        this.draftScope = root.dataset.draftKey;           // e.g. inheritance:5
+        this.draftId = null;                               // the draft this form is currently writing to
         this.saveTimer = null;
         this.statTimer = null;
         this.panels = qsa('.uf-panel', root);
@@ -124,8 +206,8 @@
             else if (t.hasAttribute('data-next')) self.goTo(self.cur + 1);
             else if (t.hasAttribute('data-submit')) self.submit();
             else if (t.dataset.editStep) self.goTo(parseInt(t.dataset.editStep, 10));
-            else if (t.hasAttribute('data-draft-restore')) self.restoreDraft();
-            else if (t.hasAttribute('data-draft-discard')) { self.clearDraft(); self.hideBanner(); toast('info', 'Draft discarded'); }
+            else if (t.hasAttribute('data-draft-restore')) self.pickDraft();
+            else if (t.hasAttribute('data-draft-discard')) self.hideBanner();          // 'Start a new one': keeps every saved draft
             else if (t.hasAttribute('data-draft-now')) { self.saveDraft(true); toast('success', 'Draft saved on this device'); }
             else if (t.hasAttribute('data-draft-clear')) self.confirmClear();
         });
@@ -869,36 +951,83 @@
             if (c.value && !c.disabled) { fields[k] = c.value; any = true; }
         });
         if (!any && !force) { this.setSaveState('Draft saves automatically'); return; }
-        try {
-            localStorage.setItem(this.draftKey, JSON.stringify({ v: 1, ts: Date.now(), step: this.cur, fields: fields }));
-            var t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            this.setSaveState('Draft saved ' + t, true);
-        } catch (e) { this.setSaveState('Draft could not be saved'); }
+        if (!this.draftId) this.draftId = Drafts.newId();   // first save of a new form creates its own draft
+        var ok = Drafts.save(this.draftScope, { id: this.draftId, ts: Date.now(), step: this.cur, fields: fields });
+        if (ok) this.setSaveState('Draft saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), true);
+        else this.setSaveState('Draft could not be saved');
     };
 
-    Wizard.prototype.readDraft = function () {
-        try {
-            var d = JSON.parse(localStorage.getItem(this.draftKey) || 'null');
-            if (!d || !d.fields || Date.now() - d.ts > 14 * 864e5) return null;
-            return d;
-        } catch (e) { return null; }
+    // Removes only the draft this form is working on; other drafts are never touched.
+    Wizard.prototype.clearDraft = function () {
+        if (this.draftId) Drafts.remove(this.draftScope, this.draftId);
+        this.draftId = null;
+        this.setSaveState('Draft saves automatically');
     };
-
-    Wizard.prototype.clearDraft = function () { try { localStorage.removeItem(this.draftKey); } catch (e) {} this.setSaveState('Draft saves automatically'); };
     Wizard.prototype.hideBanner = function () { qs('[data-draft-banner]', this.root).hidden = true; };
 
     Wizard.prototype.offerDraft = function () {
-        var d = this.readDraft();
-        if (!d) return;
-        var has = Object.keys(d.fields).some(function (k) { return d.fields[k] && !/_code$/.test(k); });
-        if (!has) return;
-        qs('[data-draft-when]', this.root).textContent = 'Saved ' + new Date(d.ts).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-        qs('[data-draft-banner]', this.root).hidden = false;
+        var items = Drafts.list(this.draftScope), banner = qs('[data-draft-banner]', this.root);
+        var want = new URLSearchParams(location.search).get('draft');        // opened from the My drafts page
+        if (want) {
+            var hit = items.filter(function (d) { return d.id === want; })[0];
+            if (hit) { this.restoreDraft(hit.id); return; }
+            toast('warning', 'That draft is no longer on this device');
+        }
+        if (!items.length) return;
+        qs('[data-draft-title]', this.root).textContent = items.length === 1 ? 'You have an unfinished draft' : 'You have ' + items.length + ' unfinished drafts';
+        qs('[data-draft-when]', this.root).textContent = 'Latest: ' + (items[0].label || 'Untitled draft') + ', saved ' + when(items[0].ts);
+        qs('[data-draft-restore]', this.root).textContent = items.length === 1 ? 'Resume' : 'Choose draft';
+        banner.hidden = false;
     };
 
-    Wizard.prototype.restoreDraft = function () {
-        var self = this, d = this.readDraft();
+    // Lists every draft for this form so the officer chooses which one to continue (or delete).
+    Wizard.prototype.pickDraft = function () {
+        var self = this, items = Drafts.list(this.draftScope);
+        if (!items.length) { this.hideBanner(); return; }
+        if (!window.Swal) { this.restoreDraft(items[0].id); return; }
+        var rows = function () {
+            return Drafts.list(self.draftScope).map(function (d) {
+                return '<div class="uf-dpick-row" data-id="' + esc(d.id) + '"><div class="uf-dpick-txt"><b>' + esc(d.label || 'Untitled draft') + '</b>' +
+                    '<small>Step ' + (d.step || 1) + ' &middot; saved ' + esc(when(d.ts)) + '</small></div>' +
+                    '<button type="button" class="swal2-confirm swal2-styled" data-act="resume">Resume</button>' +
+                    '<button type="button" class="swal2-deny swal2-styled" data-act="delete" title="Delete this draft">Delete</button></div>';
+            }).join('');
+        };
+        window.Swal.fire({
+            title: 'Your unfinished drafts', html: '<div class="uf-dpick">' + rows() + '</div>',
+            showConfirmButton: false, showCancelButton: true, cancelButtonText: 'Start a new one', width: 560,
+            didOpen: function (el) {
+                var box = qs('.uf-dpick', el);
+                box.addEventListener('click', function (e) {
+                    var b = e.target.closest('button[data-act]'); if (!b) return;
+                    var id = b.closest('.uf-dpick-row').dataset.id;
+                    if (b.dataset.act === 'resume') { window.Swal.close(); self.restoreDraft(id); return; }
+                    self.confirmDiscard(id).then(function (done) {
+                        if (!done) { self.pickDraft(); return; }          // cancelled: show the list again
+                        if (Drafts.list(self.draftScope).length) self.pickDraft(); else self.hideBanner();
+                    });
+                });
+            }
+        }).then(function (r) { if (r.dismiss === window.Swal.DismissReason.cancel) self.hideBanner(); });
+    };
+
+    // "Are you sure?" before a draft is deleted, resolves true when it was deleted.
+    Wizard.prototype.confirmDiscard = function (id) {
+        var self = this, d = Drafts.get(this.draftScope, id);
+        var go = function () { Drafts.remove(self.draftScope, id); if (self.draftId === id) self.draftId = null; toast('info', 'Draft deleted'); return true; };
+        if (!window.Swal) return Promise.resolve(confirm('Delete this draft permanently?') ? go() : false);
+        return window.Swal.fire({
+            title: 'Delete this draft?', icon: 'warning',
+            html: 'The information entered for <b>' + esc(d ? d.label : 'this draft') + '</b> will be removed from this device and cannot be recovered.',
+            showCancelButton: true, confirmButtonText: 'Yes, delete it', cancelButtonText: 'Keep it',
+            confirmButtonColor: '#d33', focusCancel: true
+        }).then(function (r) { return r.isConfirmed ? go() : false; });
+    };
+
+    Wizard.prototype.restoreDraft = function (id) {
+        var self = this, d = Drafts.get(this.draftScope, id);
         if (!d) return;
+        this.draftId = d.id;                                 // further edits update this same draft
         (this.locReady || Promise.resolve()).then(function () {
             self.beforeFill(Object.keys(d.fields), d.fields);
             self.applyFields(d.fields, d.step);
@@ -956,7 +1085,7 @@
             self.show(1); self.updateStats();
             self.root.dispatchEvent(new CustomEvent('uf:cleared'));
         };
-        if (window.Swal) window.Swal.fire({ title: 'Clear everything?', text: 'This removes the saved draft and empties the form.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Clear form' }).then(function (r) { if (r.isConfirmed) go(); });
+        if (window.Swal) window.Swal.fire({ title: 'Clear everything?', text: 'This empties the form and deletes the draft you are working on. Your other drafts are not affected.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Clear form' }).then(function (r) { if (r.isConfirmed) go(); });
         else if (confirm('Clear the form and draft?')) go();
     };
 
