@@ -225,7 +225,7 @@
                                     </td>
                                     <td>
                                         <div class="ml-acts">
-                                            <a href="{{ route('certificates.preview', [$type, $record->id]) }}" target="_blank" rel="noopener"
+                                            <a href="{{ route('certificates.preview', [$type, $record->id]) }}" data-docview data-docview-title="Certificate {{ $ref }}"
                                                 class="ml-act ml-act--open" title="Preview / print" aria-label="Preview or print certificate {{ $ref }}"><i class="bx bx-show"></i></a>
                                             <button type="button" class="ml-act ml-act--edit quickEditBtn" title="Correct details before printing"
                                                 aria-label="Edit certificate {{ $ref }}"

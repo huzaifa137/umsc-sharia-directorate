@@ -1,0 +1,46 @@
+/* UMSC in-page document viewer (public/js/umsc-docview.js). Sits above Bootstrap modals and SweetAlert. */
+html.umsc-dv-open { overflow: hidden; }
+
+.umsc-dv { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; background: #e9eeea; }
+.umsc-dv[hidden] { display: none; }
+
+.umsc-dv__bar {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top, 0px));
+    color: #fff; background: linear-gradient(135deg, #062b1a 0%, #0a3320 55%, #136a3b 130%); border-bottom: 3px solid #c9a500;
+}
+.umsc-dv__title { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 15px; font-weight: 700; }
+.umsc-dv__title i { flex: 0 0 auto; font-size: 22px; color: #e8d27a; }
+.umsc-dv__title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.umsc-dv__actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+.umsc-dv__btn {
+    display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+    font: inherit; font-size: 13.5px; font-weight: 600; color: #fff; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .28);
+    transition: background .15s, border-color .15s, transform .15s;
+}
+.umsc-dv__btn[hidden] { display: none; }
+.umsc-dv__btn i { font-size: 18px; }
+.umsc-dv__btn:hover { background: rgba(255, 255, 255, .2); border-color: rgba(255, 255, 255, .5); }
+.umsc-dv__btn:focus-visible { outline: 3px solid #e8d27a; outline-offset: 2px; }
+.umsc-dv__btn--primary { color: #1c1700; background: #c9a500; border-color: #c9a500; }
+.umsc-dv__btn--primary:hover { background: #d8b30a; border-color: #d8b30a; }
+.umsc-dv__btn--icon { width: 38px; padding: 0; justify-content: center; }
+.umsc-dv__btn--icon i { font-size: 22px; }
+
+.umsc-dv__stage { position: relative; flex: 1 1 auto; min-height: 0; }
+.umsc-dv__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #e9eeea; }
+.umsc-dv__load {
+    position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    color: #0a3320; background: #e9eeea; font-size: 14px;
+}
+.umsc-dv__load[hidden] { display: none; }
+.umsc-dv__spin { width: 38px; height: 38px; border-radius: 50%; border: 4px solid #cfe0d4; border-top-color: #136a3b; animation: umscDvSpin .8s linear infinite; }
+@keyframes umscDvSpin { to { transform: rotate(360deg); } }
+
+@media (max-width: 575.98px) {
+    .umsc-dv__btn span { display: none; }
+    .umsc-dv__btn { width: 38px; padding: 0; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .umsc-dv__spin { animation-duration: 2s; } }
+@media print { .umsc-dv { display: none !important; } }

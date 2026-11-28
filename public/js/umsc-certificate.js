@@ -7,6 +7,9 @@
     var embedded = false;
     try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
     if (embedded) document.documentElement.classList.add('is-embedded');
+    // The in-page viewer (umsc-docview.js) adds view=1: fit the sheet to its width. The hidden bulk-print frame stays at true size.
+    var viewer = embedded && /[?&]view=1(&|$)/.test(window.location.search);
+    if (viewer) document.documentElement.classList.add('is-viewer');
 
     var sheet = document.querySelector('.certificate');
     var box = document.querySelector('.cert-box');
@@ -15,8 +18,8 @@
 
     function layout() {
         var w = sheet.offsetWidth, h = sheet.offsetHeight;
-        var avail = document.documentElement.clientWidth - (embedded ? 0 : 32);
-        var s = embedded ? 1 : Math.min(1, avail / w);
+        var avail = document.documentElement.clientWidth - (viewer ? 24 : embedded ? 0 : 32);
+        var s = (embedded && !viewer) ? 1 : Math.min(1, avail / w);
         fit.style.transform = s < 1 ? 'scale(' + s + ')' : '';
         box.style.width = Math.round(w * s) + 'px';
         box.style.height = Math.round(h * s) + 'px';

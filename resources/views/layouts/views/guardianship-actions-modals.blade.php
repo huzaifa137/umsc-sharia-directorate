@@ -50,7 +50,7 @@
                 build: (d, h) => {
                     const file = p => p ? `/storage/${String(p).replace(/^\/+/, '')}` : null;
                     const doc = (name, p) => p
-                        ? `<a href="${h.esc(file(p))}" target="_blank" rel="noopener"><i class="bx bx-paperclip"></i> ${h.esc(name)}</a>` : '';
+                        ? `<a href="${h.esc(file(p))}" data-docview="file" data-docview-title="${h.esc(name)}"><i class="bx bx-paperclip"></i> ${h.esc(name)}</a>` : '';
                     const out = [];
 
                     if (d.status === 'rejected') {

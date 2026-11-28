@@ -392,7 +392,7 @@
 
                                         <!-- Download/Print Certificate -->
                                         @if(in_array($application->status, ['approved', 'accomplished']))
-                                            <a href="{{ route('consultancy.print', $application->id) }}" target="_blank"
+                                            <a href="{{ route('consultancy.print', $application->id) }}" data-docview data-docview-title="Consultation certificate"
                                                 class="btn btn-white btn-sm px-2 border-end" title="Download Certificate">
                                                 <i class="bx bx-download fs-5" style="color:#ff5e00;"></i>
                                             </a>
@@ -717,7 +717,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h6 class="section-title mb-0">Application Information</h6>
                                 <div>
-                                    <a href="/consultancy/${data.id}/print" target="_blank" class="btn btn-sm btn-primary">
+                                    <a href="/consultancy/${data.id}/print" data-docview data-docview-title="Consultation certificate" class="btn btn-sm btn-primary">
                                         <i class="bx bx-printer me-1"></i> Print Certificate
                                     </a>
                                 </div>
@@ -913,7 +913,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Print from modal
         document.getElementById('printCertificateFromModal').addEventListener('click', function() {
             if (currentViewApplicationId) {
-                window.open(`/consultancy/${currentViewApplicationId}/print`, '_blank');
+                UMSCDocView.open(`/consultancy/${currentViewApplicationId}/print`, { title: 'Consultation certificate' });
             }
         });
 

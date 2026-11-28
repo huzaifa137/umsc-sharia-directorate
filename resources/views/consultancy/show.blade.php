@@ -45,7 +45,7 @@
         @endif
         <button type="button" class="ui-btn" data-rec-print><i class="bx bx-printer"></i> Print page</button>
         @if ($canPrint)
-            <a href="{{ route('consultancy.print', $c->id) }}" target="_blank" rel="noopener" class="ui-btn ui-btn--primary"><i class="bx bx-certification"></i> Certificate</a>
+            <a href="{{ route('consultancy.print', $c->id) }}" data-docview data-docview-title="Consultation certificate" class="ui-btn ui-btn--primary"><i class="bx bx-certification"></i> Certificate</a>
         @endif
     </x-ui.page-header>
 
@@ -93,7 +93,7 @@
                         <div class="rec-dl__row is-long"><dt>Background</dt><dd><span class="rec-prose">{{ $c->background_info }}</span></dd></div>
                     @endif
                     @if ($c->attachment_path)
-                        <div class="rec-dl__row is-long"><dt>Attachment</dt><dd><a class="rec-doc" href="{{ Storage::url($c->attachment_path) }}" target="_blank" rel="noopener"><i class="bx bx-file"></i><span><strong>Supporting document</strong><small>{{ strtoupper(pathinfo($c->attachment_path, PATHINFO_EXTENSION)) }} · {{ basename($c->attachment_path) }}</small></span></a></dd></div>
+                        <div class="rec-dl__row is-long"><dt>Attachment</dt><dd><a class="rec-doc" href="{{ Storage::url($c->attachment_path) }}" data-docview="file" data-docview-title="Supporting document"><i class="bx bx-file"></i><span><strong>Supporting document</strong><small>{{ strtoupper(pathinfo($c->attachment_path, PATHINFO_EXTENSION)) }} · {{ basename($c->attachment_path) }}</small></span></a></dd></div>
                     @endif
                 </dl>
             </section>

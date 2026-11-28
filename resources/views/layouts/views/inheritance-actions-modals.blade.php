@@ -208,7 +208,7 @@
                     });
 
                     const docs = DOCS.filter(([k]) => d[k]).map(([k, label]) =>
-                        `<a class="qv-doc" target="_blank" rel="noopener" href="/storage/${encodeURI(String(d[k]).replace(/^\/+/, ''))}"><i class="bx bx-file"></i>${h.esc(label)}</a>`).join('');
+                        `<a class="qv-doc" data-docview="file" data-docview-title="${h.esc(label)}" href="/storage/${encodeURI(String(d[k]).replace(/^\/+/, ''))}"><i class="bx bx-file"></i>${h.esc(label)}</a>`).join('');
                     out.push({
                         title: 'Documents', icon: 'bx-paperclip',
                         html: docs || '<div class="text-muted small">No documents uploaded.</div>',

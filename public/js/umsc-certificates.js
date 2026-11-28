@@ -73,8 +73,9 @@
             if (window.Swal) window.Swal.fire('Too many selected', 'Select at most ' + cfg.bulkLimit + ' certificates per print.', 'info');
             return;
         }
-        var win = window.open(cfg.bulkUrl + '?type=' + encodeURIComponent(cfg.type) + '&ids=' + ids.join(','), '_blank', 'noopener');
-        if (!win && window.Swal) window.Swal.fire('Pop-up blocked', 'Please allow pop-ups for this site to print the certificates.', 'info');
+        if (!window.UMSCDocView) { if (window.Swal) window.Swal.fire('Not ready', 'Please reload the page and try again.', 'info'); return; }
+        // opens over this page: no new tab, no pop-up blocker
+        window.UMSCDocView.open(cfg.bulkUrl + '?type=' + encodeURIComponent(cfg.type) + '&ids=' + ids.join(','), { title: 'Bulk print: ' + ids.length + ' certificate(s)', print: false });
     }
     printBtns.forEach(function (b) { b.addEventListener('click', printSelected); });
     refresh();

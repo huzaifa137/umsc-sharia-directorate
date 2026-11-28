@@ -81,6 +81,10 @@ html.is-embedded body.cert-page { background: #fff; }
 html.is-embedded .cert-toolbar { display: none; }
 html.is-embedded .cert-stage { padding: 0; }
 html.is-embedded .cert-fit { box-shadow: none; }
+html.is-viewer body.cert-page { background: #e9eeea; }
+html.is-viewer .cert-stage { padding: 12px 0 28px; }
+html.is-viewer .cert-fit { box-shadow: 0 16px 40px -18px rgba(10, 51, 32, .55); }
+@media print { html.is-viewer body.cert-page { background: #fff; } html.is-viewer .cert-stage { padding: 0; } html.is-viewer .cert-fit { box-shadow: none; } }
 
 /* ---------- The sheet ---------- */
 .certificate {

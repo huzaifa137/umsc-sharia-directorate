@@ -21,7 +21,7 @@
         @endif
         <button type="button" class="ui-btn" data-rec-print><i class="bx bx-printer"></i> Print</button>
         @if ($urls['certificate'])
-            <a href="{{ $urls['certificate'] }}" target="_blank" rel="noopener" class="ui-btn ui-btn--primary"><i class="bx bx-certification"></i> Certificate</a>
+            <a href="{{ $urls['certificate'] }}" data-docview data-docview-title="Certificate" class="ui-btn ui-btn--primary"><i class="bx bx-certification"></i> Certificate</a>
         @endif
     </x-ui.page-header>
 
@@ -124,7 +124,7 @@
                             @if ($f['kind'] === 'image')
                                 <figure class="rec-photo">
                                     @if ($f['exists'])
-                                        <a href="{{ $f['url'] }}" target="_blank" rel="noopener">
+                                        <a href="{{ $f['url'] }}" data-docview="file" data-docview-title="{{ $f['label'] ?? ($f['name'] ?? 'Document') }}">
                                             <img src="{{ $f['url'] }}" alt="{{ $f['label'] }}" loading="lazy">
                                         </a>
                                     @else
@@ -133,7 +133,7 @@
                                     <figcaption>{{ $f['label'] }}</figcaption>
                                 </figure>
                             @else
-                                <a class="rec-doc {{ $f['exists'] ? '' : 'is-missing' }}" href="{{ $f['exists'] ? $f['url'] : '#' }}" @if ($f['exists']) target="_blank" rel="noopener" @endif>
+                                <a class="rec-doc {{ $f['exists'] ? '' : 'is-missing' }}" href="{{ $f['exists'] ? $f['url'] : '#' }}" @if ($f['exists']) data-docview="file" data-docview-title="{{ $f['label'] ?? ($f['name'] ?? 'Document') }}" @endif>
                                     <i class="bx bx-file"></i>
                                     <span>
                                         <strong>{{ $f['label'] }}</strong>

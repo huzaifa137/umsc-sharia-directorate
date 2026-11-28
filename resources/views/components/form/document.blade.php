@@ -25,7 +25,7 @@
         @if ($existing)
             <div class="uf-doc-current">
                 <i class="bx bx-paperclip" aria-hidden="true"></i>
-                <a href="{{ $existing }}" target="_blank" rel="noopener">View the current document</a>
+                <a href="{{ $existing }}" data-docview="file" data-docview-title="Current document">View the current document</a>
                 <small>Choose a file above only if you want to replace it.</small>
             </div>
         @endif
