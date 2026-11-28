@@ -1,240 +1,307 @@
 @extends('layouts.app')
 
+{{--
+    Certificates dashboard (Director): same banner, tabs, search and table card as the application lists and the
+    recycle bin (umsc-module-list.css). See CertificateController::index for what each variable holds:
+    $tabs (slug/label/count per type), $type, $typeLabel, $filters, $filtersActive, $results (paginator),
+    $editableFields, $bulkLimit. Behaviour (selection, bulk print, quick edit) lives in public/js/umsc-certificates.js.
+--}}
 @section('content')
+    @php
+        $v = fn (string $f) => @filemtime(public_path($f));
+        $totalCertified = collect($tabs)->sum('count');
+        $typeCount = collect($tabs)->firstWhere('slug', $type)['count'] ?? 0;
+        $icons = ['nikah' => 'bx-heart', 'divorce' => 'bx-unlink', 'inheritance' => 'bx-pie-chart-alt', 'guardianship' => 'bx-shield-quarter', 'convert' => 'bx-user-plus'];
+        $colors = ['nikah' => '#136a3b', 'divorce' => '#a8870a', 'inheritance' => '#2f7fa3', 'guardianship' => '#8a5a9e', 'convert' => '#d9722b'];
+        $icon = $icons[$type] ?? 'bx-certification';
+        $fieldLabels = [
+            'imam_name' => 'Imam name',
+            'masjid_name' => 'Masjid / mosque name',
+            'mosque_name' => 'Masjid / mosque name',
+            'divorce_place' => 'Place of divorce pronouncement',
+            'place_of_death' => 'Place of death',
+            'conversion_place' => 'Place of conversion',
+            'officer_name' => 'Verifying officer name',
+        ];
+        $months = [1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April', 5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August', 9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'];
+        $q = (string) ($filters['q'] ?? '');
+        $clearUrl = route('certificates.index', ['type' => $type]);
+    @endphp
+
+    <link rel="stylesheet" href="{{ asset('css/umsc-module-list.css') }}?v={{ $v('css/umsc-module-list.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/umsc-certificates.css') }}?v={{ $v('css/umsc-certificates.css') }}">
+
     <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="ml ct" id="certs-root" style="--mod: {{ $colors[$type] ?? '#136a3b' }}"
+            data-type="{{ $type }}"
+            data-bulk-url="{{ route('certificates.bulk-print') }}"
+            data-bulk-limit="{{ $bulkLimit }}"
+            data-update-url="{{ route('certificates.update-fields', [$type, '__ID__']) }}"
+            data-labels='@json($fieldLabels)'
+            data-regions-url="{{ route('locations.regions') }}"
+            data-districts-url="{{ route('locations.districts') }}">
 
-        <x-ui.page-header title="Certificates" subtitle="Search, preview, correct and print certificates across every module." :crumbs="['Dashboard' => url('/users/dashboard'), 'Certificates' => null]" />
-
-        <div class="card mb-4">
-            <div class="card-body">
-                <form method="GET" action="{{ route('certificates.index') }}" id="certFilterForm">
-                    <div class="row g-3">
-                        <div class="col-md-3">
-                            <label class="form-label fw-bold">Certificate Type *</label>
-                            <select name="type" class="form-select" required>
-                                <option value="">-- Select Type --</option>
-                                @foreach ($modules as $module)
-                                    <option value="{{ $module['slug'] }}" {{ $selectedType === $module['slug'] ? 'selected' : '' }}>
-                                        {{ $module['label'] }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-md-2">
-                            <label class="form-label fw-bold">Year</label>
-                            <select name="year" class="form-select">
-                                <option value="">Any</option>
-                                @for ($y = now()->year; $y >= now()->year - 10; $y--)
-                                    <option value="{{ $y }}" {{ ($filters['year'] ?? '') == $y ? 'selected' : '' }}>{{ $y }}</option>
-                                @endfor
-                            </select>
-                        </div>
-
-                        <div class="col-md-2">
-                            <label class="form-label fw-bold">Month</label>
-                            <select name="month" class="form-select">
-                                <option value="">Any</option>
-                                @foreach (['1'=>'January','2'=>'February','3'=>'March','4'=>'April','5'=>'May','6'=>'June','7'=>'July','8'=>'August','9'=>'September','10'=>'October','11'=>'November','12'=>'December'] as $num => $name)
-                                    <option value="{{ $num }}" {{ ($filters['month'] ?? '') == $num ? 'selected' : '' }}>{{ $name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-md-2">
-                            <label class="form-label fw-bold">Day <small class="text-muted">(optional)</small></label>
-                            <input type="number" name="day" min="1" max="31" class="form-control" value="{{ $filters['day'] ?? '' }}" placeholder="e.g. 14">
-                        </div>
-
-                        <div class="col-md-3 d-flex align-items-end">
-                            <button type="submit" class="ui-btn ui-btn--primary w-100 justify-content-center">
-                                <i class="bx bx-search-alt me-1"></i> Search
+            {{-- ============ HERO ============ --}}
+            <section class="ml-hero" aria-label="Certificates">
+                <div class="ml-hero-grid">
+                    <div>
+                        <nav class="ml-crumbs" aria-label="Breadcrumb">
+                            <a href="{{ route('user.dashboard') }}">Dashboard</a><i class="bx bx-chevron-right"></i>
+                            <span>Certificates</span><i class="bx bx-chevron-right"></i>
+                            <span>{{ $typeLabel }}</span>
+                        </nav>
+                        <h1 class="ml-title"><i class="bx {{ $icon }} ml-title-ico" aria-hidden="true"></i>Certificates</h1>
+                        <p class="ml-lede">
+                            Search, preview, correct and print the certificates issued across every service.
+                            Only completed applications hold a certificate.
+                        </p>
+                        <div class="ml-hero-actions">
+                            <button type="button" class="ml-btn ml-btn--gold" id="ct-print-hero" disabled>
+                                <i class="bx bx-printer"></i>Print selected (<span data-selected-count>0</span>)
                             </button>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold">Region</label>
-                            <input type="text" name="region" class="form-control" list="certRegionList" value="{{ $filters['region'] ?? '' }}" placeholder="e.g. Busoga Muslim Region">
-                            <datalist id="certRegionList"></datalist>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold">District</label>
-                            <input type="text" name="district" class="form-control" list="certDistrictList" value="{{ $filters['district'] ?? '' }}" placeholder="e.g. Bugweri">
-                            <datalist id="certDistrictList"></datalist>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold">County</label>
-                            <input type="text" name="county" class="form-control" value="{{ $filters['county'] ?? '' }}" placeholder="e.g. Namalemba County">
+                            <a href="{{ route('user.dashboard') }}" class="ml-btn"><i class="bx bx-line-chart"></i>Dashboard</a>
                         </div>
                     </div>
+
+                    <div class="ml-stats">
+                        <div class="ml-stat">
+                            <i class="bx bx-certification ml-stat-ico t-all"></i>
+                            <div><b>{{ number_format($totalCertified) }}</b><span>Certified, all services</span></div>
+                        </div>
+                        <div class="ml-stat is-on">
+                            <i class="bx {{ $icon }} ml-stat-ico t-green"></i>
+                            <div><b>{{ number_format($typeCount) }}</b><span>{{ $typeLabel }}</span></div>
+                        </div>
+                        <div class="ml-stat">
+                            <i class="bx bx-filter-alt ml-stat-ico t-amber"></i>
+                            <div><b>{{ number_format($results->total()) }}</b><span>{{ $filtersActive ? 'Matching your filters' : 'Shown below' }}</span></div>
+                        </div>
+                        <div class="ml-stat">
+                            <i class="bx bx-check-square ml-stat-ico t-all"></i>
+                            <div><b data-selected-count>0</b><span>Selected for printing</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {{-- ============ TYPE TABS + SEARCH ============ --}}
+            <div class="ml-bar">
+                <nav class="ml-tabs" aria-label="Choose a certificate type">
+                    @foreach ($tabs as $tab)
+                        <a href="{{ route('certificates.index', ['type' => $tab['slug']]) }}"
+                            class="ml-tab {{ $type === $tab['slug'] ? 'is-on' : '' }}" @if ($type === $tab['slug']) aria-current="page" @endif>
+                            <i class="bx {{ $icons[$tab['slug']] ?? 'bx-certification' }}" aria-hidden="true"></i>{{ $tab['label'] }}
+                            <span class="n">{{ number_format($tab['count']) }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+
+                <form class="ml-search" id="certFilterForm" method="GET" action="{{ route('certificates.index') }}" role="search">
+                    <input type="hidden" name="type" value="{{ $type }}">
+                    <i class="bx bx-search-alt-2"></i>
+                    <input type="search" name="q" value="{{ $q }}" autocomplete="off" aria-label="Search certificates" placeholder="Search by reference or names">
+                    @if ($q !== '')
+                        <a class="clear" href="{{ $clearUrl }}" title="Clear all filters"><i class="bx bx-x"></i></a>
+                    @endif
+                    <button class="go" type="submit">Search</button>
                 </form>
             </div>
-        </div>
 
-        @if ($results !== null)
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h6 class="mb-0">
-                        {{ collect($modules)->firstWhere('slug', $selectedType)['label'] }} —
-                        {{ $results->total() }} certified {{ $results->total() === 1 ? 'record' : 'records' }} found
-                    </h6>
-                    <button id="printSelectedBtn" class="ui-btn ui-btn--primary" disabled>
-                        <i class="bx bx-printer me-1"></i> Print Selected (<span id="selectedCount">0</span>)
-                    </button>
+            {{-- ============ FILTERS ============ --}}
+            <details class="ml-global" @if ($filtersActive && ($filters['year'] ?? $filters['month'] ?? $filters['day'] ?? $filters['region'] ?? $filters['district'] ?? $filters['county'] ?? false)) open @endif>
+                <summary>
+                    <span class="ml-global-ico"><i class="bx bx-slider-alt" aria-hidden="true"></i></span>
+                    <span class="ml-global-tx">
+                        <b>Filter by date and place</b>
+                        <small>{{ $filtersActive ? 'Filters are applied to the list below.' : 'Narrow the list by when it was registered or where.' }}</small>
+                    </span>
+                    <i class="bx bx-chevron-down ml-global-chev" aria-hidden="true"></i>
+                </summary>
+
+                <div class="ct-filters">
+                    <div class="ct-field">
+                        <label for="f_year">Year</label>
+                        <select id="f_year" name="year" form="certFilterForm" class="form-select">
+                            <option value="">Any</option>
+                            @for ($y = now()->year; $y >= now()->year - 10; $y--)
+                                <option value="{{ $y }}" @selected((string) ($filters['year'] ?? '') === (string) $y)>{{ $y }}</option>
+                            @endfor
+                        </select>
+                    </div>
+                    <div class="ct-field">
+                        <label for="f_month">Month</label>
+                        <select id="f_month" name="month" form="certFilterForm" class="form-select">
+                            <option value="">Any</option>
+                            @foreach ($months as $num => $name)
+                                <option value="{{ $num }}" @selected((string) ($filters['month'] ?? '') === (string) $num)>{{ $name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="ct-field">
+                        <label for="f_day">Day</label>
+                        <input id="f_day" type="number" name="day" form="certFilterForm" min="1" max="31" class="form-control" value="{{ $filters['day'] ?? '' }}" placeholder="e.g. 14">
+                    </div>
+                    <div class="ct-field">
+                        <label for="f_region">Region</label>
+                        <input id="f_region" type="text" name="region" form="certFilterForm" class="form-control" list="certRegionList" value="{{ $filters['region'] ?? '' }}" placeholder="e.g. Busoga Muslim Region" maxlength="100">
+                        <datalist id="certRegionList"></datalist>
+                    </div>
+                    <div class="ct-field">
+                        <label for="f_district">District</label>
+                        <input id="f_district" type="text" name="district" form="certFilterForm" class="form-control" list="certDistrictList" value="{{ $filters['district'] ?? '' }}" placeholder="e.g. Bugweri" maxlength="100">
+                        <datalist id="certDistrictList"></datalist>
+                    </div>
+                    <div class="ct-field">
+                        <label for="f_county">County</label>
+                        <input id="f_county" type="text" name="county" form="certFilterForm" class="form-control" value="{{ $filters['county'] ?? '' }}" placeholder="e.g. Namalemba County" maxlength="100">
+                    </div>
+                    <div class="ct-filter-actions">
+                        <button type="submit" form="certFilterForm" class="ml-btn ct-btn-solid"><i class="bx bx-search-alt"></i>Apply filters</button>
+                        @if ($filtersActive)
+                            <a href="{{ $clearUrl }}" class="ml-btn ct-btn-line"><i class="bx bx-x"></i>Clear</a>
+                        @endif
+                    </div>
+                </div>
+            </details>
+
+            {{-- ============ TABLE ============ --}}
+            <section class="ml-card">
+                <div class="ml-card-head">
+                    <b>{{ $typeLabel }} certificates</b>
+                    <span>
+                        {{ number_format($results->total()) }} certified {{ \Illuminate\Support\Str::plural('record', $results->total()) }}
+                        @if ($q !== '') matching <mark>{{ $q }}</mark> @endif
+                    </span>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                <div class="ct-selbar" id="ct-selbar" hidden>
+                    <span><b data-selected-count>0</b> selected on this page</span>
+                    <span class="ct-selbar-limit">Up to {{ $bulkLimit }} per print</span>
+                    <button type="button" class="ct-link" id="ct-clear-sel">Clear selection</button>
+                    <button type="button" class="ct-btn-print" id="ct-print-bar"><i class="bx bx-printer"></i>Print selected</button>
+                </div>
+
+                <div class="ml-scroll">
+                    <table class="ml-table">
                         <thead>
                             <tr>
-                                <th style="width:40px;"><input type="checkbox" id="selectAllCerts"></th>
-                                <th>Application ID</th>
+                                <th class="ct-check"><input type="checkbox" id="selectAllCerts" aria-label="Select all certificates on this page" @disabled($results->isEmpty())></th>
+                                <th>Certificate</th>
                                 <th>Name(s)</th>
-                                <th>Region / District</th>
+                                <th>Location</th>
                                 <th>Registered</th>
-                                <th style="width:220px;">Actions</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($results as $record)
-                                <tr>
-                                    <td><input type="checkbox" class="certRowCheckbox" value="{{ $record->id }}"></td>
-                                    <td>{{ $record->application_id ?? $record->id }}</td>
-                                    <td>{{ \App\Http\Controllers\Helper::certificateDisplayName($selectedType, $record) }}</td>
-                                    <td>{{ $record->officer_region ?? '—' }} / {{ $record->officer_district ?? '—' }}</td>
-                                    <td>{{ $record->created_at?->format('d M Y') }}</td>
+                                @php
+                                    $values = collect($editableFields)->mapWithKeys(fn ($f) => [$f => $record->{$f}]);
+                                    $ref = $record->application_id ?? $record->id;
+                                @endphp
+                                <tr data-id="{{ $record->id }}">
+                                    <td class="ct-check"><input type="checkbox" class="certRowCheckbox" value="{{ $record->id }}" aria-label="Select certificate {{ $ref }}"></td>
                                     <td>
-                                        <a href="{{ route('certificates.preview', [$selectedType, $record->id]) }}" target="_blank"
-                                            class="ui-btn">
-                                            <i class="bx bx-show"></i> Preview / Print
-                                        </a>
-                                        <button type="button" class="ui-btn quickEditBtn"
-                                            data-id="{{ $record->id }}"
-                                            data-fields="{{ json_encode($editableFields) }}"
-                                            data-values="{{ json_encode(collect($editableFields)->mapWithKeys(fn ($f) => [$f => $record->{$f}])) }}">
-                                            <i class="bx bx-edit"></i> Edit
-                                        </button>
+                                        <div class="ml-ref">
+                                            <span class="ml-ref-ico"><i class="bx {{ $icon }}"></i></span>
+                                            <div>
+                                                <code>#{{ $ref }}</code>
+                                                <span class="ml-pill s-done ct-pill">Certified</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="ml-name">{{ \App\Http\Controllers\Helper::certificateDisplayName($type, $record) }}</span></td>
+                                    <td>
+                                        <div class="ml-facts">
+                                            <span class="ml-fact"><i class="bx bx-map"></i>{{ $record->officer_region ?: '—' }}</span>
+                                            <span class="ml-fact {{ $record->officer_district ? '' : 'is-empty' }}"><i class="bx bx-buildings"></i>{{ $record->officer_district ?: '—' }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="ml-when">
+                                            <b>{{ $record->created_at?->format('j M Y') }}</b>
+                                            <small>{{ $record->created_at?->format('H:i') }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="ml-acts">
+                                            <a href="{{ route('certificates.preview', [$type, $record->id]) }}" target="_blank" rel="noopener"
+                                                class="ml-act ml-act--open" title="Preview / print" aria-label="Preview or print certificate {{ $ref }}"><i class="bx bx-show"></i></a>
+                                            <button type="button" class="ml-act ml-act--edit quickEditBtn" title="Correct details before printing"
+                                                aria-label="Edit certificate {{ $ref }}"
+                                                data-id="{{ $record->id }}"
+                                                data-ref="{{ $ref }}"
+                                                data-fields='@json($editableFields)'
+                                                data-values='@json($values)'><i class="bx bx-edit"></i></button>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6"><x-ui.empty-state title="No certified records found" text="Only completed records have certificates. Widen the date or location filters and search again." icon="bx-certification" /></td>
+                                    <td colspan="6" style="padding:0">
+                                        <div class="ml-empty">
+                                            <span class="ml-empty-ico"><i class="bx {{ ($q !== '' || $filtersActive) ? 'bx-search-alt' : 'bx-certification' }}"></i></span>
+                                            <h5>{{ ($q !== '' || $filtersActive) ? 'No certificates match' : 'No certificates yet' }}</h5>
+                                            <p>
+                                                @if ($q !== '' || $filtersActive)
+                                                    Nothing certified matches your search or filters. Check the spelling or widen the date and place.
+                                                @else
+                                                    Only completed {{ strtolower($typeLabel) }} applications hold a certificate. They will appear here once approved.
+                                                @endif
+                                            </p>
+                                            @if ($q !== '' || $filtersActive)
+                                                <a class="ml-btn" href="{{ $clearUrl }}"><i class="bx bx-x"></i>Clear search and filters</a>
+                                            @endif
+                                        </div>
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
 
-                <div class="card-footer">
-                    {{ $results->onEachSide(1)->links() }}
-                </div>
-            </div>
-        @endif
+                @if ($results->total() > 0)
+                    <div class="ml-foot">
+                        <small>
+                            Showing {{ $results->firstItem() }}&ndash;{{ $results->lastItem() }} of {{ number_format($results->total()) }}
+                            <span class="ct-perpage">
+                                &middot; per page
+                                @foreach ([25, 50, 100] as $n)
+                                    <a href="{{ request()->fullUrlWithQuery(['per_page' => $n, 'page' => null]) }}" class="{{ $results->perPage() === $n ? 'is-on' : '' }}">{{ $n }}</a>
+                                @endforeach
+                            </span>
+                        </small>
+                        @if ($results->hasPages())
+                            {{ $results->onEachSide(1)->links('pagination::bootstrap-5') }}
+                        @endif
+                    </div>
+                @endif
+            </section>
+        </div>
     </div>
 
-    <!-- Quick Edit Modal -->
-    <div class="modal fade" id="quickEditModal" tabindex="-1">
-        <div class="modal-dialog">
+    {{-- Quick edit: correct the few printed details (Imam, venue...) without opening the full application. --}}
+    <div class="modal fade" id="quickEditModal" tabindex="-1" aria-labelledby="quickEditTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Quick Edit Before Printing</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <div class="modal-header ct-modal-head">
+                    <h5 class="modal-title" id="quickEditTitle">Correct details before printing</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body" id="quickEditFieldsContainer">
-                    <!-- injected fields go here -->
+                <div class="modal-body">
+                    <p class="ct-modal-note">Certificate <b id="quickEditRef"></b>. Leave a box empty to keep what is already recorded. Every change is written to the audit trail.</p>
+                    <div id="quickEditFieldsContainer"></div>
+                    <div class="ct-modal-error" id="quickEditError" hidden></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="ui-btn" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="ui-btn ui-btn--primary" id="saveQuickEditBtn">Save</button>
+                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success px-4" id="saveQuickEditBtn">Save changes</button>
                 </div>
             </div>
         </div>
     </div>
-
-    <script>
-        // Cascading region/district suggestions (same endpoints used elsewhere in the admin panel)
-        fetch('{{ route("locations.regions") }}').then(r => r.json()).then(list => {
-            document.getElementById('certRegionList').innerHTML = list.map(r => `<option value="${r}">`).join('');
-        });
-        fetch('{{ route("locations.districts") }}').then(r => r.json()).then(list => {
-            document.getElementById('certDistrictList').innerHTML = list.map(d => `<option value="${d}">`).join('');
-        });
-
-        // Select-all + running count for bulk print
-        const selectAll = document.getElementById('selectAllCerts');
-        const printBtn = document.getElementById('printSelectedBtn');
-        const countLabel = document.getElementById('selectedCount');
-
-        function refreshSelection() {
-            const checked = document.querySelectorAll('.certRowCheckbox:checked');
-            countLabel.textContent = checked.length;
-            printBtn.disabled = checked.length === 0;
-        }
-
-        selectAll?.addEventListener('change', function () {
-            document.querySelectorAll('.certRowCheckbox').forEach(cb => cb.checked = selectAll.checked);
-            refreshSelection();
-        });
-
-        document.querySelectorAll('.certRowCheckbox').forEach(cb => cb.addEventListener('change', refreshSelection));
-
-        printBtn?.addEventListener('click', function () {
-            const ids = Array.from(document.querySelectorAll('.certRowCheckbox:checked')).map(cb => cb.value);
-            const type = {!! json_encode($selectedType) !!};
-            window.open(`{{ route('certificates.bulk-print') }}?type=${type}&ids=${ids.join(',')}`, '_blank');
-        });
-
-        // Quick edit modal wiring
-        let quickEditRecordId = null;
-        const quickEditModalEl = document.getElementById('quickEditModal');
-        const quickEditModal = new bootstrap.Modal(quickEditModalEl);
-        const fieldLabels = {
-            imam_name: 'Imam Name',
-            masjid_name: 'Masjid / Mosque Name',
-            mosque_name: 'Masjid / Mosque Name',
-            divorce_place: 'Place of Divorce Pronouncement',
-            place_of_death: 'Place of Death',
-            conversion_place: 'Place of Conversion',
-            officer_name: 'Verifying Officer Name',
-        };
-
-        document.querySelectorAll('.quickEditBtn').forEach(btn => {
-            btn.addEventListener('click', function () {
-                quickEditRecordId = this.dataset.id;
-                const fields = JSON.parse(this.dataset.fields);
-                const values = JSON.parse(this.dataset.values || '{}');
-                const container = document.getElementById('quickEditFieldsContainer');
-                container.innerHTML = fields.map(f => `
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">${fieldLabels[f] || f}</label>
-                        <input type="text" class="form-control quickEditInput" data-field="${f}" value="${String(values[f] ?? '').replace(/"/g, '&quot;')}">
-                    </div>
-                `).join('');
-                quickEditModal.show();
-            });
-        });
-
-        document.getElementById('saveQuickEditBtn').addEventListener('click', async function () {
-            const type = {!! json_encode($selectedType) !!};
-            const inputs = document.querySelectorAll('.quickEditInput');
-
-            for (const input of inputs) {
-                if (!input.value.trim()) continue;
-
-                await fetch(`/certificates/${type}/${quickEditRecordId}/update-field`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    },
-                    body: `field=${encodeURIComponent(input.dataset.field)}&value=${encodeURIComponent(input.value)}`,
-                });
-            }
-
-            quickEditModal.hide();
-            if (window.UMSC) UMSC.toast('success', 'Saved. Reload the list to see the change.');
-        });
-    </script>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/umsc-certificates.js') }}?v={{ $v('js/umsc-certificates.js') }}"></script>
+@endpush

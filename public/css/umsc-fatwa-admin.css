@@ -1,0 +1,19 @@
+/* ==========================================================================
+   UMSC Directorate of Sharia: Fatwa management.
+   Builds on umsc-module-list.css (hero, tabs, table card); only the few pieces
+   specific to fatwas live here. Scoped under .fw.
+   ========================================================================== */
+
+.fw .fw-titlebox { min-width: 0; max-width: 420px; }
+.fw .fw-titlebox .ml-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw .fw-cat { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--g700); background: var(--g50); border: 1px solid var(--g100); white-space: nowrap; }
+.fw .fw-views { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.fw .fw-views i { font-size: 16px; color: var(--g600); }
+
+/* the create / edit modal lives outside .fw, so it carries its own prefix */
+#fatwaModal .fw-modal-head { color: #fff; background: linear-gradient(135deg, #062b1a 0%, #0a3320 48%, #136a3b 130%); border-bottom: 3px solid #c9a500; }
+#fatwaModal .fw-modal-head .modal-title { color: #fff; font-weight: 700; }
+#fatwaModal .form-label { font-size: 13px; font-weight: 600; color: #263a30; }
+#fatwaModal .form-control:focus, #fatwaModal .form-select:focus { border-color: #136a3b; box-shadow: 0 0 0 4px rgba(19, 106, 59, .12); }
+#fatwaModal .btn-success { background: #0a3320; border-color: #0a3320; }
+#fatwaModal .btn-success:hover { background: #136a3b; border-color: #136a3b; }

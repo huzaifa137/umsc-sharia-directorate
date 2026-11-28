@@ -314,6 +314,7 @@ Route::controller(MasterController::class)->group(function () {
             Route::get('/bulk-print', [\App\Http\Controllers\CertificateController::class, 'bulkPrint'])->name('certificates.bulk-print');
             Route::get('/{type}/{id}/preview', [\App\Http\Controllers\CertificateController::class, 'preview'])->name('certificates.preview');
             Route::post('/{type}/{id}/update-field', [\App\Http\Controllers\CertificateController::class, 'updateField'])->name('certificates.update-field');
+            Route::post('/{type}/{id}/update-fields', [\App\Http\Controllers\CertificateController::class, 'updateFields'])->name('certificates.update-fields');
         });
 
         // Search Routes 

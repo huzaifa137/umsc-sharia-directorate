@@ -1,0 +1,30 @@
+/* ==========================================================================
+   UMSC Directorate of Sharia: "My drafts".
+   Builds on umsc-module-list.css (hero, tabs, table card); only the few pieces
+   that are specific to drafts live here. Scoped under .dr.
+   ========================================================================== */
+
+/* tabs are <button>s here (they switch in place), so reset the native look */
+.dr button.ml-tab { border: 0; background: transparent; cursor: pointer; font-family: inherit; }
+.dr button.ml-tab.is-on { background: var(--g800); }
+.dr .ml-tab i { font-size: 17px; }
+.dr .ml-tab:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(19, 106, 59, .25); }
+
+/* each row carries its own service colour */
+.dr .ml-ref-ico { color: var(--c, var(--mod)); background: color-mix(in srgb, var(--c, var(--mod)) 12%, #fff); border-color: color-mix(in srgb, var(--c, var(--mod)) 22%, #fff); }
+.dr .dr-name { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.dr .dr-left { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.dr .dr-left i { font-size: 14px; }
+.dr .dr-left.is-low { color: #b42318; }
+
+.dr .dr-btn {
+    display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer; text-decoration: none; background: #fff;
+    border: 1px solid var(--hair); color: var(--c); transition: background .15s, border-color .15s, transform .15s;
+}
+.dr .dr-btn i { font-size: 17px; }
+.dr .dr-btn:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--c) 10%, #fff); border-color: color-mix(in srgb, var(--c) 35%, #fff); color: var(--c); }
+.dr .dr-btn--resume { --c: #136a3b; }
+.dr .dr-btn--delete { --c: #dc2626; }
+.dr .ml-empty[hidden] { display: none; }

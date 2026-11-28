@@ -1,11 +1,13 @@
 /* "My drafts" page: lists every unfinished form of this officer (stored by umsc-form-kit.js),
-   grouped by Nikah / Divorce / Inheritance. Resume opens the form with ?draft=<id>. */
+   grouped by service. Resume opens the form with ?draft=<id>.
+   Markup and styling come from drafts/index.blade.php + umsc-module-list.css + umsc-drafts.css. */
 (function () {
     'use strict';
     var root = document.getElementById('drafts-root');
     if (!root || !window.UMSCDrafts) return;
 
     var Drafts = window.UMSCDrafts;
+    var DAY = 864e5, TTL_DAYS = 30, LOW_DAYS = 5;
     var userId = root.dataset.user;
     var forms = {};
     try { forms = JSON.parse(root.dataset.forms || '{}'); } catch (e) {}
@@ -14,37 +16,68 @@
 
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function when(ts) { return new Date(ts).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+    function daysLeft(ts) { return Math.max(0, Math.ceil(TTL_DAYS - (Date.now() - ts) / DAY)); }
+    function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+    function el(id) { return document.getElementById(id); }
+
     function load() {
         return Drafts.all(userId).filter(function (x) { return forms[x.type] && x.scope.indexOf('-edit-') === -1; });
     }
 
-    function render() {
-        var all = load(), tabs = document.getElementById('drafts-tabs'), body = document.getElementById('drafts-body');
+    function renderTabs(all) {
         var counts = { all: all.length };
         Object.keys(forms).forEach(function (k) { counts[k] = all.filter(function (x) { return x.type === k; }).length; });
         if (active !== 'all' && !forms[active]) active = 'all';
 
-        var t = '<li class="nav-item"><button class="nav-link ' + (active === 'all' ? 'active' : '') + '" data-tab="all">All <span class="badge bg-label-secondary ms-1">' + counts.all + '</span></button></li>';
+        var html = '<button type="button" class="ml-tab ' + (active === 'all' ? 'is-on' : '') + '" data-tab="all"' +
+            (active === 'all' ? ' aria-current="true"' : '') + '><i class="bx bx-layer" aria-hidden="true"></i>All <span class="n">' + counts.all + '</span></button>';
         Object.keys(forms).forEach(function (k) {
-            t += '<li class="nav-item"><button class="nav-link ' + (active === k ? 'active' : '') + '" data-tab="' + k + '"><i class="bx ' + esc(forms[k].icon) + ' me-1"></i>' +
-                esc(forms[k].title) + ' <span class="badge bg-label-secondary ms-1">' + counts[k] + '</span></button></li>';
+            html += '<button type="button" class="ml-tab ' + (active === k ? 'is-on' : '') + '" data-tab="' + esc(k) + '"' +
+                (active === k ? ' aria-current="true"' : '') + '><i class="bx ' + esc(forms[k].icon) + '" aria-hidden="true"></i>' +
+                esc(forms[k].title) + ' <span class="n">' + counts[k] + '</span></button>';
         });
-        tabs.innerHTML = t;
+        el('drafts-tabs').innerHTML = html;
+    }
+
+    function renderRow(x) {
+        var f = forms[x.type], d = x.draft, left = daysLeft(d.ts);
+        return '<tr data-scope="' + esc(x.scope) + '" data-id="' + esc(d.id) + '">' +
+            '<td><div class="ml-ref" style="--c:' + esc(f.color || '#136a3b') + '">' +
+                '<span class="ml-ref-ico"><i class="bx ' + esc(f.icon) + '"></i></span>' +
+                '<div><span class="ml-name dr-name">' + esc(d.label || 'Untitled draft') + '</span><small>' + esc(f.title) + ' application</small></div>' +
+            '</div></td>' +
+            '<td><span class="ml-pill s-other">Reached step ' + (d.step || 1) + '</span></td>' +
+            '<td><div class="ml-when"><b>' + esc(when(d.ts)) + '</b>' +
+                '<span class="dr-left ' + (left <= LOW_DAYS ? 'is-low' : '') + '"><i class="bx bx-timer"></i>' + esc(plural(left, 'day')) + ' left</span></div></td>' +
+            '<td><div class="ml-acts">' +
+                '<a class="dr-btn dr-btn--resume" href="' + esc(f.url) + '?draft=' + encodeURIComponent(d.id) + '"><i class="bx bx-play-circle"></i>Resume</a>' +
+                '<button type="button" class="dr-btn dr-btn--delete" data-delete><i class="bx bx-trash"></i>Delete</button>' +
+            '</div></td></tr>';
+    }
+
+    function render() {
+        var all = load();
+        renderTabs(all);
 
         var rows = all.filter(function (x) { return active === 'all' || x.type === active; })
             .sort(function (a, b) { return b.draft.ts - a.draft.ts; });
-        body.innerHTML = rows.map(function (x) {
-            var f = forms[x.type], d = x.draft;
-            return '<tr data-scope="' + esc(x.scope) + '" data-id="' + esc(d.id) + '">' +
-                '<td class="ps-4 fw-semibold">' + esc(d.label || 'Untitled draft') + '</td>' +
-                '<td><i class="bx ' + esc(f.icon) + ' me-1"></i>' + esc(f.title) + '</td>' +
-                '<td>Reached step ' + (d.step || 1) + '</td>' +
-                '<td>' + esc(when(d.ts)) + '</td>' +
-                '<td class="text-end pe-4">' +
-                '<a class="btn btn-sm btn-primary me-1" href="' + esc(f.url) + '?draft=' + encodeURIComponent(d.id) + '">Resume</a>' +
-                '<button class="btn btn-sm btn-outline-danger" data-delete>Delete</button></td></tr>';
-        }).join('');
-        document.getElementById('drafts-empty').hidden = rows.length > 0;
+
+        el('drafts-body').innerHTML = rows.map(renderRow).join('');
+
+        // banner counters + card header
+        el('dr-total').textContent = all.length;
+        el('dr-expiring').textContent = all.filter(function (x) { return daysLeft(x.draft.ts) <= LOW_DAYS; }).length;
+        el('dr-card-title').textContent = active === 'all' ? 'All drafts' : forms[active].title + ' drafts';
+        el('dr-card-count').textContent = plural(rows.length, 'draft');
+
+        // empty state
+        var empty = el('drafts-empty');
+        empty.hidden = rows.length > 0;
+        root.querySelector('.ml-scroll').hidden = rows.length === 0;
+        if (rows.length === 0) {
+            el('dr-empty-title').textContent = active === 'all' ? 'No unfinished drafts' : 'No ' + forms[active].title + ' drafts';
+            el('dr-empty-text').textContent = 'When you leave an application half-way, it is saved here automatically so you can finish it later.';
+        }
     }
 
     function confirmDelete(scope, id) {
@@ -55,7 +88,7 @@
             title: 'Delete this draft?', icon: 'warning',
             html: 'The information entered for <b>' + esc(label) + '</b> will be removed from this device and cannot be recovered.',
             showCancelButton: true, confirmButtonText: 'Yes, delete it', cancelButtonText: 'Keep it',
-            confirmButtonColor: '#d33', focusCancel: true
+            confirmButtonColor: '#dc2626', focusCancel: true
         }).then(function (r) { if (r.isConfirmed) go(); });
     }
 

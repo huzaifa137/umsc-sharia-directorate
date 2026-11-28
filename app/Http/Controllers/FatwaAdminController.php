@@ -10,14 +10,47 @@ use Illuminate\Validation\Rule;
 class FatwaAdminController extends Controller
 {
     /**
-     * Management list — shows every fatwa regardless of status, unlike the
-     * public index which only shows published ones.
+     * Management list: every fatwa regardless of status (the public index only shows
+     * published ones). Status tab + free-text search + pagination, with one query for
+     * the counters shown in the banner and the tabs.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $fatwas = Fatwa::with('creator')->orderByDesc('created_at')->get();
+        $status = (string) $request->query('status', 'all');
+        abort_unless(in_array($status, ['all', 'published', 'draft'], true), 404);
 
-        return view('fatwa.admin-index', compact('fatwas'));
+        $byStatus = Fatwa::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $counts = [
+            'all' => (int) $byStatus->sum(),
+            'published' => (int) ($byStatus['published'] ?? 0),
+            'draft' => (int) ($byStatus['draft'] ?? 0),
+            'views' => (int) Fatwa::sum('views_count'),
+        ];
+
+        $query = Fatwa::with('creator');
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        $q = trim((string) $request->query('q', ''));
+        foreach (preg_split('/\s+/', $q, -1, PREG_SPLIT_NO_EMPTY) as $word) {
+            $like = '%' . addcslashes($word, '%_\\') . '%';
+            $query->where(function ($w) use ($like) {
+                $w->where('title', 'like', $like)
+                    ->orWhere('question', 'like', $like)
+                    ->orWhere('category', 'like', $like);
+            });
+        }
+
+        $fatwas = $query->orderByDesc('created_at')->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('fatwa.admin-index', compact('fatwas', 'status', 'counts', 'q'));
     }
 
     public function store(Request $request)
