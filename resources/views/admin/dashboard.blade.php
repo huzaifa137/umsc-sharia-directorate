@@ -41,7 +41,7 @@
                         </div>
                     </div>
 
-                    <!-- <div class="ud-focus" id="ud-focus" aria-live="polite"></div> -->
+                    <div class="ud-focus" id="ud-focus" aria-live="polite"></div>
                 </section>
 
                 {{-- ============ CONTROL STRIP ============ --}}

@@ -20,8 +20,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
-    row-gap: 28px; align-items: start;
-    padding: 40px 46px 34px; min-height: 340px;
+    row-gap: 12px; align-items: start;
+    padding: 32px 46px 26px; min-height: 340px;
     border-radius: 22px;
     border: 1px solid rgba(243, 216, 107, .22);
     background: #062211;
@@ -73,13 +73,31 @@
 .ud .ud-hero .ud-lede { max-width: 520px; }
 .ud .ud-hero .ud-who span { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 
-/* ---------- stat strip (filled by renderMast) ---------- */
-.ud .ud-hero .ud-focus { grid-column: 1; grid-row: 2; align-self: end; max-width: 640px; animation: udHeroIn .8s .12s cubic-bezier(.2, .7, .2, 1) both; }
-.ud .ud-hero .ud-focus > div {
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05));
-    border-color: rgba(255, 255, 255, .20);
+/* ---------- stat strip (filled by renderMast) ----------
+   Sits bottom-left, directly under the chips. The tiles are slim horizontal pills (number and label
+   side by side) so the strip fits inside the banner's existing height: showing or hiding #ud-focus
+   does not change how tall the banner is. They float on the dark-green side of the banner, so the
+   glass effect stays crisp and the text stays readable. */
+.ud .ud-hero .ud-focus {
+    grid-column: 1; grid-row: 2; align-self: end; justify-self: start;
+    width: fit-content; max-width: 100%; gap: 10px;
+    grid-template-columns: repeat(3, auto);
+    animation: udHeroIn .8s .12s cubic-bezier(.2, .7, .2, 1) both;
 }
+.ud .ud-hero .ud-focus > div {
+    flex-direction: row; justify-content: flex-start; gap: 10px;
+    padding: 8px 18px 8px 12px; border-radius: 14px; text-align: start;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: linear-gradient(160deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .06));
+    border: 1px solid rgba(255, 255, 255, .20);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .20), inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+.ud .ud-hero .ud-focus > div + div { border-inline-start: 1px solid rgba(255, 255, 255, .20); }
+.ud .ud-hero .ud-focus .fv { font-size: 26px; line-height: 1; }
+.ud .ud-hero .ud-focus .fl { margin: 0; font-size: 10.5px; line-height: 1.2; letter-spacing: .08em; white-space: nowrap; }
+.ud .ud-hero .ud-focus .ud-ring { width: 36px; height: 36px; margin: 0; flex: none; }
+.ud .ud-hero .ud-focus .ud-ring b { font-size: 10.5px; }
+.ud .ud-hero .ud-focus .ud-ring + .fl { margin: 0; }
 
 .ud .ud-hero .ud-eyebrow__mark { flex: none; }
 
@@ -90,7 +108,7 @@
 
 /* ---------- responsive ---------- */
 @media (max-width: 1199px) {
-    .ud .ud-mast.ud-hero { padding: 32px 30px 28px; min-height: 0; }
+    .ud .ud-mast.ud-hero { padding: 28px 30px 24px; min-height: 340px; }
     .ud .ud-mast.ud-hero::after { inset-inline: 30px; }
     .ud-hero__photo { width: 72%; }
 }
@@ -100,8 +118,15 @@
     .ud-hero__photo { inset-inline-start: 0; width: auto; -webkit-mask-image: none; mask-image: none; background-position: 70% 40%; }
     .ud-hero__shade,
     [dir="rtl"] .ud-hero__shade { background: linear-gradient(180deg, rgba(6, 34, 17, .90) 0%, rgba(6, 34, 17, .80) 60%, rgba(6, 34, 17, .94) 100%); }
-    .ud .ud-hero .ud-focus { max-width: none; }
     .ud .ud-hero .ud-title { font-size: 1.55rem; }
+    .ud .ud-mast.ud-hero { min-height: 0; }
+    /* phones: three equal columns, number above label, so all three fit across */
+    .ud .ud-hero .ud-focus { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ud .ud-hero .ud-focus > div { flex-direction: column; justify-content: center; gap: 3px; padding: 8px 4px 7px; text-align: center; }
+    .ud .ud-hero .ud-focus .fv { font-size: 20px; }
+    .ud .ud-hero .ud-focus .fl { font-size: 9px; letter-spacing: .04em; }
+    .ud .ud-hero .ud-focus .ud-ring { width: 30px; height: 30px; }
+    .ud .ud-hero .ud-focus .ud-ring b { font-size: 9px; }
 }
 
 /* ---------- print ---------- */
