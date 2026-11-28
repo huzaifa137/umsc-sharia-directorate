@@ -1,12 +1,12 @@
 /* ==========================================================================
-   UMSC Directorate of Sharia: Nikah Registry dashboard.
-   Copy of umsc-module-dashboard.js for nikah/nikah-dashboard.blade.php, with the same
-   panel-header Export menu (SVG / PNG / CSV) as the main dashboard.
-   Draws the charts for the page markup in layouts/views/module-dashboard.blade.php
-   from the JSON built by App\Services\ModuleDashboardData.
-   Same ApexCharts plumbing, palette and look as public/js/umsc-dashboard.js:
-   waits for the theme's bundled ApexCharts, falls back to the pinned local build,
-   and shows the reason inside the panel if a chart cannot be drawn.
+   UMSC Directorate of Sharia: registry dashboards (Nikah, Divorce, Inheritance).
+   Shared by layouts/views/registry-dashboard.blade.php. Draws every chart from the JSON built by
+   App\Services\ModuleDashboardData, with the same panel-header Export menu (SVG / PNG / CSV) as the
+   main dashboard. The module's accent colour and export file prefix come from data-accent,
+   data-accent2 and data-prefix on #md.
+   Same ApexCharts plumbing as public/js/umsc-dashboard.js: waits for the theme's bundled
+   ApexCharts, falls back to the pinned local build, and shows the reason inside the panel if a
+   chart cannot be drawn.
    ========================================================================== */
 (function () {
     'use strict';
@@ -19,8 +19,12 @@
     try { DATA = JSON.parse(dataEl.textContent); } catch (e) { return; }
     var CH = DATA.charts || {};
 
-    var C = { green: '#136a3b', gold: '#c9a227', amber: '#E0A526', red: '#D64545', slate: '#94A3B8', axis: '#66756c', grid: '#eef2ee', ink: '#10231a' };
-    var PAL = ['#136a3b', '#c9a227', '#2f7fa3', '#8a5a9e', '#d9722b', '#5d6b62', '#bd3560', '#0e7c86'];
+    var ACC = root.getAttribute('data-accent') || '#136a3b', ACC2 = root.getAttribute('data-accent2') || '#c9a227';
+    var PREFIX = root.getAttribute('data-prefix') || 'registry';
+    var C = { green: ACC, gold: ACC2, amber: '#E0A526', red: '#D64545', slate: '#94A3B8', axis: '#66756c', grid: '#eef2ee', ink: '#10231a' };
+    var PAL = [ACC, '#c9a227', '#0e7c86', '#8a5a9e', '#d9722b', '#5d6b62', '#bd3560', '#2f7fa3'];
+    /* One chart height everywhere, so cards in the same grid row line up exactly. */
+    var H = 300;
     var TONE = { green: '#136a3b', amber: '#a97500', teal: '#0e7c86', indigo: '#4650c4', gold: '#8f7000', slate: '#55657a', rose: '#bd3560', purple: '#6c4bb0', red: '#b93030', blue: '#2a5fa8' };
     var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var RTL = (document.documentElement.getAttribute('dir') || '').toLowerCase() === 'rtl';
@@ -124,7 +128,7 @@
     }
     // The built-in chart menu (three lines inside the chart) is off: exports live in the panel header (data-export), like /users/dashboard.
     var DL = { show: false };
-    function exportName(key) { return 'umsc-nikah-' + (key === 'trend' ? 'registration-activity' : key) + '-' + new Date().toISOString().slice(0, 10); }
+    function exportName(key) { return 'umsc-' + PREFIX + '-' + (key === 'trend' ? 'activity' : key) + '-' + new Date().toISOString().slice(0, 10); }
     var GRID = { borderColor: C.grid, strokeDashArray: 4, padding: { left: 6, right: 6 } };
     function axisY(extra) {
         return Object.assign({ min: 0, forceNiceScale: true, opposite: RTL, labels: { formatter: function (v) { return num(Math.round(v)); }, style: { colors: C.axis } } }, extra || {});
@@ -144,9 +148,9 @@
             yaxis: axisY(), grid: GRID, legend: { position: 'top', horizontalAlign: RTL ? 'left' : 'right' }, tooltip: { shared: true, intersect: false }
         };
         if (daily) {
-            return Object.assign({ chart: base('bar', 320, { toolbar: DL }), plotOptions: { bar: { columnWidth: '72%', borderRadius: 3 } } }, common);
+            return Object.assign({ chart: base('bar', 340, { toolbar: DL }), plotOptions: { bar: { columnWidth: '72%', borderRadius: 3 } } }, common);
         }
-        return Object.assign({ chart: base('area', 320, { toolbar: DL }), stroke: { curve: 'smooth', width: 3 }, markers: { size: 0, hover: { size: 5 } },
+        return Object.assign({ chart: base('area', 340, { toolbar: DL }), stroke: { curve: 'smooth', width: 3 }, markers: { size: 0, hover: { size: 5 } },
             fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: .32, opacityTo: .02, stops: [0, 95, 100] } } }, common);
     }
 
@@ -154,7 +158,7 @@
         var vals = spec.values || [], tot = spec.total !== undefined ? spec.total : sum(vals), fmt = spec.money ? money : num;
         var pal = spec.colors || PAL.slice(0, Math.max(vals.length, 1));
         return {
-            chart: base('donut', 290), series: vals, labels: spec.labels, colors: pal,
+            chart: base('donut', H), series: vals, labels: spec.labels, colors: pal,
             stroke: { width: 3, colors: ['#fff'] }, dataLabels: { enabled: false }, legend: { position: 'bottom', fontSize: '12.5px' },
             plotOptions: { pie: { expandOnClick: false, donut: { size: '70%', labels: { show: true,
                 value: { show: true, fontSize: spec.money ? '18px' : '26px', fontWeight: 800, color: C.ink, formatter: function (v) { return fmt(v); } },
@@ -166,7 +170,7 @@
     function hbarOptions(spec) {
         var n = (spec.labels || []).length;
         return {
-            chart: base('bar', Math.max(230, n * 42 + 60)), series: [{ name: spec.name || 'Records', data: spec.values }], colors: [spec.color || C.green],
+            chart: base('bar', Math.max(H, n * 40 + 60)), series: [{ name: spec.name || 'Records', data: spec.values }], colors: [C.green],
             plotOptions: { bar: { horizontal: true, barHeight: '58%', borderRadius: 4 } }, dataLabels: { enabled: true, style: { fontSize: '11px' }, formatter: function (v) { return num(v); } },
             xaxis: Object.assign({ categories: spec.labels, labels: { formatter: function (v) { return num(Math.round(v)); }, style: { colors: C.axis } } }, X_CLEAN),
             yaxis: { opposite: RTL, labels: { maxWidth: 150, style: { colors: C.axis, fontSize: '12px' } } }, grid: GRID, legend: { show: false },
@@ -176,7 +180,7 @@
 
     function columnOptions(spec) {
         return {
-            chart: base('bar', 280), series: [{ name: spec.name || 'Records', data: spec.values }], colors: [spec.color || C.green],
+            chart: base('bar', H), series: [{ name: spec.name || 'Records', data: spec.values }], colors: [C.green],
             plotOptions: { bar: { columnWidth: '52%', borderRadius: 6 } }, dataLabels: { enabled: true, offsetY: -18, style: { fontSize: '11.5px', colors: [C.ink] }, formatter: function (v) { return v ? num(v) : ''; } },
             xaxis: Object.assign({ categories: spec.labels, labels: { style: { colors: C.axis, fontSize: '11.5px' } } }, X_CLEAN),
             yaxis: axisY(), grid: GRID, legend: { show: false }, tooltip: { y: { formatter: function (v) { return num(v); } } }
@@ -185,7 +189,7 @@
 
     function groupcolOptions(spec) {
         return {
-            chart: base('bar', 290), series: spec.series, colors: spec.colors || [C.green, C.gold],
+            chart: base('bar', H), series: spec.series, colors: spec.colors || [C.green, C.gold],
             plotOptions: { bar: { columnWidth: '62%', borderRadius: 4 } }, dataLabels: { enabled: false },
             xaxis: Object.assign({ categories: spec.labels, labels: { style: { colors: C.axis, fontSize: '11.5px' } } }, X_CLEAN),
             yaxis: axisY(), grid: GRID, legend: { position: 'top', horizontalAlign: RTL ? 'left' : 'right' }, tooltip: { shared: true, intersect: false }
@@ -196,7 +200,7 @@
         var names = [];
         for (var i = 0; i < 7; i++) { names.push(new Date(2024, 0, 1 + i).toLocaleDateString('en', { weekday: 'short' })); }   // 1 Jan 2024 was a Monday
         return {
-            chart: base('radar', 300), series: [{ name: spec.name || 'Records', data: spec.values }], labels: names, colors: [C.green],
+            chart: base('radar', H), series: [{ name: spec.name || 'Records', data: spec.values }], labels: names, colors: [C.green],
             stroke: { width: 2.5 }, fill: { opacity: .22 }, markers: { size: 4, strokeWidth: 0 }, dataLabels: { enabled: false },
             xaxis: { categories: names, labels: { style: { colors: names.map(function () { return C.axis; }), fontSize: '12px', fontWeight: 600 } } },
             yaxis: { show: false }, legend: { show: false }, tooltip: { y: { formatter: function (v) { return num(v); } } },
@@ -207,7 +211,7 @@
     function agingOptions(spec) {
         var od = spec.overdueDays || 14;
         return {
-            chart: base('bar', 250), series: [{ name: 'Records', data: spec.values }], colors: ramp(4),
+            chart: base('bar', H), series: [{ name: 'Records', data: spec.values }], colors: ramp(4),
             plotOptions: { bar: { columnWidth: '55%', distributed: true, borderRadius: 6 } }, dataLabels: { enabled: true, style: { fontSize: '12px' } },
             xaxis: Object.assign({ categories: ['0–3', '4–7', '8–' + (od - 1), od + '+'], title: { text: 'days waiting', style: { color: C.axis, fontWeight: 600 } } }, X_CLEAN),
             yaxis: axisY(), grid: GRID, legend: { show: false }

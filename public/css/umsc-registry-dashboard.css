@@ -1,0 +1,295 @@
+/* ==========================================================================
+   UMSC Directorate of Sharia: registry dashboards (Nikah, Divorce, Inheritance)
+   One design, three accents, so each service is instantly different from the
+   staff dashboard at /users/dashboard AND from the other registries:
+     Nikah = green, Divorce = navy, Inheritance = teal (all with the system gold).
+   Page order:
+     white hero -> journey (4 stages + outcome bar) -> action required -> figures ribbon
+     -> 12-column grid (every row stretches to one height) -> latest records feed
+   Everything is scoped under .rg (on top of .ud from umsc-dashboard.css, which supplies the
+   empty-state and chart basics). Logical properties are used, so Arabic (RTL) mirrors itself.
+   ========================================================================== */
+
+.ud.rg {
+    --g: #136a3b; --g-d: #0a3320; --g-l: #2f8f55; --g-rgb: 19, 106, 59;
+    --desk-a: #04170b; --desk-b: #0a3320;
+    --gold: #c9a227; --gold-l: #f3d86b; --gold-d: #8f7000;
+    --ivory: #f7faf8; --line: #e4eae6; --soft: #eef3ef;
+    --ink: #10231a; --text: #263a30; --muted: #66756c; --hair: #e4eae6;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --card-shadow: 0 1px 2px rgba(15, 30, 22, .04), 0 12px 30px rgba(15, 30, 22, .06);
+}
+.ud.rg--divorce {
+    --g: #27456b; --g-d: #14294a; --g-l: #4a74a8; --g-rgb: 39, 69, 107;
+    --desk-a: #0a1830; --desk-b: #1c3a63;
+    --ivory: #f6f8fb; --line: #e2e8f0; --soft: #edf1f6;
+    --ink: #14213a; --text: #2a3b55; --muted: #64748b;
+}
+.ud.rg--inheritance {
+    --g: #0f6b73; --g-d: #07373d; --g-l: #2d9099; --g-rgb: 15, 107, 115;
+    --desk-a: #04191c; --desk-b: #0b4a51;
+    --ivory: #f5f9f9; --line: #e0eaeb; --soft: #ecf3f3;
+    --ink: #0f2427; --text: #25393c; --muted: #62767a;
+}
+.rg .t-teal  { --tone: #0e7c86; --tint: rgba(14, 124, 134, .11); }
+.rg .t-amber { --tone: #a97500; --tint: rgba(224, 165, 38, .17); }
+.rg .t-green { --tone: #136a3b; --tint: rgba(19, 106, 59, .11); }
+.rg .t-red   { --tone: #b93030; --tint: rgba(214, 69, 69, .11); }
+
+/* ==========================================================================
+   Hero (white)
+   ========================================================================== */
+.rg-hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px 40px; align-items: end;
+    padding: 40px 46px 42px; border-radius: 26px; color: var(--text);
+    border: 1px solid var(--line);
+    background:
+        radial-gradient(520px 250px at 94% -34%, rgba(201, 162, 39, .17), transparent 66%),
+        radial-gradient(480px 240px at -8% 130%, rgba(var(--g-rgb), .09), transparent 68%),
+        #fff;
+    box-shadow: var(--card-shadow);
+}
+.rg-hero::before {                     /* slim accent bar along the top edge */
+    content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; height: 4px;
+    background: linear-gradient(90deg, var(--g), var(--g-l) 45%, var(--gold) 100%);
+}
+.rg-hero::after {                      /* champagne rule along the bottom edge */
+    content: ""; position: absolute; inset-inline: 46px; inset-block-end: 0; height: 2px; border-radius: 2px; opacity: .75;
+    background: linear-gradient(90deg, transparent, var(--gold-l) 20%, var(--gold) 50%, var(--gold-l) 80%, transparent);
+}
+.rg-hero__art {                        /* module motif (rings / split rings / estate pie) */
+    position: absolute; z-index: -1; inset-block-start: -18px; inset-inline-end: 3%; width: 440px; max-width: 58%;
+    fill: none; stroke: var(--g); stroke-width: 1.6; opacity: .13; pointer-events: none;
+}
+.rg-hero__art .gold { stroke: var(--gold); opacity: 1; }
+.rg-hero__art .thin { stroke-width: .8; }
+.rg-hero__art .dash { stroke-dasharray: 5 6; }
+.rg-hero__art .fill { fill: var(--g); stroke: none; opacity: .5; }
+[dir="rtl"] .rg-hero__art { transform: scaleX(-1); }
+
+.rg-hero__main { min-width: 0; max-width: 620px; animation: rgIn .7s cubic-bezier(.2, .7, .2, 1) both; }
+.rg-eyebrow { display: inline-flex; align-items: center; gap: 9px; margin-block-end: 14px; font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-d); }
+.rg-eyebrow i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 14px; color: #fff; background: linear-gradient(145deg, var(--g-l), var(--g)); box-shadow: 0 0 0 4px rgba(var(--g-rgb), .10); }
+.rg-eyebrow em { font-style: normal; opacity: .55; margin-inline: 3px; }
+.rg-title { font-family: var(--serif); font-size: clamp(2.2rem, 4vw, 3.3rem); line-height: 1.04; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+.rg-title::after { content: ""; display: block; width: 64px; height: 3px; margin-block-start: 14px; border-radius: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-l)); }
+.rg .rg-lede { max-width: 520px; margin-block-start: 14px; font-size: 15px; color: var(--text); }
+.rg-date { margin-block-start: 14px; font-size: 13px; color: var(--muted); }
+.rg-date b { color: var(--ink); font-weight: 600; }
+.rg-date .sep { display: inline-block; width: 4px; height: 4px; margin: 0 10px; border-radius: 50%; background: var(--gold); vertical-align: middle; }
+.rg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 18px; }
+.rg-chips span { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--ink); background: var(--ivory); border: 1px solid var(--line); }
+.rg-chips i { color: var(--g); font-size: 15px; }
+
+.rg-hero__side { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; animation: rgIn .8s .08s cubic-bezier(.2, .7, .2, 1) both; }
+.rg-period { display: inline-flex; padding: 4px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); }
+.rg-period a { padding: 6px 15px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); transition: background .15s, color .15s; }
+.rg-period a:hover { color: var(--ink); }
+.rg-period a.is-on { color: #fff; background: var(--g); box-shadow: 0 2px 8px rgba(var(--g-rgb), .32); }
+.rg-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.rg-btn {
+    display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px; cursor: pointer;
+    border-radius: 11px; font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap;
+    background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(15, 30, 22, .05);
+    transition: background .15s, transform .15s, box-shadow .15s, border-color .15s;
+}
+.rg-btn i { font-size: 17px; color: var(--g); }
+.rg-btn:hover { background: var(--ivory); border-color: rgba(var(--g-rgb), .35); color: var(--ink); transform: translateY(-1px); }
+.rg-btn--gold { color: #3b2c00; border-color: transparent; background: linear-gradient(145deg, #f8e58b, #c9a227); box-shadow: 0 8px 20px rgba(201, 162, 39, .32); }
+.rg-btn--gold i { color: #3b2c00; }
+.rg-btn--gold:hover { color: #3b2c00; border-color: transparent; background: linear-gradient(145deg, #fff2a8, #d8b23a); }
+.rg-btn--icon { width: 38px; padding: 0; justify-content: center; }
+
+/* ==========================================================================
+   Registration journey
+   ========================================================================== */
+.rg-journey {
+    position: relative; margin-block-start: 22px; padding: 20px 22px 18px;
+    background: #fff; border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--card-shadow);
+}
+.rg-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rg-step { position: relative; animation: rgIn .6s calc(.12s + var(--i) * .07s) cubic-bezier(.2, .7, .2, 1) both; }
+.rg-step:not(:last-child)::after {
+    content: "\203A"; position: absolute; inset-inline-end: -9px; inset-block-start: 50%; transform: translateY(-54%);
+    font-size: 30px; line-height: 1; color: var(--gold); opacity: .8; pointer-events: none;
+}
+[dir="rtl"] .rg-step:not(:last-child)::after { content: "\2039"; }
+.rg-step a { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 16px; color: inherit; transition: background .15s; }
+.rg-step a:hover { background: var(--ivory); }
+.rg-step__ico { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 16px; font-size: 25px; color: var(--tone); background: var(--tint); }
+.rg-step__body { display: flex; flex-direction: column; min-width: 0; }
+.rg-step__label { font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.rg-step__num { font-family: var(--serif); font-size: 2.15rem; line-height: 1.05; font-weight: 600; color: var(--ink); }
+.rg-step__note { font-size: 12.5px; color: var(--tone); font-weight: 600; }
+
+.rg-mix { margin-block-start: 14px; padding-block-start: 14px; border-top: 1px dashed var(--line); }
+.rg-mix__bar { display: flex; gap: 3px; height: 10px; overflow: hidden; border-radius: 999px; background: var(--soft); }
+.rg-mix__bar i { display: block; min-width: 6px; border-radius: 999px; transition: flex .6s; }
+.rg-mix__legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--muted); }
+.rg-mix__legend li { display: inline-flex; align-items: center; gap: 7px; }
+.rg-mix__legend li > i { width: 9px; height: 9px; border-radius: 3px; }
+.rg-mix__legend b { color: var(--ink); font-weight: 700; }
+.rg-mix__legend small { color: var(--muted); font-size: 11.5px; }
+
+/* ==========================================================================
+   Figures ribbon
+   ========================================================================== */
+.rg .ar { margin-block-start: 22px; }
+.rg-ribbon {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 22px 0;
+    background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--card-shadow);
+}
+.rg-ribbon > div { display: flex; flex-direction: column; gap: 2px; padding: 18px 24px; min-width: 0; }
+.rg-ribbon > div + div { border-inline-start: 1px solid var(--line); }
+.rg-ribbon__lb { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.rg-ribbon__lb i { font-size: 16px; color: var(--gold); }
+.rg-ribbon__v { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; font-family: var(--serif); font-size: 2rem; line-height: 1.15; font-weight: 600; color: var(--ink); }
+.rg-ribbon__v small { font-family: inherit; font-size: 1rem; color: var(--muted); font-weight: 500; }
+.rg-ribbon__sb { font-size: 12.5px; color: var(--muted); }
+.rg-delta { display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px 2px 4px; border-radius: 999px; font-family: var(--bs-font-sans-serif, system-ui, sans-serif); font-size: 12px; font-style: normal; font-weight: 700; }
+.rg-delta.up { color: #136a3b; background: rgba(19, 106, 59, .12); }
+.rg-delta.down { color: #b93030; background: rgba(214, 69, 69, .11); }
+.rg-delta.flat { color: var(--muted); background: var(--soft); }
+.rg-delta i { font-size: 15px; }
+
+/* ==========================================================================
+   Grid: 12 columns, every row stretches its cards to one height
+   ========================================================================== */
+.rg-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
+.rg-s4 { grid-column: span 4; } .rg-s6 { grid-column: span 6; } .rg-s8 { grid-column: span 8; } .rg-s12, .rg-grid > .rg-heading { grid-column: 1 / -1; }
+.rg-grid > .rg-heading { margin-block: 6px -4px; }
+
+.rg-card { display: flex; flex-direction: column; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--card-shadow); }
+.rg-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 22px 2px; }
+.rg .rg-card__head h2 { font-size: 15px; font-weight: 700; color: var(--ink); }
+.rg .rg-card__head p { margin-block-start: 2px; font-size: 12.5px; color: var(--muted); }
+.rg-card__body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 8px 14px 16px; min-width: 0; }
+.rg-card__body .ud-chart { width: 100%; min-width: 0; }
+.rg-card--flush { overflow: hidden; }
+
+.rg .rg-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-start: 6px; font-family: var(--serif); font-size: 1.35rem; font-weight: 600; color: var(--ink); }
+.rg-heading span { display: inline-flex; align-items: center; gap: 12px; }
+.rg-heading span::before { content: ""; width: 28px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-l)); }
+.rg-heading a { font-family: inherit; font-size: 13px; font-weight: 700; color: var(--g); }
+.rg-heading a:hover { color: var(--g-d); }
+
+.rg-tools { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.rg-toggle { display: inline-flex; flex: none; padding: 3px; border-radius: 10px; background: var(--soft); }
+.rg-toggle button { padding: 5px 12px; border: 0; border-radius: 8px; background: transparent; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; transition: background .15s, color .15s; }
+.rg-toggle button.is-on { color: #fff; background: var(--g); box-shadow: 0 2px 8px rgba(var(--g-rgb), .3); }
+
+/* ---------- decision desk (sits beside the activity chart) ---------- */
+.rg-desk {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 22px 22px 8px; border-radius: 22px; color: #fff;
+    background:
+        radial-gradient(300px 160px at 100% 0%, rgba(243, 216, 107, .22), transparent 70%),
+        linear-gradient(150deg, var(--desk-a) 0%, var(--desk-b) 100%);
+    box-shadow: 0 20px 40px rgba(var(--g-rgb), .28);
+}
+.rg-desk.is-late::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; height: 3px; background: linear-gradient(90deg, #ff8a7a, #f3c969); }
+.rg-desk__lb { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-l); }
+.rg-desk__num { display: block; margin-block-start: 4px; font-family: var(--serif); font-size: 3.6rem; line-height: 1; font-weight: 600; color: #fff; }
+.rg-desk__sub { display: block; margin-block-start: 4px; font-size: 13px; color: rgba(255, 255, 255, .75); }
+.rg-desk__cta { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-block-start: 16px; padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #3b2c00; background: linear-gradient(145deg, #f8e58b, #c9a227); box-shadow: 0 8px 18px rgba(0, 0, 0, .28); transition: transform .15s; }
+.rg-desk__cta:hover { color: #3b2c00; transform: translateY(-1px); }
+.rg-desk__cta i { font-size: 18px; }
+[dir="rtl"] .rg-desk__cta i { transform: scaleX(-1); }
+.rg-queue { margin: 18px 0 0; padding: 0; list-style: none; }
+.rg-queue li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, .10); }
+.rg-queue li > div { display: flex; flex-direction: column; min-width: 0; }
+.rg-queue a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: #fff; }
+.rg-queue a:hover { color: var(--gold-l); }
+.rg-queue span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: rgba(255, 255, 255, .6); }
+.rg-age { flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-style: normal; font-weight: 700; color: rgba(255, 255, 255, .8); background: rgba(255, 255, 255, .09); }
+.rg-age.warn { color: #3d2a00; background: #f3c969; }
+.rg-age.late { color: #fff; background: #d6483b; }
+
+/* ---------- the average couple (Nikah) ---------- */
+.rg-couple .rg-card__body { justify-content: center; padding: 8px 18px 20px; }
+.rg-couple__row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; text-align: center; }
+.rg-couple__row > div:not(.rg-couple__heart) { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 22px 6px; border-radius: 16px; }
+.rg-couple__row .is-groom { background: rgba(42, 95, 168, .09); }
+.rg-couple__row .is-bride { background: rgba(201, 162, 39, .14); }
+.rg-couple__row i { font-size: 26px; }
+.rg-couple__row .is-groom i { color: #2a5fa8; }
+.rg-couple__row .is-bride i { color: #a98410; }
+.rg-couple__row b { font-family: var(--serif); font-size: 2rem; line-height: 1.1; font-weight: 600; color: var(--ink); }
+.rg-couple__row span { font-size: 12px; color: var(--muted); }
+.rg-couple__heart { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--gold); background: #f6efc9; font-size: 18px; animation: rgBeat 2.4s ease-in-out infinite; }
+
+/* ---------- latest records (full width) ---------- */
+.rg-wide { display: flex; flex-direction: column; gap: 14px; margin-block-start: 26px; }
+.rg-feed { margin: 0; padding: 0; list-style: none; }
+.rg-feed li { display: grid; grid-template-columns: auto minmax(0, 1.6fr) minmax(0, 1fr) 120px 130px; align-items: center; gap: 18px; padding: 14px 24px; transition: background .15s; }
+.rg-feed li + li { border-top: 1px solid var(--line); }
+.rg-feed li:hover { background: var(--ivory); }
+.rg-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-family: var(--serif); font-size: 15px; font-weight: 700; letter-spacing: .02em; color: #fff; background: linear-gradient(145deg, var(--g), var(--g-l)); box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--gold-l); }
+.rg-feed__tx { display: flex; flex-direction: column; min-width: 0; }
+.rg-feed__tx a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: var(--ink); }
+.rg-feed__tx a:hover { color: var(--g); }
+.rg-feed__tx span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--muted); }
+.rg-feed__place { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--text); }
+.rg-feed__place i { flex: none; font-size: 16px; color: var(--gold); }
+.rg-feed__date { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.rg-feed__badge { display: flex; justify-content: flex-end; }
+
+/* ---------- applications table (Inheritance keeps its action buttons) ---------- */
+.rg-table__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 18px 22px 14px; border-block-end: 1px solid var(--line); }
+.rg-table__head h2 { font-size: 15px; font-weight: 700; color: var(--ink); }
+.rg-table__head p { margin-block-start: 2px; font-size: 12.5px; color: var(--muted); }
+.rg-search { position: relative; width: 100%; max-width: 320px; margin: 0; }
+.rg-search i { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: var(--g); pointer-events: none; }
+.rg-search input { width: 100%; height: 38px; padding-inline: 38px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--ivory); font-size: 13px; color: var(--ink); }
+.rg-search input:focus { outline: none; border-color: var(--g); box-shadow: 0 0 0 3px rgba(var(--g-rgb), .15); background: #fff; }
+.rg-table__foot { padding: 12px 22px; border-block-start: 1px solid var(--line); }
+
+/* ==========================================================================
+   Motion, responsive, print
+   ========================================================================== */
+@keyframes rgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes rgBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) {
+    .rg-hero__main, .rg-hero__side, .rg-step, .rg-couple__heart { animation: none; }
+}
+
+@media (max-width: 1199px) {
+    .rg-s4 { grid-column: span 6; } .rg-s8 { grid-column: 1 / -1; }
+    .rg-grid > .rg-desk { grid-column: 1 / -1; }
+    .rg-hero { grid-template-columns: minmax(0, 1fr); align-items: start; padding: 36px 32px 38px; }
+    .rg-hero__side { align-items: flex-start; }
+    .rg-actions { justify-content: flex-start; }
+    .rg-hero::after { inset-inline: 32px; }
+}
+@media (max-width: 991px) {
+    .rg-feed li { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+    .rg-feed__place { display: none; }
+    .rg-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rg-step::after { display: none; }
+    .rg-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rg-ribbon > div:nth-child(3) { border-inline-start: 0; }
+    .rg-ribbon > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .rg-s4, .rg-s6, .rg-s8 { grid-column: 1 / -1; }
+}
+@media (max-width: 575px) {
+    .rg-hero { padding: 28px 20px 32px; border-radius: 20px; }
+    .rg-hero::after { inset-inline: 20px; }
+    .rg-hero__art { opacity: .09; }
+    .rg-journey { padding: 14px 12px; }
+    .rg-steps { grid-template-columns: minmax(0, 1fr); }
+    .rg-ribbon { grid-template-columns: minmax(0, 1fr); }
+    .rg-ribbon > div + div { border-inline-start: 0; border-top: 1px solid var(--line); }
+    .rg-feed li { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 14px; padding: 14px 16px; }
+    .rg-feed__place { grid-column: 2; }
+    .rg-feed__date { grid-column: 3; grid-row: 2; }
+    .rg-feed__badge { grid-column: 3; grid-row: 1; }
+    .rg-btn { padding: 0 12px; }
+}
+
+@media print {
+    .rg-hero { box-shadow: none; padding-block-end: 28px; }
+    .rg-hero__art, .rg-hero__side { display: none !important; }
+    .rg-desk { color: #000; background: #fff; box-shadow: none; border: 1px solid #ccc; }
+    .rg-desk__num, .rg-desk__lb, .rg-desk__sub, .rg-queue a, .rg-queue span { color: #000; }
+    .rg-card, .rg-ribbon, .rg-journey { box-shadow: none; break-inside: avoid; }
+}
