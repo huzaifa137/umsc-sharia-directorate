@@ -10,24 +10,6 @@ use Illuminate\Http\Request;
 
 class NikahRecycleBinController extends Controller
 {
-    public function index()
-    {
-        $applications = AccessControl::scopeApplications(NikkahApplication::onlyTrashed())
-            ->orderByDesc('deleted_at')
-            ->paginate(15);
-
-        $removers = User::whereIn('id', $applications->pluck('deleted_by')->filter()->unique())
-            ->get()
-            ->keyBy('id');
-
-        return view('nikah.recycle-bin', [
-            'applications' => $applications,
-            'removers' => $removers,
-            'retentionDays' => NikahRecordEraser::RETENTION_DAYS,
-            'canPurge' => AccessControl::hasFullAccess(),
-        ]);
-    }
-
     public function restore(int $id, NikahRecordEraser $eraser)
     {
         $application = AccessControl::scopeApplications(NikkahApplication::onlyTrashed())->findOrFail($id);

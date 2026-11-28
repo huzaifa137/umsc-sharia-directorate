@@ -93,6 +93,9 @@
             @endif
         </section>
 
+        {{-- ============ ACTION REQUIRED ============ --}}
+        @include('components.ui.action-required', ['only' => $d['module']])
+
         {{-- ============ KEY FIGURES ============ --}}
         <section class="ud-band" aria-label="Key figures">
             @foreach ($d['kpis'] as $i => $k)

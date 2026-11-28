@@ -6,9 +6,19 @@
     $showReports = \App\Services\AccessControl::canAny([
         'nikah.view', 'divorce.view', 'inheritance.view', 'guardianship.view', 'convert.view',
     ]);
-    $showRecords = $showReports || \App\Services\AccessControl::canAny(['certificates.view', 'fatwa.view', 'bulk_import.view']);
+    $showBin = \App\Services\AccessControl::canAny(['nikah.delete', 'divorce.delete', 'inheritance.delete']);
+    $showRecords = $showReports || $showBin || \App\Services\AccessControl::canAny(['certificates.view', 'fatwa.view', 'bulk_import.view']);
     $showAdmin = \App\Services\AccessControl::canAny(['users.view', 'roles.view', 'activity_logs.view']);
     $showComms = \App\Services\AccessControl::can('chat.view');
+
+    // Work waiting for THIS officer (applications pending their decision), one entry per service they can decide on.
+    $ar = \App\Services\ActionRequired::items();
+    $arTotal = \App\Services\ActionRequired::total();
+    $arBadge = fn (string $k) => isset($ar[$k])
+        ? '<span class="s-badge" title="' . $ar[$k]['pending'] . ' awaiting your decision">' . \App\Services\ActionRequired::badge($ar[$k]['pending']) . '</span>'
+        : '';
+    // "Pending approval" is the status-0 list; "All applications" must not light up while it is open.
+    $onList = fn (string $m, bool $pending) => request()->routeIs($m . '.status.applications') && ((int) request()->route('statusId') === 0) === $pending;
 @endphp
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme" aria-label="Main navigation">
 
@@ -37,6 +47,9 @@
             <a href="{{ route('user.dashboard') }}" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-home"></i>
                 <div data-shell="dashboard">Dashboard</div>
+                @if ($arTotal > 0)
+                    <span class="s-badge" title="{{ $arTotal }} awaiting your decision">{{ \App\Services\ActionRequired::badge($arTotal) }}</span>
+                @endif
             </a>
         </li>
 
@@ -60,6 +73,7 @@
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-heart-circle"></i>
                 <div data-shell="nikah">Nikah</div>
+                {!! $arBadge('nikah') !!}
             </a>
             <ul class="menu-sub">
                 <li class="menu-item {{ request()->routeIs('nikah.dashboard') ? 'active' : '' }}">
@@ -67,7 +81,18 @@
                 </li>
                 @can_permission('nikah.create')
                 <li class="menu-item {{ request()->routeIs('landing.nikah') ? 'active' : '' }}">
-                    <a href="{{ route('landing.nikah') }}" class="menu-link"><div data-shell="application">Application</div></a>
+                    <a href="{{ route('landing.nikah') }}" class="menu-link"><div data-shell="new_nikah">New Nikah application</div></a>
+                </li>
+                @endcan_permission
+                <li class="menu-item {{ $onList('nikah', false) ? 'active' : '' }}">
+                    <a href="{{ route('nikah.status.applications', 100) }}" class="menu-link"><div data-shell="all_applications">All applications</div></a>
+                </li>
+                @can_permission('nikah.approve')
+                <li class="menu-item {{ $onList('nikah', true) ? 'active' : '' }}">
+                    <a href="{{ route('nikah.status.applications', 0) }}" class="menu-link">
+                        <div data-shell="pending_approval">Pending approval</div>
+                        {!! $arBadge('nikah') !!}
+                    </a>
                 </li>
                 @endcan_permission
             </ul>
@@ -79,6 +104,7 @@
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-unlink"></i>
                 <div data-shell="divorce">Divorce</div>
+                {!! $arBadge('divorce') !!}
             </a>
             <ul class="menu-sub">
                 <li class="menu-item {{ request()->routeIs('divorce.dashboard') ? 'active' : '' }}">
@@ -86,15 +112,18 @@
                 </li>
                 @can_permission('divorce.create')
                 <li class="menu-item {{ request()->routeIs('divorce.application') ? 'active' : '' }}">
-                    <a href="{{ route('divorce.application') }}" class="menu-link"><div data-shell="application">Application</div></a>
+                    <a href="{{ route('divorce.application') }}" class="menu-link"><div data-shell="new_divorce">New divorce application</div></a>
                 </li>
                 @endcan_permission
-                <li class="menu-item {{ request()->routeIs('divorce.status.applications') ? 'active' : '' }}">
+                <li class="menu-item {{ $onList('divorce', false) ? 'active' : '' }}">
                     <a href="{{ route('divorce.status.applications', 100) }}" class="menu-link"><div data-shell="all_applications">All applications</div></a>
                 </li>
-                @can_permission('divorce.delete')
-                <li class="menu-item {{ request()->routeIs('divorce.recycle-bin') ? 'active' : '' }}">
-                    <a href="{{ route('divorce.recycle-bin') }}" class="menu-link"><div data-shell="recycle_bin">Recycle bin</div></a>
+                @can_permission('divorce.approve')
+                <li class="menu-item {{ $onList('divorce', true) ? 'active' : '' }}">
+                    <a href="{{ route('divorce.status.applications', 0) }}" class="menu-link">
+                        <div data-shell="pending_approval">Pending approval</div>
+                        {!! $arBadge('divorce') !!}
+                    </a>
                 </li>
                 @endcan_permission
             </ul>
@@ -106,6 +135,7 @@
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-briefcase-alt-2"></i>
                 <div data-shell="inheritance">Inheritance</div>
+                {!! $arBadge('inheritance') !!}
             </a>
             <ul class="menu-sub">
                 <li class="menu-item {{ request()->routeIs('inheritance.dashboard') ? 'active' : '' }}">
@@ -113,15 +143,18 @@
                 </li>
                 @can_permission('inheritance.create')
                 <li class="menu-item {{ request()->routeIs('inheritance.application') ? 'active' : '' }}">
-                    <a href="{{ route('inheritance.application') }}" class="menu-link"><div data-shell="application">Application</div></a>
+                    <a href="{{ route('inheritance.application') }}" class="menu-link"><div data-shell="new_inheritance">New inheritance application</div></a>
                 </li>
                 @endcan_permission
-                <li class="menu-item {{ request()->routeIs('inheritance.status.applications') ? 'active' : '' }}">
+                <li class="menu-item {{ $onList('inheritance', false) ? 'active' : '' }}">
                     <a href="{{ route('inheritance.status.applications', 100) }}" class="menu-link"><div data-shell="all_applications">All applications</div></a>
                 </li>
-                @can_permission('inheritance.delete')
-                <li class="menu-item {{ request()->routeIs('inheritance.recycle-bin') ? 'active' : '' }}">
-                    <a href="{{ route('inheritance.recycle-bin') }}" class="menu-link"><div data-shell="recycle_bin">Recycle bin</div></a>
+                @can_permission('inheritance.approve')
+                <li class="menu-item {{ $onList('inheritance', true) ? 'active' : '' }}">
+                    <a href="{{ route('inheritance.status.applications', 0) }}" class="menu-link">
+                        <div data-shell="pending_approval">Pending approval</div>
+                        {!! $arBadge('inheritance') !!}
+                    </a>
                 </li>
                 @endcan_permission
             </ul>
@@ -133,6 +166,7 @@
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-shield-quarter"></i>
                 <div data-shell="guardianship">Guardianship</div>
+                {!! $arBadge('guardianship') !!}
             </a>
             <ul class="menu-sub">
                 <li class="menu-item {{ request()->routeIs('guardianship.dashboard') ? 'active' : '' }}">
@@ -140,7 +174,18 @@
                 </li>
                 @can_permission('guardianship.create')
                 <li class="menu-item {{ request()->routeIs('guardianship.application') ? 'active' : '' }}">
-                    <a href="{{ route('guardianship.application') }}" class="menu-link"><div data-shell="application">Application</div></a>
+                    <a href="{{ route('guardianship.application') }}" class="menu-link"><div data-shell="new_guardianship">New guardianship application</div></a>
+                </li>
+                @endcan_permission
+                <li class="menu-item {{ $onList('guardianship', false) ? 'active' : '' }}">
+                    <a href="{{ route('guardianship.status.applications', 100) }}" class="menu-link"><div data-shell="all_applications">All applications</div></a>
+                </li>
+                @can_permission('guardianship.approve')
+                <li class="menu-item {{ $onList('guardianship', true) ? 'active' : '' }}">
+                    <a href="{{ route('guardianship.status.applications', 0) }}" class="menu-link">
+                        <div data-shell="pending_approval">Pending approval</div>
+                        {!! $arBadge('guardianship') !!}
+                    </a>
                 </li>
                 @endcan_permission
             </ul>
@@ -152,6 +197,7 @@
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-user-plus"></i>
                 <div data-shell="converts">Converts</div>
+                {!! $arBadge('convert') !!}
             </a>
             <ul class="menu-sub">
                 <li class="menu-item {{ request()->routeIs('convert.dashboard') ? 'active' : '' }}">
@@ -159,7 +205,18 @@
                 </li>
                 @can_permission('convert.create')
                 <li class="menu-item {{ request()->routeIs('convert.application') ? 'active' : '' }}">
-                    <a href="{{ route('convert.application') }}" class="menu-link"><div data-shell="application">Application</div></a>
+                    <a href="{{ route('convert.application') }}" class="menu-link"><div data-shell="new_convert">New convert application</div></a>
+                </li>
+                @endcan_permission
+                <li class="menu-item {{ $onList('convert', false) ? 'active' : '' }}">
+                    <a href="{{ route('convert.status.applications', 100) }}" class="menu-link"><div data-shell="all_applications">All applications</div></a>
+                </li>
+                @can_permission('convert.approve')
+                <li class="menu-item {{ $onList('convert', true) ? 'active' : '' }}">
+                    <a href="{{ route('convert.status.applications', 0) }}" class="menu-link">
+                        <div data-shell="pending_approval">Pending approval</div>
+                        {!! $arBadge('convert') !!}
+                    </a>
                 </li>
                 @endcan_permission
             </ul>
@@ -171,6 +228,7 @@
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-message-square-detail"></i>
                 <div data-shell="consultancy">Consultancy</div>
+                {!! $arBadge('consultancy') !!}
             </a>
             <ul class="menu-sub">
                 <li class="menu-item {{ request()->routeIs('consultancy.dashboard') ? 'active' : '' }}">
@@ -182,7 +240,10 @@
                 </li>
                 @endcan_permission
                 <li class="menu-item {{ request()->routeIs('consultancy.index') ? 'active' : '' }}">
-                    <a href="{{ route('consultancy.index') }}" class="menu-link"><div data-shell="all_consultations">All Consultations</div></a>
+                    <a href="{{ route('consultancy.index') }}" class="menu-link">
+                        <div data-shell="all_consultations">All Consultations</div>
+                        {!! $arBadge('consultancy') !!}
+                    </a>
                 </li>
             </ul>
         </li>
@@ -191,6 +252,15 @@
         {{-- ============ RECORDS & PUBLISHING ============ --}}
         @if ($showRecords)
             <li class="menu-header small text-uppercase"><span class="menu-header-text" data-shell="g_records">Records &amp; publishing</span></li>
+        @endif
+
+        @if ($showBin)
+        <li class="menu-item {{ request()->routeIs('recycle-bin') ? 'active' : '' }}">
+            <a href="{{ route('recycle-bin') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-trash"></i>
+                <div data-shell="recycle_bin">Recycle bin</div>
+            </a>
+        </li>
         @endif
 
         @can_permission('certificates.view')

@@ -10,24 +10,6 @@ use Illuminate\Http\Request;
 
 class DivorceRecycleBinController extends Controller
 {
-    public function index()
-    {
-        $applications = AccessControl::scopeApplications(DivorceApplication::onlyTrashed())
-            ->orderByDesc('deleted_at')
-            ->paginate(15);
-
-        $removers = User::whereIn('id', $applications->pluck('deleted_by')->filter()->unique())
-            ->get()
-            ->keyBy('id');
-
-        return view('divorce.recycle-bin', [
-            'applications' => $applications,
-            'removers' => $removers,
-            'retentionDays' => DivorceRecordEraser::RETENTION_DAYS,
-            'canPurge' => AccessControl::hasFullAccess(),
-        ]);
-    }
-
     public function restore(int $id, DivorceRecordEraser $eraser)
     {
         $application = AccessControl::scopeApplications(DivorceApplication::onlyTrashed())->findOrFail($id);

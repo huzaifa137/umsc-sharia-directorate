@@ -56,6 +56,9 @@
                 </section>
 
                 <div class="ud-main">
+                    {{-- Work waiting for this officer's decision (server-rendered, same numbers as the sidebar badges) --}}
+                    @include('components.ui.action-required')
+
                     <section class="ud-notices" id="ud-notices" aria-label="Needs attention"></section>
                     <section class="ud-band" id="ud-band" aria-label="Key figures"></section>
 

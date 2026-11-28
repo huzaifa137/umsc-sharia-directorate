@@ -10,24 +10,6 @@ use Illuminate\Http\Request;
 
 class InheritanceRecycleBinController extends Controller
 {
-    public function index()
-    {
-        $applications = AccessControl::scopeApplications(InheritanceApplication::onlyTrashed())
-            ->orderByDesc('deleted_at')
-            ->paginate(15);
-
-        $removers = User::whereIn('id', $applications->pluck('deleted_by')->filter()->unique())
-            ->get()
-            ->keyBy('id');
-
-        return view('inheritance.recycle-bin', [
-            'applications' => $applications,
-            'removers' => $removers,
-            'retentionDays' => InheritanceRecordEraser::RETENTION_DAYS,
-            'canPurge' => AccessControl::hasFullAccess(),
-        ]);
-    }
-
     public function restore(int $id, InheritanceRecordEraser $eraser)
     {
         $application = AccessControl::scopeApplications(InheritanceApplication::onlyTrashed())->findOrFail($id);

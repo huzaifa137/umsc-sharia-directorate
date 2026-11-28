@@ -1,0 +1,21 @@
+/* ==========================================================================
+   UMSC Directorate of Sharia: the shared recycle bin.
+   Builds on umsc-module-list.css (hero, category tabs, table card); only the
+   few pieces that are specific to the bin live here. Scoped under .rb.
+   ========================================================================== */
+
+.rb .ml-tab i { font-size: 17px; }
+.rb .ml-when .rb-left { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.rb .ml-when .rb-left i { font-size: 14px; }
+.rb .ml-when .rb-left.is-low { color: #b42318; }
+.rb .rb-reason { max-width: 280px; font-size: 13px; color: var(--text); }
+
+.rb .rb-btn {
+    display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer; background: #fff;
+    border: 1px solid var(--hair); color: var(--c); transition: background .15s, border-color .15s, transform .15s;
+}
+.rb .rb-btn i { font-size: 17px; }
+.rb .rb-btn:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--c) 10%, #fff); border-color: color-mix(in srgb, var(--c) 35%, #fff); }
+.rb .rb-btn--restore { --c: #136a3b; }
+.rb .rb-btn--erase { --c: #dc2626; }

@@ -336,9 +336,16 @@ Route::middleware(['AdminAuth'])->group(function () {
         ->name('records.show');
 });
 
+// One recycle bin for Nikah, Divorce and Inheritance: the officer switches category on the page.
+// Which categories appear depends on their <service>.delete permissions (checked in the controller).
+Route::middleware(['AdminAuth'])->group(function () {
+    Route::get('/recycle-bin', [\App\Http\Controllers\RecycleBinController::class, 'index'])->name('recycle-bin');
+});
+
 // Nikah recycle bin: delete is reversible for 30 days, purge is permanent (Director only).
 Route::middleware(['AdminAuth'])->group(function () {
-    Route::get('/nikah-recycle-bin', [NikahRecycleBinController::class, 'index'])
+    // Old per-service address: now just opens the shared recycle bin on this category.
+    Route::get('/nikah-recycle-bin', fn () => redirect()->route('recycle-bin', ['category' => 'nikah']))
         ->middleware('permission:nikah.delete')->name('nikah.recycle-bin');
     Route::post('/nikah/{id}/restore', [NikahRecycleBinController::class, 'restore'])
         ->whereNumber('id')->middleware('permission:nikah.delete')->name('nikah.restore');
@@ -348,7 +355,8 @@ Route::middleware(['AdminAuth'])->group(function () {
 
 // Divorce recycle bin: delete is reversible for 30 days, purge is permanent (Director only).
 Route::middleware(['AdminAuth'])->group(function () {
-    Route::get('/divorce-recycle-bin', [DivorceRecycleBinController::class, 'index'])
+    // Old per-service address: now just opens the shared recycle bin on this category.
+    Route::get('/divorce-recycle-bin', fn () => redirect()->route('recycle-bin', ['category' => 'divorce']))
         ->middleware('permission:divorce.delete')->name('divorce.recycle-bin');
     Route::post('/divorce/{id}/restore', [DivorceRecycleBinController::class, 'restore'])
         ->whereNumber('id')->middleware('permission:divorce.delete')->name('divorce.restore');
@@ -358,7 +366,8 @@ Route::middleware(['AdminAuth'])->group(function () {
 
 // Inheritance recycle bin: delete is reversible for 30 days, purge is permanent (Director only).
 Route::middleware(['AdminAuth'])->group(function () {
-    Route::get('/inheritance-recycle-bin', [InheritanceRecycleBinController::class, 'index'])
+    // Old per-service address: now just opens the shared recycle bin on this category.
+    Route::get('/inheritance-recycle-bin', fn () => redirect()->route('recycle-bin', ['category' => 'inheritance']))
         ->middleware('permission:inheritance.delete')->name('inheritance.recycle-bin');
     Route::post('/inheritance/{id}/restore', [InheritanceRecycleBinController::class, 'restore'])
         ->whereNumber('id')->middleware('permission:inheritance.delete')->name('inheritance.restore');

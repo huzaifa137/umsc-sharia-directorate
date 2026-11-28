@@ -11,19 +11,19 @@
         'nikah' => [
             'label' => 'Nikah', 'icon' => 'bx-heart', 'color' => '#136a3b', 'done' => 'Approved',
             'lede' => 'Marriage registrations, approvals and certificates across your area.',
-            'dash' => route('nikah.dashboard'), 'create' => route('landing.nikah'), 'bin' => route('nikah.recycle-bin'),
+            'dash' => route('nikah.dashboard'), 'create' => route('landing.nikah'), 'bin' => route('recycle-bin', ['category' => 'nikah']),
             'noun' => 'marriage', 'search' => 'Search by reference, groom, bride or mosque',
         ],
         'divorce' => [
             'label' => 'Divorce', 'icon' => 'bx-unlink', 'color' => '#a8870a', 'done' => 'Completed',
             'lede' => 'Divorce applications, hearings and finalised cases.',
-            'dash' => route('divorce.dashboard'), 'create' => route('divorce.application'), 'bin' => route('divorce.recycle-bin'),
+            'dash' => route('divorce.dashboard'), 'create' => route('divorce.application'), 'bin' => route('recycle-bin', ['category' => 'divorce']),
             'noun' => 'divorce', 'search' => 'Search by reference, husband, wife or type',
         ],
         'inheritance' => [
             'label' => 'Inheritance', 'icon' => 'bx-pie-chart-alt', 'color' => '#2f7fa3', 'done' => 'Completed',
             'lede' => 'Sharia-compliant asset distribution and legal heirship.',
-            'dash' => route('inheritance.dashboard'), 'create' => route('inheritance.application'), 'bin' => route('inheritance.recycle-bin'),
+            'dash' => route('inheritance.dashboard'), 'create' => route('inheritance.application'), 'bin' => route('recycle-bin', ['category' => 'inheritance']),
             'noun' => 'estate', 'search' => 'Search by reference or name of the deceased',
         ],
     ][$module];
@@ -62,7 +62,7 @@
                 <p class="ml-lede">{{ $viewLede }}</p>
                 <div class="ml-hero-actions">
                     @can_permission($module . '.create')
-                        <a href="{{ $cfg['create'] }}" class="ml-btn ml-btn--gold"><i class="bx bx-plus-circle"></i>New application</a>
+                        <a href="{{ $cfg['create'] }}" class="ml-btn ml-btn--gold"><i class="bx bx-plus-circle"></i>New {{ $cfg['label'] }} application</a>
                     @endcan_permission
                     <a href="{{ $cfg['dash'] }}" class="ml-btn"><i class="bx bx-line-chart"></i>Dashboard</a>
                     @can_permission($module . '.delete')
@@ -103,7 +103,14 @@
 
     @if ($statusId === 100)
         <details class="ml-global">
-            <summary><i class="bx bx-globe"></i>Search across every service</summary>
+            <summary>
+                <span class="ml-global-ico"><i class="bx bx-globe" aria-hidden="true"></i></span>
+                <span class="ml-global-tx">
+                    <b>Search across every service</b>
+                    <small>Look up any Nikah, Divorce, Inheritance, Guardianship or Convert record from one place</small>
+                </span>
+                <i class="bx bx-chevron-down ml-global-chev" aria-hidden="true"></i>
+            </summary>
             @include('layouts.search-feature')
         </details>
     @endif

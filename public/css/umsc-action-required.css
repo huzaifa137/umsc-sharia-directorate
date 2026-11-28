@@ -1,0 +1,66 @@
+/* ==========================================================================
+   UMSC Directorate of Sharia: "action required"
+   1) sidebar count badges (.s-badge)
+   2) the Action required section on dashboards (.ar)
+   Same green / gold language as the rest of the system.
+   ========================================================================== */
+
+/* ---------- 1) sidebar badges ---------- */
+.layout-menu .s-badge {
+    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    min-width: 20px; height: 20px; padding: 0 6px; margin-inline-start: auto; border-radius: 999px;
+    font-size: 11px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+    color: #fff; background: #d92d20; box-shadow: 0 0 0 2px #fff;
+    animation: s-badge-pop .45s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+/* a parent row has an arrow on the far side, keep the badge clear of it */
+.layout-menu .menu-toggle > .s-badge { margin-inline-end: 22px; }
+.layout-menu .menu-sub .menu-link > .s-badge { background: #e5a100; color: #1c1700; box-shadow: 0 0 0 2px #fff; }
+.layout-menu .menu-item.active > .menu-link > .s-badge { box-shadow: 0 0 0 2px rgba(255, 255, 255, .0); }
+@keyframes s-badge-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .layout-menu .s-badge { animation: none; } }
+
+/* ---------- 2) action required section ---------- */
+.ar {
+    --ar-tone: #a97500; --ar-tint: #fff7e0; --ar-line: #f3dfa0;
+    margin: 0 0 22px; border: 1px solid var(--ar-line); border-radius: 18px; overflow: hidden; background: #fff;
+    box-shadow: 0 10px 30px -24px rgba(16, 35, 26, .5);
+}
+.ar.is-late { --ar-tone: #b42318; --ar-tint: #fdecea; --ar-line: #f5c2bd; }
+.ar.is-clear { --ar-tone: #136a3b; --ar-tint: #e8f5ec; --ar-line: #cfe6d6; }
+
+.ar-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px; background: linear-gradient(90deg, var(--ar-tint), #fff 75%); border-bottom: 1px solid var(--ar-line); }
+.ar.is-clear .ar-head { border-bottom: 0; }
+.ar-head-ico { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; font-size: 23px; color: var(--ar-tone); background: #fff; border: 1px solid var(--ar-line); }
+.ar-head-tx { flex: 1 1 auto; min-width: 0; }
+.ar-head-tx h2 { margin: 0; font-size: 16px; font-weight: 700; color: #10231a; }
+.ar-head-tx p { margin: 3px 0 0; font-size: 13px; color: #55655c; }
+.ar-head-tx .late, .ar .late { color: #b42318; font-weight: 700; font-style: normal; }
+.ar-count { display: grid; place-items: center; min-width: 38px; height: 38px; padding: 0 11px; border-radius: 999px; font-size: 15px; font-weight: 800; color: #fff; background: var(--ar-tone); font-variant-numeric: tabular-nums; }
+
+.ar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; padding: 16px 20px 20px; }
+.ar-card {
+    position: relative; display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 14px;
+    border: 1px solid #e4eae6; background: #fbfdfb; color: inherit; text-decoration: none;
+    transition: border-color .15s, box-shadow .15s, transform .15s, background .15s;
+}
+.ar-card::before { content: ""; position: absolute; inset-block: 10px; inset-inline-start: 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--mod, #136a3b); }
+.ar-card:hover { background: #fff; border-color: color-mix(in srgb, var(--mod, #136a3b) 40%, #fff); box-shadow: 0 12px 24px -18px rgba(16, 35, 26, .6); transform: translateY(-2px); color: inherit; }
+.ar-card.is-late { border-color: #f5c2bd; background: #fffafa; }
+.ar-ico { display: grid; place-items: center; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; font-size: 21px; color: var(--mod, #136a3b); background: color-mix(in srgb, var(--mod, #136a3b) 12%, #fff); }
+.ar-body { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.ar-name { font-size: 14px; font-weight: 700; color: #10231a; }
+.ar-meta { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 11.5px; color: #66756c; }
+.ar-num { flex: 0 0 auto; font-size: 24px; font-weight: 800; line-height: 1; color: #10231a; font-variant-numeric: tabular-nums; }
+.ar-go { flex: 0 0 auto; font-size: 20px; color: #98a59d; transition: transform .15s, color .15s; }
+.ar-card:hover .ar-go { transform: translateX(3px); color: var(--mod, #136a3b); }
+
+/* inside one service dashboard it is a slim strip, not a panel */
+.ar--compact .ar-grid { grid-template-columns: 1fr; padding: 12px 20px 16px; }
+.ar--compact .ar-head { padding: 12px 20px; }
+.ar--compact .ar-head-ico { width: 38px; height: 38px; font-size: 20px; }
+
+[dir="rtl"] .ar-go { transform: scaleX(-1); }
+[dir="rtl"] .ar-card:hover .ar-go { transform: scaleX(-1) translateX(3px); }
+@media (max-width: 575px) { .ar-head { padding: 14px 16px; } .ar-grid { padding: 14px 16px 16px; grid-template-columns: 1fr; } }
+@media print { .ar { display: none !important; } }

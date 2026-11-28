@@ -31,7 +31,7 @@
             </div>
             <div class="avatar-group align-items-center gap-2">
                 @if (\App\Services\AccessControl::can('nikah.delete'))
-                    <a href="{{ route('nikah.recycle-bin') }}" class="btn btn-outline-secondary btn-sm">
+                    <a href="{{ route('recycle-bin', ['category' => 'nikah']) }}" class="btn btn-outline-secondary btn-sm">
                         <i class="bx bx-trash me-1"></i> Recycle bin
                     </a>
                 @endif
