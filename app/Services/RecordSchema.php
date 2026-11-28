@@ -133,6 +133,8 @@ class RecordSchema
             ['Telephone', $p . '_phone', 'phone'],
             ['Email', $p . '_email'],
             ['Tribe', $p . '_tribe'],
+            ['Country', $p . '_country'],
+            ['ID document', [$p . '_id_type', $p . '_id_type_other'], 'headline', ' '],
             ['Residence', [$p . '_village', $p . '_parish', $p . '_sub_county', $p . '_municipality', $p . '_district'], 'address'],
             ['Plot number', $p . '_plot_number'],
         ];
@@ -166,22 +168,40 @@ class RecordSchema
                 ['Husband', self::join($r->groom_given_name, $r->groom_surname)],
                 ['Wife', self::join($r->bride_given_name, $r->bride_surname)],
                 ['Type', $r->divorce_type ? Str::headline($r->divorce_type) : null],
+                ['Marriage', $r->nikah_reference],
+                ['Divorced on', $r->divorce_date ? $r->divorce_date->format('j F Y') : null],
                 ['Imam', $r->imam_name],
             ],
             'sections' => [
                 ['id' => 'husband', 'title' => 'Husband', 'fields' => $spouse('groom')],
                 ['id' => 'wife', 'title' => 'Wife', 'fields' => $spouse('bride')],
+                ['id' => 'marriage', 'title' => 'Marriage dissolved', 'fields' => [
+                    ['Nikah reference', 'nikah_reference'],
+                    ['Date of the marriage', 'marriage_date', 'date'],
+                    ['Date of the divorce', 'divorce_date', 'date'],
+                ]],
                 ['id' => 'divorce', 'title' => 'Divorce details', 'fields' => [
                     ['Type of divorce', 'divorce_type', 'headline'],
                     ['Talaq count', 'talaq_count'],
+                    ["Khul' compensation", 'khul_compensation', 'money'],
+                    ['Ground for faskh', 'faskh_ground', 'headline'],
                     ['Initiated by', 'divorce_initiated_by', 'headline'],
                     ['Place', 'divorce_place'],
                     ['Reason', 'divorce_reason', 'long'],
                 ]],
-                ['id' => 'children', 'title' => 'Children and custody', 'fields' => [
+                ['id' => 'iddah', 'title' => 'Reconciliation and iddah', 'fields' => [
+                    ['Reconciliation attempted', 'reconciliation_attempted', 'yesno'],
+                    ['Reconciliation details', 'reconciliation_details', 'long'],
+                    ['Wife pregnant', 'wife_pregnant', 'headline'],
+                    ['Iddah ends', 'iddah_end_date', 'date'],
+                ]],
+                ['id' => 'children', 'title' => 'Children and settlement', 'fields' => [
                     ['Children involved', 'children_involved', 'yesno'],
                     ['Number of children', 'num_children'],
                     ['Custody arrangement', 'custody_arrangement', 'long'],
+                    ['Child maintenance', 'child_maintenance', 'long'],
+                    ['Mahr status', 'mahr_status', 'headline'],
+                    ['Mahr notes', 'mahr_notes', 'long'],
                 ]],
                 ['id' => 'witnesses', 'title' => 'Witnesses', 'groups' => [
                     ['First witness', $witness('w1')],

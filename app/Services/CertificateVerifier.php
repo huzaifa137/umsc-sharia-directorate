@@ -426,6 +426,8 @@ class CertificateVerifier
     /** The progress tracker: Received, Under review, Certificate issued (or Not approved). */
     private static function steps(array $r): array
     {
+        // A divorce is "finalised" and a certificate "issued"; same stage, clearer words.
+        $final = ($r['type'] ?? '') === 'divorce' ? 'Divorce finalised' : 'Certificate issued';
         $steps = [[
             'state' => 'done',
             'label' => 'Application received',
@@ -435,13 +437,13 @@ class CertificateVerifier
 
         if ($r['issued']) {
             $steps[] = ['state' => 'done', 'label' => 'Reviewed and approved', 'note' => null, 'date' => null];
-            $steps[] = ['state' => 'done', 'label' => 'Certificate issued', 'note' => null, 'date' => $r['decided_on']];
+            $steps[] = ['state' => 'done', 'label' => $final, 'note' => null, 'date' => $r['decided_on']];
         } elseif ($r['rejected']) {
             $steps[] = ['state' => 'done', 'label' => 'Reviewed', 'note' => null, 'date' => null];
             $steps[] = ['state' => 'stopped', 'label' => 'Not approved', 'note' => 'No certificate was issued.', 'date' => $r['decided_on']];
         } else {
             $steps[] = ['state' => 'current', 'label' => 'Under review', 'note' => 'The Directorate is checking the details.', 'date' => null];
-            $steps[] = ['state' => 'todo', 'label' => 'Certificate issued', 'note' => 'Shown here once the application is approved.', 'date' => null];
+            $steps[] = ['state' => 'todo', 'label' => $final, 'note' => 'Shown here once the application is approved.', 'date' => null];
         }
 
         return $steps;
