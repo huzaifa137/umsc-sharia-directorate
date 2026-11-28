@@ -106,6 +106,14 @@
                     <a href="{{ route('inheritance.application') }}" class="menu-link"><div data-shell="application">Application</div></a>
                 </li>
                 @endcan_permission
+                <li class="menu-item {{ request()->routeIs('inheritance.status.applications') ? 'active' : '' }}">
+                    <a href="{{ route('inheritance.status.applications', 100) }}" class="menu-link"><div data-shell="all_applications">All applications</div></a>
+                </li>
+                @can_permission('inheritance.delete')
+                <li class="menu-item {{ request()->routeIs('inheritance.recycle-bin') ? 'active' : '' }}">
+                    <a href="{{ route('inheritance.recycle-bin') }}" class="menu-link"><div data-shell="recycle_bin">Recycle bin</div></a>
+                </li>
+                @endcan_permission
             </ul>
         </li>
         @endcan_permission

@@ -148,6 +148,32 @@ class InheritanceApplication extends Model
         return $this->hasMany(InheritanceHeirMember::class)->orderBy('id');
     }
 
+    /** Title shown in global search and certificate lists. */
+    public function searchTitle(): string
+    {
+        return 'Inheritance Application - ' . trim((string) $this->deceased_name);
+    }
+
+    /** Everything an officer might type to find this estate again. Never includes documents. */
+    public function searchKeywords(): string
+    {
+        return implode(' ', array_filter([
+            $this->application_id, $this->nikah_reference, $this->court_reference, $this->death_certificate_number,
+            $this->deceased_name, $this->deceased_nin, $this->place_of_death, $this->last_residence,
+            $this->residence_district, $this->residence_village,
+            $this->applicant_name, $this->applicant_nin, $this->applicant_phone, $this->applicant_email,
+        ]));
+    }
+
+    /** Stored files that belong to this record (used when the record is erased for good). */
+    public function documentPaths(): array
+    {
+        return array_values(array_filter(array_map(
+            fn ($spec) => $this->{$spec[0]},
+            array_values(self::DOCUMENTS)
+        )));
+    }
+
     public function verification()
     {
         return $this->hasOne(InheritanceVerification::class);

@@ -13,6 +13,8 @@ use App\Http\Controllers\RecordController;
 use App\Http\Controllers\NikahRecycleBinController;
 use App\Http\Controllers\DivorceController;
 use App\Http\Controllers\DivorceRecycleBinController;
+use App\Http\Controllers\InheritanceController;
+use App\Http\Controllers\InheritanceRecycleBinController;
 
 
 use Illuminate\Support\Facades\Hash;
@@ -153,23 +155,26 @@ Route::controller(MasterController::class)->group(function () {
         // "Delete" = recycle bin (reason required); the bin itself is further down with the Nikah one.
         Route::delete('/divorce/{id}', [DivorceController::class, 'destroy'])->whereNumber('id')->middleware('permission:divorce.delete');
 
-        // Inheritance Routes 
+        // Inheritance Routes (same shape as Divorce: wizard form, lookups, recycle bin)
 
-        Route::get('/inheritance-application', 'inheritanceApplication')->name('inheritance.application')->middleware('permission:inheritance.create');
         Route::get('inheritance-dashboard', 'inheritanceDashboard')->name('inheritance.dashboard')->middleware('permission:inheritance.view');
+        Route::get('/inheritance-application', [InheritanceController::class, 'create'])->name('inheritance.application')->middleware('permission:inheritance.create');
         Route::get('/inheritance-status-applications/{statusId}', 'inheritanceStatusApplications')
             ->name('inheritance.status.applications')->middleware('permission:inheritance.view');
 
-        Route::post('/save-inheritance-application', 'saveInheritanceApplication')->name('save.inheritance.application')->middleware('permission:inheritance.create');
-        Route::post('/inheritance-status-update/{id}', 'updateApplicationStatus')->name('inheritance.status.update')->defaults('type', 'inheritance')->middleware('permission:inheritance.approve');
+        Route::get('/inheritance/lookup-marriage', [InheritanceController::class, 'lookupMarriage'])->name('inheritance.lookup-marriage')->middleware('permission:inheritance.create');
+        Route::get('/inheritance/check-duplicate', [InheritanceController::class, 'checkDuplicate'])->name('inheritance.check-duplicate')->middleware('permission:inheritance.create');
+        Route::post('/inheritance/calculate', [InheritanceController::class, 'calculate'])->name('inheritance.calculate')->middleware('permission:inheritance.view');
 
-        Route::prefix('inheritance')->group(function () {
-            Route::get('{id}/details', 'detailsInheritanceApplication')->name('inheritance.details')->middleware('permission:inheritance.view');
-            Route::post('{id}/delete', 'deleteInheritanceApplication')->name('inheritance.delete')->middleware('permission:inheritance.delete');
+        Route::post('/save-inheritance-application', [InheritanceController::class, 'store'])->name('save.inheritance.application')->middleware('permission:inheritance.create');
+        Route::post('/inheritance-status-update/{id}', [InheritanceController::class, 'updateStatus'])->name('inheritance.status.update')->middleware('permission:inheritance.approve');
 
-            Route::get('/{id}/information', 'getInheritanceDetails')->middleware('permission:inheritance.view');
-            Route::post('/{id}/update', 'updateInheritanceInformation')->name('inheritance.update')->middleware('permission:inheritance.edit');
-        });
+        Route::get('/inheritance/{id}/edit', [InheritanceController::class, 'edit'])->whereNumber('id')->name('inheritance.edit.applications')->middleware('permission:inheritance.edit');
+        Route::post('/inheritance/{id}/save', [InheritanceController::class, 'update'])->whereNumber('id')->name('inheritance.update')->middleware('permission:inheritance.edit');
+        Route::get('/inheritance/{id}/details', [InheritanceController::class, 'details'])->whereNumber('id')->name('inheritance.details')->middleware('permission:inheritance.view');
+
+        // "Delete" = recycle bin (reason required); the bin itself is further down with the Nikah and Divorce ones.
+        Route::delete('/inheritance/{id}', [InheritanceController::class, 'destroy'])->whereNumber('id')->name('inheritance.delete')->middleware('permission:inheritance.delete');
 
         // Guardianship Routes 
 
@@ -347,6 +352,16 @@ Route::middleware(['AdminAuth'])->group(function () {
         ->whereNumber('id')->middleware('permission:divorce.delete')->name('divorce.restore');
     Route::delete('/divorce/{id}/purge', [DivorceRecycleBinController::class, 'purge'])
         ->whereNumber('id')->middleware('permission:divorce.delete')->name('divorce.purge');
+});
+
+// Inheritance recycle bin: delete is reversible for 30 days, purge is permanent (Director only).
+Route::middleware(['AdminAuth'])->group(function () {
+    Route::get('/inheritance-recycle-bin', [InheritanceRecycleBinController::class, 'index'])
+        ->middleware('permission:inheritance.delete')->name('inheritance.recycle-bin');
+    Route::post('/inheritance/{id}/restore', [InheritanceRecycleBinController::class, 'restore'])
+        ->whereNumber('id')->middleware('permission:inheritance.delete')->name('inheritance.restore');
+    Route::delete('/inheritance/{id}/purge', [InheritanceRecycleBinController::class, 'purge'])
+        ->whereNumber('id')->middleware('permission:inheritance.delete')->name('inheritance.purge');
 });
 
 Route::get('/test1', function () {

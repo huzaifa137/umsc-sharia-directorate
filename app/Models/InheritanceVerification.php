@@ -15,9 +15,11 @@ class InheritanceVerification extends Model
         'verification_notes',
     ];
 
+    protected $casts = ['verification_date' => 'date:Y-m-d'];
+
     public function application()
     {
-        return $this->belongsTo(InheritanceApplication::class);
+        return $this->belongsTo(InheritanceApplication::class, 'inheritance_application_id');
     }
 }
 

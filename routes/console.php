@@ -13,3 +13,6 @@ Artisan::command('inspire', function () {
 
 // Same for the Divorce recycle bin.
 \Illuminate\Support\Facades\Schedule::command('divorce:purge-trash')->dailyAt('02:10')->onOneServer();
+
+// And the Inheritance recycle bin (documents included).
+\Illuminate\Support\Facades\Schedule::command('inheritance:purge-trash')->dailyAt('02:20')->onOneServer();
