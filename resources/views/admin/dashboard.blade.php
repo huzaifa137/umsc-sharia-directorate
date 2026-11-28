@@ -24,7 +24,7 @@
             @else
                 {{-- ============ MASTHEAD ============ --}}
                 <section class="ud-mast ud-hero" aria-label="Welcome">
-                    <div class="ud-hero__photo" aria-hidden="true"></div>
+                    <div class="ud-hero__photo" aria-hidden="true" role="img"></div>
                     <div class="ud-hero__shade" aria-hidden="true"></div>
 
                     <div class="ud-hero__body">
@@ -40,12 +40,6 @@
                             @endif
                         </div>
                     </div>
-
-                    <figure class="ud-hero__frame">
-                        <div class="ud-hero__arch">
-                            <img src="{{ asset('assets/img/umsc-mosque.jpg') }}" width="760" height="426" alt="Aerial view of the mosque with its golden dome and minaret" decoding="async" fetchpriority="high">
-                        </div>
-                    </figure>
 
                     <div class="ud-focus" id="ud-focus" aria-live="polite"></div>
                 </section>
