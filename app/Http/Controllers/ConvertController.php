@@ -150,7 +150,7 @@ class ConvertController extends Controller
         if ($foreign) {
             $rules['id_type'] = ['required', 'in:passport,refugee_id,residence_permit,other'];
             $rules['id_type_other'] = [$request->input('id_type') === 'other' ? 'required' : 'nullable', 'string', 'max:100'];
-            $rules['nin'] = ['required', 'string', 'min:4', 'max:20', 'regex:/^[A-Za-z0-9][A-Za-z0-9\/-]*$/'];
+            $rules['nin'] = ['nullable', 'string', 'min:4', 'max:20', 'regex:/^[A-Za-z0-9][A-Za-z0-9\/-]*$/'];
         } else {
             $rules['nin'] = ['nullable', 'string', 'max:20'];
         }
@@ -178,7 +178,6 @@ class ConvertController extends Controller
             'declaration_agreement.in' => 'The convert must confirm that they are entering Islam of their own free will.',
             'declaration_agreement.required' => 'The convert must confirm that they are entering Islam of their own free will.',
             'guardian_phone.required_with' => "Enter the sponsor's telephone number.",
-            'nin.required' => "Enter the convert's ID document number.",
             'consent_given_by.required' => 'Enter the name of the parent or guardian who agreed.',
             'consent_relationship.required' => 'Say how this person is related to the convert.',
             'consent_phone.required' => "Enter the parent or guardian's telephone number.",

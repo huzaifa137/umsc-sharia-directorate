@@ -128,8 +128,8 @@
                         placeholder="Select ID document" show-if="#guardian_country!=UG" />
                     <x-form.text name="guardian_id_type_other" label="Specify the ID document" required
                         placeholder="e.g. Driving permit" autocomplete="off" show-if="#guardian_id_type=other" />
-                    <x-form.text name="guardian_nin" id="guardian_nin" label="National ID number (NIN)" required
-                        rule="id" transform="upper" country="#guardian_country" id-type="#guardian_id_type" />
+                    <x-form.text name="guardian_nin" id="guardian_nin" label="National ID number (NIN)"
+                        rule="id" transform="upper" country="#guardian_country" id-type="#guardian_id_type" id-optional hint="Optional." />
                     <x-form.phone name="guardian_phone" label="Telephone number" :countries="$countries" required />
                     <x-form.text name="guardian_email" label="Email address" type="email" rule="email" icon="bx-envelope" />
                     <x-form.text name="guardian_occupation" label="Occupation" />

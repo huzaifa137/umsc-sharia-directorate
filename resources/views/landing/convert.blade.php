@@ -84,8 +84,8 @@
                     <x-form.text name="id_type_other" label="Specify the ID document" required
                         placeholder="e.g. Driving permit" autocomplete="off" show-if="#id_type=other" />
                     <x-form.text name="nin" id="nin" label="National ID number (NIN)" rule="id" transform="upper"
-                        country="#country" id-type="#id_type"
-                        hint="A person cannot be on the register twice: the number is checked when you submit." />
+                        country="#country" id-type="#id_type" id-optional
+                        hint="Optional. If given, the number is checked so a person is not registered twice." />
                     <x-form.select name="tribe" label="Tribe" :options="$tribes" searchable addable required
                         placeholder="Select tribe" />
                     <x-form.text name="occupation" label="Occupation" required autocomplete="off" />

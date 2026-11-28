@@ -57,6 +57,10 @@
 .rg-eyebrow em { font-style: normal; opacity: .55; margin-inline: 3px; }
 .ud.rg h1.rg-title, .rg-title { color: #fff; font-family: var(--serif); font-size: clamp(2.2rem, 4vw, 3.3rem); line-height: 1.04; font-weight: 600; letter-spacing: -.01em; text-shadow: 0 2px 20px rgba(0, 0, 0, .25); }
 .rg-title::after { content: ""; display: block; width: 64px; height: 3px; margin-block-start: 14px; border-radius: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-l)); }
+/* Guardianship Registry: the title is long, so keep it on one line instead of wrapping and growing the banner. */
+.rg--guardianship .rg-hero__main { max-width: none; }
+.ud.rg.rg--guardianship h1.rg-title, .rg--guardianship .rg-title { white-space: nowrap; font-size: clamp(1.7rem, 3.3vw, 2.9rem); }
+@media (max-width: 420px) { .ud.rg.rg--guardianship h1.rg-title, .rg--guardianship .rg-title { white-space: normal; } }
 .ud.rg .rg-lede { max-width: 520px; margin-block-start: 14px; font-size: 15px; color: rgba(255, 255, 255, .86); }
 .rg-date { margin-block-start: 14px; font-size: 13px; color: rgba(255, 255, 255, .78); }
 .rg-date b { color: #fff; font-weight: 600; }

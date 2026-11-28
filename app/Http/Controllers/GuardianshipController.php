@@ -236,9 +236,10 @@ class GuardianshipController extends Controller
             if ($foreign) {
                 $rules["{$who}_id_type"] = ['required', 'in:passport,refugee_id,residence_permit,other'];
                 $rules["{$who}_id_type_other"] = [$request->input("{$who}_id_type") === 'other' ? 'required' : 'nullable', 'string', 'max:100'];
-                $rules["{$who}_nin"] = ['required', 'string', 'min:4', 'max:20', 'regex:/^[A-Za-z0-9][A-Za-z0-9\/-]*$/'];
+                $rules["{$who}_nin"] = ['nullable', 'string', 'min:4', 'max:20', 'regex:/^[A-Za-z0-9][A-Za-z0-9\/-]*$/'];
             } else {
-                $rules["{$who}_nin"] = ['required', 'string', 'size:14', 'regex:/^[A-Za-z0-9]{14}$/'];
+                // The NIN is optional: when given, it must still be a valid 14-character NIN.
+                $rules["{$who}_nin"] = ['nullable', 'string', 'size:14', 'regex:/^[A-Za-z0-9]{14}$/'];
             }
         }
 
@@ -259,7 +260,6 @@ class GuardianshipController extends Controller
             'family_consent_notes.required_if' => 'Say what the disagreement is about.',
             'health_conditions.required' => 'Describe the ward\'s condition, so the Directorate can see why care is needed.',
             'guardian_nin.size' => 'A Ugandan NIN has 14 letters and digits.',
-            'guardian_nin.required' => 'Enter the guardian\'s ID document number.',
             'powers_granted.required' => 'Choose at least one power the guardian will hold.',
             'powers_granted.min' => 'Choose at least one power the guardian will hold.',
             'ward_photo.required' => 'Please upload the ward\'s photograph.',
@@ -397,7 +397,7 @@ class GuardianshipController extends Controller
         } elseif (($data['guardian_id_type'] ?? null) !== 'other') {
             $data['guardian_id_type_other'] = null;
         }
-        $data['guardian_nin'] = strtoupper(trim((string) $request->input('guardian_nin')));
+        $data['guardian_nin'] = filled($request->input('guardian_nin')) ? strtoupper(trim((string) $request->input('guardian_nin'))) : null;
 
         // The older single-line address stays filled in, for reports and for records read by older screens.
         $data['guardian_address'] = collect([
