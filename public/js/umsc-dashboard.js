@@ -29,9 +29,7 @@
             updated: 'Updated {t}', updated_now: 'Updated now', auto: 'Auto-refresh', auto_title: 'Refresh the numbers every 5 minutes while this tab is open',
             refresh: 'Refresh', print: 'Print',
             m_nikah: 'Nikah', m_divorce: 'Divorce', m_inheritance: 'Inheritance', m_guardianship: 'Guardianship', m_convert: 'Converts', m_consultancy: 'Consultancy',
-            h_services: 'Services', h_overview: 'Registrations & status', h_queue: 'Work queue', h_insights: 'Insights', h_recent: 'Recent activity', h_glance: 'Directorate at a glance',
-            h_actions: 'Quick actions',
-            hp_queue: 'Approval queue', hp_waiting: 'waiting', hp_clear: 'Nothing waiting', hp_completion: 'Completion', hp_oldest: 'Oldest: {n} d',
+            h_services: 'Services', h_overview: 'Registrations & status', h_queue: 'Work queue', h_insights: 'Insights', h_recent: 'Recent activity', hp_queue: 'Approval queue', hp_waiting: 'waiting', hp_clear: 'Nothing waiting', hp_completion: 'Completion', hp_oldest: 'Oldest: {n} d',
             kpi_total: 'All records', kpi_pending: 'Awaiting action', kpi_overdue: 'Overdue', kpi_done: 'Completed', kpi_fresh: 'New this week',
             kpi_turnaround: 'Avg. processing time', kpi_rejection: 'Rejection rate', kpi_trend: 'This month',
             sub_services: 'Across {n} service(s)', sub_queue_clear: 'Nothing is waiting', sub_oldest: 'Oldest has waited {n} day(s)',
@@ -53,14 +51,12 @@
             th_ref: 'Reference', th_record: 'Record', th_place: 'Area', th_waiting: 'Waiting', th_action: 'Action',
             today: 'Today', day: 'day', days: 'days', review: 'Review', pending_empty: 'You are all caught up. Nothing is waiting for your decision.',
             c_aging: 'How long records have waited', c_aging_sub: 'Current pending queue, by age', ag_unit: 'days', ag_empty: 'The queue is empty.',
-            a_new: 'New {m}', a_desc: 'Register a record',
             svc_new: '+{n} this month', svc_wait: '{n} waiting', svc_done: '{n} completed', svc_rej: '{n} rejected', svc_quiet: 'No new activity',
             ins_dowry: 'Dowry type', ins_mosques: 'Top mosques (Nikah)', ins_divorce_type: 'Divorce type', ins_divorce_by: 'Divorce initiated by',
             ins_guardian_type: 'Guardianship type', ins_inherit_rel: 'Applicant relationship', ins_convert_religion: 'Former religion', ins_consult_type: 'Consultation type',
             ins_sub: 'Selected period',
             c_recent: 'Latest registrations', c_recent_sub: 'Newest records across your services', recent_empty: 'No records yet.',
             c_activity: 'System activity', c_activity_sub: 'What staff have done recently', activity_empty: 'No recent activity to show.',
-            g_fatwa: 'Published Fatwa', g_staff: 'Staff accounts',
             err_load: 'Could not refresh the dashboard. Showing the last data.', no_data: 'No data for this selection.', chart_fail: 'This chart could not be drawn.'
         },
         sw: {
@@ -72,9 +68,7 @@
             updated: 'Imesasishwa {t}', updated_now: 'Imesasishwa sasa hivi', auto: 'Sasisha kiotomatiki', auto_title: 'Sasisha namba kila dakika 2 wakati kichupo hiki kimefunguliwa',
             refresh: 'Sasisha', print: 'Chapisha',
             m_nikah: 'Nikah', m_divorce: 'Talaka', m_inheritance: 'Mirathi', m_guardianship: 'Ulezi', m_convert: 'Waliosilimu', m_consultancy: 'Ushauri',
-            h_services: 'Huduma', h_overview: 'Usajili na hali', h_queue: 'Foleni ya kazi', h_insights: 'Uchambuzi', h_recent: 'Shughuli za hivi karibuni', h_glance: 'Idara kwa muhtasari',
-            h_actions: 'Vitendo vya haraka',
-            hp_queue: 'Foleni ya idhini', hp_waiting: 'zinasubiri', hp_clear: 'Hakuna kinachosubiri', hp_completion: 'Zilizokamilika', hp_oldest: 'Ya zamani zaidi: siku {n}',
+            h_services: 'Huduma', h_overview: 'Usajili na hali', h_queue: 'Foleni ya kazi', h_insights: 'Uchambuzi', h_recent: 'Shughuli za hivi karibuni', hp_queue: 'Foleni ya idhini', hp_waiting: 'zinasubiri', hp_clear: 'Hakuna kinachosubiri', hp_completion: 'Zilizokamilika', hp_oldest: 'Ya zamani zaidi: siku {n}',
             kpi_total: 'Rekodi zote', kpi_pending: 'Zinasubiri hatua', kpi_overdue: 'Zilizochelewa', kpi_done: 'Zilizokamilika', kpi_fresh: 'Mpya wiki hii',
             kpi_turnaround: 'Wastani wa muda wa kushughulikia', kpi_rejection: 'Kiwango cha kukataliwa', kpi_trend: 'Mwezi huu',
             sub_services: 'Katika huduma {n}', sub_queue_clear: 'Hakuna kinachosubiri', sub_oldest: 'Ya zamani zaidi imesubiri siku {n}',
@@ -96,14 +90,12 @@
             th_ref: 'Namba', th_record: 'Rekodi', th_place: 'Eneo', th_waiting: 'Inasubiri', th_action: 'Hatua',
             today: 'Leo', day: 'siku', days: 'siku', review: 'Kagua', pending_empty: 'Umemaliza yote. Hakuna kinachosubiri uamuzi wako.',
             c_aging: 'Muda ambao rekodi zimesubiri', c_aging_sub: 'Foleni ya sasa, kwa umri', ag_unit: 'siku', ag_empty: 'Foleni haina kitu.',
-            a_new: '{m} mpya', a_desc: 'Sajili rekodi',
             svc_new: '+{n} mwezi huu', svc_wait: '{n} zinasubiri', svc_done: '{n} zimekamilika', svc_rej: '{n} zimekataliwa', svc_quiet: 'Hakuna shughuli mpya',
             ins_dowry: 'Aina ya mahari', ins_mosques: 'Misikiti inayoongoza (Nikah)', ins_divorce_type: 'Aina ya talaka', ins_divorce_by: 'Talaka imeanzishwa na',
             ins_guardian_type: 'Aina ya ulezi', ins_inherit_rel: 'Uhusiano wa mwombaji', ins_convert_religion: 'Dini ya awali', ins_consult_type: 'Aina ya ushauri',
             ins_sub: 'Kipindi kilichochaguliwa',
             c_recent: 'Usajili wa hivi karibuni', c_recent_sub: 'Rekodi mpya zaidi katika huduma zako', recent_empty: 'Bado hakuna rekodi.',
             c_activity: 'Shughuli za mfumo', c_activity_sub: 'Walichofanya wafanyakazi hivi karibuni', activity_empty: 'Hakuna shughuli za hivi karibuni.',
-            g_fatwa: 'Fatwa zilizochapishwa', g_staff: 'Akaunti za wafanyakazi',
             err_load: 'Imeshindwa kusasisha dashibodi. Inaonyesha data ya mwisho.', no_data: 'Hakuna data kwa chaguo hili.', chart_fail: 'Chati hii haikuweza kuchorwa.'
         },
         ar: {
@@ -115,9 +107,7 @@
             updated: 'آخر تحديث {t}', updated_now: 'تم التحديث الآن', auto: 'تحديث تلقائي', auto_title: 'تحديث الأرقام كل دقيقتين أثناء فتح هذه الصفحة',
             refresh: 'تحديث', print: 'طباعة',
             m_nikah: 'النكاح', m_divorce: 'الطلاق', m_inheritance: 'المواريث', m_guardianship: 'الولاية', m_convert: 'المهتدون', m_consultancy: 'الاستشارات',
-            h_services: 'الخدمات', h_overview: 'التسجيلات والحالة', h_queue: 'قائمة العمل', h_insights: 'تحليلات', h_recent: 'النشاط الأخير', h_glance: 'المديرية في لمحة',
-            h_actions: 'إجراءات سريعة',
-            hp_queue: 'قائمة الاعتماد', hp_waiting: 'بالانتظار', hp_clear: 'لا شيء بالانتظار', hp_completion: 'نسبة الإنجاز', hp_oldest: 'الأقدم: {n} يوم',
+            h_services: 'الخدمات', h_overview: 'التسجيلات والحالة', h_queue: 'قائمة العمل', h_insights: 'تحليلات', h_recent: 'النشاط الأخير', hp_queue: 'قائمة الاعتماد', hp_waiting: 'بالانتظار', hp_clear: 'لا شيء بالانتظار', hp_completion: 'نسبة الإنجاز', hp_oldest: 'الأقدم: {n} يوم',
             kpi_total: 'جميع السجلات', kpi_pending: 'بانتظار الإجراء', kpi_overdue: 'متأخرة', kpi_done: 'المكتملة', kpi_fresh: 'جديدة هذا الأسبوع',
             kpi_turnaround: 'متوسط مدة المعالجة', kpi_rejection: 'نسبة الرفض', kpi_trend: 'هذا الشهر',
             sub_services: 'عبر {n} خدمة', sub_queue_clear: 'لا شيء بالانتظار', sub_oldest: 'الأقدم ينتظر منذ {n} يوم',
@@ -139,23 +129,21 @@
             th_ref: 'المرجع', th_record: 'السجل', th_place: 'المنطقة', th_waiting: 'مدة الانتظار', th_action: 'إجراء',
             today: 'اليوم', day: 'يوم', days: 'أيام', review: 'مراجعة', pending_empty: 'لقد أنجزت كل شيء. لا شيء بانتظار قرارك.',
             c_aging: 'مدة انتظار السجلات', c_aging_sub: 'قائمة الانتظار الحالية حسب العمر', ag_unit: 'أيام', ag_empty: 'قائمة الانتظار فارغة.',
-            a_new: '{m} جديد', a_desc: 'تسجيل سجل جديد',
             svc_new: '+{n} هذا الشهر', svc_wait: '{n} بالانتظار', svc_done: '{n} مكتملة', svc_rej: '{n} مرفوضة', svc_quiet: 'لا نشاط جديد',
             ins_dowry: 'نوع المهر', ins_mosques: 'أكثر المساجد (النكاح)', ins_divorce_type: 'نوع الطلاق', ins_divorce_by: 'الطلاق بمبادرة',
             ins_guardian_type: 'نوع الولاية', ins_inherit_rel: 'صلة مقدّم الطلب', ins_convert_religion: 'الديانة السابقة', ins_consult_type: 'نوع الاستشارة',
             ins_sub: 'الفترة المحددة',
             c_recent: 'أحدث التسجيلات', c_recent_sub: 'أحدث السجلات عبر خدماتك', recent_empty: 'لا توجد سجلات بعد.',
             c_activity: 'نشاط النظام', c_activity_sub: 'ما قام به الموظفون مؤخراً', activity_empty: 'لا يوجد نشاط حديث لعرضه.',
-            g_fatwa: 'الفتاوى المنشورة', g_staff: 'حسابات الموظفين',
             err_load: 'تعذّر تحديث اللوحة. يتم عرض آخر بيانات.', no_data: 'لا توجد بيانات لهذا الاختيار.', chart_fail: 'تعذّر رسم هذا المخطط.'
         }
     };
 
     // Labels added for the Patch 7 layout.
     var EXTRA = {
-        en: { pc_30: '30d', pc_90: '90d', pc_365: '12m', pc_all: 'All', live: 'Live', f_wait: 'Waiting', f_overdue: 'Overdue', f_done: 'Completed', f_tab_all: 'All services', h_growth: 'Growth & rhythm', c_cum: 'Cumulative registrations', c_cum_sub: 'Running total over the last 12 months', c_radial: 'Completion by service', c_radial_sub: 'Share of each service\'s records that are completed', c_heat: 'Activity calendar', c_heat_sub: 'New records per day, last 12 weeks', c_rank: 'Service ranking', c_rank_sub: 'By total records in the selected period', rank_records: 'records' },
-        sw: { pc_30: 'Siku 30', pc_90: 'Siku 90', pc_365: 'Miezi 12', pc_all: 'Zote', live: 'Moja kwa moja', f_wait: 'Zinasubiri', f_overdue: 'Zilizochelewa', f_done: 'Zilizokamilika', f_tab_all: 'Huduma zote', h_growth: 'Ukuaji na mwenendo', c_cum: 'Jumla ya usajili inayoongezeka', c_cum_sub: 'Jumla ya miezi 12 iliyopita', c_radial: 'Ukamilishaji kwa huduma', c_radial_sub: 'Asilimia ya rekodi zilizokamilika kwa kila huduma', c_heat: 'Kalenda ya shughuli', c_heat_sub: 'Rekodi mpya kwa siku, wiki 12 zilizopita', c_rank: 'Orodha ya huduma', c_rank_sub: 'Kwa jumla ya rekodi katika kipindi', rank_records: 'rekodi' },
-        ar: { pc_30: '30 يوماً', pc_90: '90 يوماً', pc_365: '12 شهراً', pc_all: 'الكل', live: 'مباشر', f_wait: 'بالانتظار', f_overdue: 'متأخرة', f_done: 'المكتملة', f_tab_all: 'كل الخدمات', h_growth: 'النمو والإيقاع', c_cum: 'إجمالي التسجيلات التراكمي', c_cum_sub: 'المجموع المتراكم خلال آخر 12 شهراً', c_radial: 'نسبة الإنجاز حسب الخدمة', c_radial_sub: 'نسبة السجلات المكتملة في كل خدمة', c_heat: 'تقويم النشاط', c_heat_sub: 'السجلات الجديدة يومياً، آخر 12 أسبوعاً', c_rank: 'ترتيب الخدمات', c_rank_sub: 'حسب إجمالي السجلات في الفترة', rank_records: 'سجل' }
+        en: { pc_30: '30d', pc_90: '90d', pc_365: '12m', pc_all: 'All', live: 'Live', f_wait: 'Waiting', f_overdue: 'Overdue', f_done: 'Completed', f_tab_all: 'All services', c_radial: 'Completion by service', c_radial_sub: 'Share of each service\'s records that are completed', c_heat: 'Activity calendar', c_heat_sub: 'New records per day, last 12 weeks', c_rank: 'Service ranking', c_rank_sub: 'By total records in the selected period', rank_records: 'records' },
+        sw: { pc_30: 'Siku 30', pc_90: 'Siku 90', pc_365: 'Miezi 12', pc_all: 'Zote', live: 'Moja kwa moja', f_wait: 'Zinasubiri', f_overdue: 'Zilizochelewa', f_done: 'Zilizokamilika', f_tab_all: 'Huduma zote', c_radial: 'Ukamilishaji kwa huduma', c_radial_sub: 'Asilimia ya rekodi zilizokamilika kwa kila huduma', c_heat: 'Kalenda ya shughuli', c_heat_sub: 'Rekodi mpya kwa siku, wiki 12 zilizopita', c_rank: 'Orodha ya huduma', c_rank_sub: 'Kwa jumla ya rekodi katika kipindi', rank_records: 'rekodi' },
+        ar: { pc_30: '30 يوماً', pc_90: '90 يوماً', pc_365: '12 شهراً', pc_all: 'الكل', live: 'مباشر', f_wait: 'بالانتظار', f_overdue: 'متأخرة', f_done: 'المكتملة', f_tab_all: 'كل الخدمات', c_radial: 'نسبة الإنجاز حسب الخدمة', c_radial_sub: 'نسبة السجلات المكتملة في كل خدمة', c_heat: 'تقويم النشاط', c_heat_sub: 'السجلات الجديدة يومياً، آخر 12 أسبوعاً', c_rank: 'ترتيب الخدمات', c_rank_sub: 'حسب إجمالي السجلات في الفترة', rank_records: 'سجل' }
     };
     Object.keys(EXTRA).forEach(function (l) { Object.keys(EXTRA[l]).forEach(function (k) { DICT[l][k] = EXTRA[l][k]; }); });
     DICT.en.refresh = 'Refresh'; DICT.en.print = 'Print';
@@ -300,7 +288,7 @@
         }
         whenApex(function (err) { if (err) { return failed(key, el, err); } attempt(false); });
     }
-    var EXPORT_NAMES = { trend: 'registration-activity', growth: 'cumulative-registrations', heat: 'activity-calendar' };
+    var EXPORT_NAMES = { trend: 'registration-activity', heat: 'activity-calendar' };
     function exportName(key) { return 'umsc-' + (EXPORT_NAMES[key] || key) + '-' + new Date().toISOString().slice(0, 10); }
     function base(type, height, extra) {
         var c = { type: type, height: height, fontFamily: 'inherit', foreColor: C.axis, toolbar: { show: false }, animations: { enabled: !REDUCED, speed: 600 } };
@@ -494,33 +482,6 @@
             }).join('') + '</tbody></table>');
     }
 
-    function renderActions(p) {
-        var a = p.actions || [], sec = $('#actions-section');
-        setHtml('#actions', a.map(function (x) {
-            return '<a class="ud-shortcut" href="' + esc(x.url) + '"><span class="ai"><i class="bx ' + esc(x.icon) + '"></i></span><span style="min-width:0"><b>' + esc(t('a_new', { m: svcLabel(String(x.label).toLowerCase() === 'converts' ? 'convert' : String(x.label).toLowerCase(), x.label) })) + '</b><span class="sm">' + esc(t('a_desc')) + '</span></span></a>';
-        }).join(''));
-        if (sec) { sec.style.display = a.length ? '' : 'none'; }
-    }
-
-    /* ---- growth & rhythm ---- */
-    function renderGrowth(p) {
-        var el = $('#chart-growth'), m = (p.trend && p.trend.monthly) || { keys: [], by: {} }, series = [], total = 0;
-        var cats = (m.keys || []).map(function (k) { return fmtMonth(k) + ' ' + k.slice(2, 4); });
-        Object.keys(m.by || {}).forEach(function (k) {
-            var run = 0, data = (m.by[k] || []).map(function (v) { run += Number(v) || 0; return run; });
-            total += run; series.push({ name: svcLabel(k, svcMeta(k).label), data: data, color: svcMeta(k).color });
-        });
-        if (!total) { return emptyState('growth', el, 'bx-line-chart', t('no_data')); }
-        mount('growth', el, {
-            chart: base('area', 320, { toolbar: DL }), series: series, colors: series.map(function (x) { return x.color; }), dataLabels: { enabled: false },
-            stroke: { curve: 'smooth', width: 3 }, markers: { size: 0, hover: { size: 5 } },
-            fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: .3, opacityTo: .02, stops: [0, 95, 100] } },
-            xaxis: { categories: cats, labels: { rotate: 0, style: { colors: C.axis, fontSize: '11px' } }, axisBorder: { show: false }, axisTicks: { show: false } },
-            yaxis: { min: 0, forceNiceScale: true, opposite: rtl(), labels: { formatter: function (v) { return num(Math.round(v)); }, style: { colors: C.axis } } },
-            grid: GRID, legend: { position: 'top', horizontalAlign: rtl() ? 'left' : 'right' }, tooltip: { shared: true, intersect: false }
-        }, t('c_cum'));
-    }
-
     function renderRadial(p) {
         var el = $('#chart-radial'), list = (p.services || []).filter(function (s) { return s.total > 0; });
         if (!el) { return; }
@@ -586,13 +547,6 @@
             return '<li class="t-' + (a.ok ? 'green' : 'red') + '"><span class="ic"><i class="bx ' + (a.ok ? 'bx-check' : 'bx-error') + '"></i></span><span style="min-width:0"><div class="tt">' + esc(a.text) + '</div></span><span class="tm">' + esc(relTime(a.iso)) + '</span></li>';
         }).join('') + '</ul>');
     }
-    function renderGlance(p) {
-        var g = p.glance || [], sec = $('#glance-section');
-        if (!g.length) { if (sec) { sec.hidden = true; } return; }
-        sec.hidden = false;
-        setHtml('#glance', g.map(function (x) { return '<a class="ud-fact" href="' + esc(x.url) + '"><i class="bx ' + esc(x.icon) + '"></i><b>' + num(x.value) + '</b><span>' + esc(t('g_' + x.key)) + '</span></a>'; }).join(''));
-    }
-
     function syncExportLinks() {
         $$('[data-dash-export]').forEach(function (a) {
             var base = a.getAttribute('data-base') || a.getAttribute('href').split('?')[0]; a.setAttribute('data-base', base);
@@ -602,8 +556,8 @@
     function renderAll(animate) {
         var p = state.payload;
         applyStatic(); syncExportLinks(); renderMast(p); renderStamp(p); renderTabs(p); syncRange(); renderNotices(p); renderBand(p, animate); renderServices(p);
-        renderTrend(); renderStatus(p); renderCompare(p); renderGrowth(p); renderRadial(p); renderHeat(p); renderRank(p); renderPending(p); renderActions(p);
-        renderRecent(p); renderActivity(p); renderGlance(p);
+        renderTrend(); renderStatus(p); renderCompare(p); renderRadial(p); renderHeat(p); renderRank(p); renderPending(p);
+        renderRecent(p); renderActivity(p);
     }
 
     /* ------------------------------------------------------------------

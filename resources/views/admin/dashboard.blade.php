@@ -6,6 +6,8 @@
     <link rel="stylesheet" href="{{ asset('css/umsc-dashboard.css') }}?v={{ @filemtime(public_path('css/umsc-dashboard.css')) }}">
     {{-- ITEB look for the dashboard (hero, toolbar, KPI cards, panels); pure CSS over the markup above --}}
     <link rel="stylesheet" href="{{ asset('css/umsc-iteb-dashboard.css') }}?v={{ @filemtime(public_path('css/umsc-iteb-dashboard.css')) }}">
+    {{-- Masthead with the UMSC mosque photograph (replaces the plain green banner) --}}
+    <link rel="stylesheet" href="{{ asset('css/umsc-dashboard-hero.css') }}?v={{ @filemtime(public_path('css/umsc-dashboard-hero.css')) }}">
 
     <div class="container-xxl flex-grow-1 container-p-y">
         <div class="ud" id="ud" data-url="{{ $dataUrl }}" data-apex="{{ asset('js/vendor/apexcharts.min.js') }}">
@@ -21,8 +23,11 @@
                 </section>
             @else
                 {{-- ============ MASTHEAD ============ --}}
-                <section class="ud-mast" aria-label="Welcome">
-                    <div class="ud-mast__main">
+                <section class="ud-mast ud-hero" aria-label="Welcome">
+                    <div class="ud-hero__photo" aria-hidden="true"></div>
+                    <div class="ud-hero__shade" aria-hidden="true"></div>
+
+                    <div class="ud-hero__body">
                         <div class="ud-eyebrow"><span class="ud-eyebrow__mark"><i class="bx bxs-moon" aria-hidden="true"></i></span><span>Uganda Muslim Supreme Council <em>·</em> Directorate of Sharia</span></div>
                         <div class="ud-date" id="ud-date">&nbsp;</div>
                         <h1 class="ud-title"><span id="ud-greet">Welcome back</span>@if ($payload['meta']['first_name']), {{ $payload['meta']['first_name'] }}@endif</h1>
@@ -35,6 +40,13 @@
                             @endif
                         </div>
                     </div>
+
+                    <figure class="ud-hero__frame">
+                        <div class="ud-hero__arch">
+                            <img src="{{ asset('assets/img/umsc-mosque.jpg') }}" width="760" height="426" alt="Aerial view of the mosque with its golden dome and minaret" decoding="async" fetchpriority="high">
+                        </div>
+                    </figure>
+
                     <div class="ud-focus" id="ud-focus" aria-live="polite"></div>
                 </section>
 
@@ -58,9 +70,9 @@
                                 <i class="bx bx-download" aria-hidden="true"></i><span>Export</span><i class="bx bx-chevron-down" aria-hidden="true"></i>
                             </button>
                             <div class="ud-export__menu" role="menu" hidden>
-                                <a role="menuitem" data-dash-export="pdf" href="{{ route('user.dashboard.export', 'pdf') }}"><i class="bx bxs-file-pdf" aria-hidden="true"></i>PDF summary</a>
-                                <a role="menuitem" data-dash-export="xlsx" href="{{ route('user.dashboard.export', 'xlsx') }}"><i class="bx bxs-file-export" aria-hidden="true"></i>Excel workbook</a>
-                                <a role="menuitem" data-dash-export="csv" href="{{ route('user.dashboard.export', 'csv') }}"><i class="bx bx-spreadsheet" aria-hidden="true"></i>CSV file</a>
+                                <a role="menuitem" data-download data-loader="Preparing your PDF..." data-dash-export="pdf" href="{{ route('user.dashboard.export', 'pdf') }}"><i class="bx bxs-file-pdf" aria-hidden="true"></i>PDF summary</a>
+                                <a role="menuitem" data-download data-loader="Preparing your Excel workbook..." data-dash-export="xlsx" href="{{ route('user.dashboard.export', 'xlsx') }}"><i class="bx bxs-file-export" aria-hidden="true"></i>Excel workbook</a>
+                                <a role="menuitem" data-download data-loader="Preparing your CSV file..." data-dash-export="csv" href="{{ route('user.dashboard.export', 'csv') }}"><i class="bx bx-spreadsheet" aria-hidden="true"></i>CSV file</a>
                             </div>
                         </div>
                     </div>
@@ -130,21 +142,7 @@
                         </div>
                     </div>
 
-                    <h2 class="ud-heading"><i class="bx bx-trending-up" aria-hidden="true"></i><span data-d="h_growth">Growth &amp; rhythm</span></h2>
-                    <div class="ud-grid">
-                        <div class="ud-panel ud-c12">
-                            <div class="ud-panel__head">
-                                <div>
-                                    <h3 class="ud-panel__title" data-d="c_cum">Cumulative registrations</h3>
-                                    <p class="ud-panel__sub" data-d="c_cum_sub">Running total over the last 12 months</p>
-                                </div>
-                                @include('admin.partials.chart-export', ['key' => 'growth'])
-                            </div>
-                            <div class="ud-panel__body"><div id="chart-growth" class="ud-chart"></div></div>
-                        </div>
-
-                    </div>
-
+                    <h2 class="ud-heading"><i class="bx bx-analyse" aria-hidden="true"></i><span data-d="h_insights">Insights</span></h2>
                     <div class="ud-grid">
                         <div class="ud-panel ud-c8">
                             <div class="ud-panel__head">
@@ -181,17 +179,6 @@
                         </div>
                     </div>
 
-                    <div class="ud-grid" id="actions-section">
-                        <div class="ud-panel ud-c12">
-                            <div class="ud-panel__head">
-                                <div>
-                                    <h3 class="ud-panel__title" id="actions-head" data-d="h_actions">Quick actions</h3>
-                                </div>
-                            </div>
-                            <div class="ud-panel__body"><div class="ud-shortcuts ud-shortcuts--wide" id="actions"></div></div>
-                        </div>
-                    </div>
-
                     <h2 class="ud-heading"><i class="bx bx-pulse" aria-hidden="true"></i><span data-d="h_recent">Recent activity</span></h2>
                     <div class="ud-grid">
                         <div class="ud-panel ud-c6">
@@ -212,13 +199,6 @@
                                 </div>
                             </div>
                             <div class="ud-panel__body" id="activity"></div>
-                        </div>
-                    </div>
-
-                    <div id="glance-section" hidden>
-                        <div class="ud-panel">
-                            <div class="ud-panel__head"><h3 class="ud-panel__title" data-d="h_glance">Directorate at a glance</h3></div>
-                            <div class="ud-facts" id="glance"></div>
                         </div>
                     </div>
                 </div>

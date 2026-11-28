@@ -3,12 +3,18 @@
          UMSCLoader.wrap(promise, message)       -> promise   (shows while the promise is pending)
    Auto  - page navigation (internal links)        - native form submits (+ double-submit guard)
          - jQuery $.ajax / fetch that write data (POST, PUT, PATCH, DELETE)
+         - file downloads (exports, PDFs): links with data-download, data-dash-export or an /export/ URL are fetched
+           in the background, saved as a file, and the overlay is removed the moment the file arrives (or fails).
+           A browser cannot tell the page that a download finished, so these must never be treated as page changes.
    Opt out  data-no-loader on a link/form, `loader: false` in $.ajax / fetch options, or header X-No-Loader. */
 (function () {
     'use strict';
     if (window.UMSCLoader) return;
 
     var MAX_MS = 120000;            // failsafe: never trap the user behind the overlay
+    var NAV_MAX_MS = 15000;         // failsafe for link clicks: a real page change replaces the page long before this
+    var DL_MAX_MS = 90000;          // longest we wait for a generated file before giving up
+    var nativeFetch = window.fetch ? window.fetch.bind(window) : null;
     var active = {}, seq = 0, el, msgEl, subEl, bar, timers = {}, barTimer, barW = 0;
 
     function build() {
@@ -106,9 +112,72 @@
         setTimeout(function () {
             if (!isInternalNav(a, e)) return;
             topbar(true);                                   // instant feedback, no blocking overlay
-            show('Loading...', '', { delay: 1500 });        // overlay only when the page is really slow
+            var tok = show('Loading...', '', { delay: 1500 });   // overlay only when the page is really slow
+            // If the click turned out to be a file download the page never unloads, so nothing else would clear this.
+            setTimeout(function () { hide(tok); topbar(false, true); }, NAV_MAX_MS);
         }, 0);
     }, false);
+
+    /* ---------- file downloads ---------- */
+    function isDownloadLink(a) {
+        if (!a || a.hasAttribute('data-no-loader')) return false;
+        if (a.hasAttribute('data-download') || a.hasAttribute('data-dash-export')) return true;
+        var href = a.getAttribute('href') || '';
+        return /\/export(\/|$|\?)/i.test(href.split('#')[0]);
+    }
+
+    function fileNameFrom(cd, url) {
+        var m = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(cd || '');
+        if (m) { try { return decodeURIComponent(m[1].replace(/["']/g, '')); } catch (e) { /* fall through */ } }
+        m = /filename\s*=\s*"?([^";]+)"?/i.exec(cd || '');
+        if (m) return m[1].trim();
+        try { var last = new URL(url, location.href).pathname.split('/').pop(); return last || 'download'; } catch (e) { return 'download'; }
+    }
+
+    function saveBlob(blob, name) {
+        var href = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = href; a.download = name; a.style.display = 'none';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(href); if (a.parentNode) a.parentNode.removeChild(a); }, 4000);
+    }
+
+    function downloadFailed(reason) {
+        var text = reason === 'session'
+            ? 'Your session may have expired. Please refresh the page, sign in again and retry.'
+            : 'The file could not be created. Please try again in a moment.';
+        if (window.Swal && typeof window.Swal.fire === 'function') window.Swal.fire({ icon: 'error', title: 'Export failed', text: text });
+        else window.alert(text);
+    }
+
+    function download(url, msg) {
+        var token = show(msg || 'Preparing your file...', 'Your download starts automatically.');
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, DL_MAX_MS);
+        return nativeFetch(url, { credentials: 'same-origin', signal: ctrl ? ctrl.signal : undefined,
+                headers: { 'X-No-Loader': '1', 'X-Requested-With': 'XMLHttpRequest', 'Accept': '*/*' } })
+            .then(function (r) {
+                if (!r.ok) { var e = new Error('HTTP ' + r.status); e.reason = (r.status === 401 || r.status === 419) ? 'session' : 'server'; throw e; }
+                var cd = r.headers.get('Content-Disposition') || '', ct = r.headers.get('Content-Type') || '';
+                // an expired session redirects to the login page, which arrives as HTML rather than a file
+                if (/text\/html/i.test(ct) && !/attachment/i.test(cd)) { var h = new Error('Not a file'); h.reason = 'session'; throw h; }
+                return r.blob().then(function (b) { return { blob: b, name: fileNameFrom(cd, url) }; });
+            })
+            .then(function (f) { saveBlob(f.blob, f.name); })
+            .catch(function (err) { if (window.console) console.error(err); downloadFailed(err && err.reason); })
+            .then(function () { clearTimeout(timer); hide(token); });
+    }
+
+    // Capture phase + preventDefault: the page-change handler above then ignores the click (defaultPrevented).
+    // No stopPropagation, so menus and other handlers still see the click and close themselves.
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (!a || !isDownloadLink(a)) return;
+        if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+        if (u.origin !== location.origin || !nativeFetch || !window.Blob || !window.URL || !URL.createObjectURL) return;   // old browser: normal link
+        e.preventDefault();
+        download(a.href, a.getAttribute('data-loader'));
+    }, true);
 
     /* ---------- native form submit + double-submit guard ---------- */
     document.addEventListener('submit', function (e) {
@@ -141,7 +210,6 @@
     }
 
     if (window.fetch) {
-        var nativeFetch = window.fetch.bind(window);
         window.fetch = function (input, init) {
             init = init || {};
             var method = init.method || (input && input.method) || 'GET';
@@ -162,7 +230,7 @@
     });
     window.addEventListener('pagehide', function () { topbar(false, true); });
 
-    window.UMSCLoader = { show: show, hide: hide, hideAll: hideAll, wrap: wrap };
+    window.UMSCLoader = { show: show, hide: hide, hideAll: hideAll, wrap: wrap, download: download };
 
     function ready() { build(); hookjQuery(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();

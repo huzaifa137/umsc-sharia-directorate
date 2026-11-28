@@ -161,8 +161,6 @@ class DashboardData
             'pending' => self::safe(fn () => self::pendingList($modules), []),
             'breakdown' => self::safe(fn () => self::breakdown($modules, $scope), null),
             'activity' => self::safe(fn () => self::activity(), []),
-            'glance' => self::safe(fn () => self::glance(), []),
-            'actions' => self::quickActions($modules),
         ];
     }
 
@@ -331,52 +329,6 @@ class DashboardData
         ])->all();
     }
 
-    /** Small "directorate at a glance" numbers, shown only where permitted. */
-    private static function glance(): array
-    {
-        $g = [];
-
-        if (AccessControl::can('fatwa.view') && Schema::hasTable('fatwas')) {
-            $g[] = ['key' => 'fatwa', 'label' => 'Published Fatwa', 'value' => Fatwa::published()->count(), 'icon' => 'bx-book-open', 'url' => url('fatwa-admin')];
-        }
-        if (AccessControl::can('users.view')) {
-            $q = User::query();
-            if (!AccessControl::hasFullAccess()) {
-                $q = self::scopeUsers($q);
-            }
-            $g[] = ['key' => 'staff', 'label' => 'Staff accounts', 'value' => $q->count(), 'icon' => 'bx-group', 'url' => url('manage-users')];
-        }
-
-        return $g;
-    }
-
-    /** Staff the viewer is allowed to see, mirroring the application scoping. */
-    private static function scopeUsers(Builder $q): Builder
-    {
-        $u = AccessControl::user();
-        $scope = $u?->role?->data_scope ?? 'self';
-
-        return match ($scope) {
-            'global' => $q,
-            'region' => $q->where('region', $u->region),
-            'district' => $q->where('district', $u->district),
-            'county' => $q->where('county', $u->county),
-            default => $q->where('id', $u?->id),
-        };
-    }
-
-    private static function quickActions(array $modules): array
-    {
-        $out = [];
-        foreach ($modules as $key => $def) {
-            if (AccessControl::can("{$key}.create")) {
-                $out[] = ['label' => $def['label'], 'icon' => $def['icon'], 'url' => url($def['create'])];
-            }
-        }
-
-        return $out;
-    }
-
     private static function jurisdiction(?User $u, string $scope): string
     {
         if (!$u) {
@@ -534,8 +486,6 @@ class DashboardData
             ],
         ];
 
-        $glance = self::safe(fn () => self::glance(), []);
-
         return [
             'meta' => [
                 'generated_at' => $now->toIso8601String(),
@@ -567,8 +517,6 @@ class DashboardData
             'pending' => self::safe(fn () => self::pendingList($modules), []),
             'recent' => self::safe(fn () => self::recent($modules), []),
             'activity' => self::safe(fn () => self::activity(), []),
-            'glance' => $glance,
-            'actions' => self::quickActions($modules),
         ];
     }
 
