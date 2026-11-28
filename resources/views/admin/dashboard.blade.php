@@ -22,7 +22,8 @@
             @else
                 {{-- ============ MASTHEAD ============ --}}
                 <section class="ud-mast" aria-label="Welcome">
-                    <div>
+                    <div class="ud-mast__main">
+                        <div class="ud-eyebrow"><span class="ud-eyebrow__mark"><i class="bx bxs-moon" aria-hidden="true"></i></span><span>Uganda Muslim Supreme Council <em>·</em> Directorate of Sharia</span></div>
                         <div class="ud-date" id="ud-date">&nbsp;</div>
                         <h1 class="ud-title"><span id="ud-greet">Welcome back</span>@if ($payload['meta']['first_name']), {{ $payload['meta']['first_name'] }}@endif</h1>
                         <p class="ud-lede" data-d="hero_sub">A live view of registrations, approvals and workload across the services you manage.</p>
@@ -52,6 +53,16 @@
                         <button type="button" class="ud-live" id="ud-live" aria-pressed="true" data-d-title="auto_title" title="Refresh the numbers every 2 minutes while this tab is open"><span class="pulse"></span><span data-d="live">Live</span></button>
                         <button type="button" class="ud-icon-btn" id="btn-refresh" data-d-title="refresh" title="Refresh"><i class="bx bx-refresh" aria-hidden="true"></i></button>
                         <button type="button" class="ud-icon-btn" id="btn-print" data-d-title="print" title="Print"><i class="bx bx-printer" aria-hidden="true"></i></button>
+                        <div class="ud-export ud-export--page">
+                            <button type="button" class="ud-export__btn" data-export-toggle aria-haspopup="true" aria-expanded="false" title="Export the dashboard summary">
+                                <i class="bx bx-download" aria-hidden="true"></i><span>Export</span><i class="bx bx-chevron-down" aria-hidden="true"></i>
+                            </button>
+                            <div class="ud-export__menu" role="menu" hidden>
+                                <a role="menuitem" data-dash-export="pdf" href="{{ route('user.dashboard.export', 'pdf') }}"><i class="bx bxs-file-pdf" aria-hidden="true"></i>PDF summary</a>
+                                <a role="menuitem" data-dash-export="xlsx" href="{{ route('user.dashboard.export', 'xlsx') }}"><i class="bx bxs-file-export" aria-hidden="true"></i>Excel workbook</a>
+                                <a role="menuitem" data-dash-export="csv" href="{{ route('user.dashboard.export', 'csv') }}"><i class="bx bx-spreadsheet" aria-hidden="true"></i>CSV file</a>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -110,17 +121,18 @@
                         <div class="ud-panel ud-c5">
                             <div class="ud-panel__head">
                                 <div>
-                                    <h3 class="ud-panel__title" id="break-title" data-d="c_weekday">Busiest days</h3>
-                                    <p class="ud-panel__sub" id="break-sub" data-d="c_weekday_sub">New records by weekday, last 12 weeks</p>
+                                    <h3 class="ud-panel__title" data-d="c_radial">Completion by service</h3>
+                                    <p class="ud-panel__sub" data-d="c_radial_sub">Share of each service's records that are completed</p>
                                 </div>
+                                @include('admin.partials.chart-export', ['key' => 'radial'])
                             </div>
-                            <div class="ud-panel__body"><div id="chart-break" class="ud-chart"></div></div>
+                            <div class="ud-panel__body"><div id="chart-radial" class="ud-chart"></div></div>
                         </div>
                     </div>
 
                     <h2 class="ud-heading"><i class="bx bx-trending-up" aria-hidden="true"></i><span data-d="h_growth">Growth &amp; rhythm</span></h2>
                     <div class="ud-grid">
-                        <div class="ud-panel ud-c7">
+                        <div class="ud-panel ud-c12">
                             <div class="ud-panel__head">
                                 <div>
                                     <h3 class="ud-panel__title" data-d="c_cum">Cumulative registrations</h3>
@@ -131,15 +143,6 @@
                             <div class="ud-panel__body"><div id="chart-growth" class="ud-chart"></div></div>
                         </div>
 
-                        <div class="ud-panel ud-c5">
-                            <div class="ud-panel__head">
-                                <div>
-                                    <h3 class="ud-panel__title" data-d="c_radial">Completion by service</h3>
-                                    <p class="ud-panel__sub" data-d="c_radial_sub">Share of each service's records that are completed</p>
-                                </div>
-                            </div>
-                            <div class="ud-panel__body"><div id="chart-radial" class="ud-chart"></div></div>
-                        </div>
                     </div>
 
                     <div class="ud-grid">
@@ -167,7 +170,7 @@
 
                     <h2 class="ud-heading"><i class="bx bx-task" aria-hidden="true"></i><span data-d="h_queue">Work queue</span></h2>
                     <div class="ud-grid">
-                        <div class="ud-panel ud-c7">
+                        <div class="ud-panel ud-c12">
                             <div class="ud-panel__head">
                                 <div>
                                     <h3 class="ud-panel__title" data-d="c_pending">Waiting for your decision</h3>
@@ -176,23 +179,17 @@
                             </div>
                             <div class="ud-panel__body ud-scroll" id="pending-table"></div>
                         </div>
-
-                        <div class="ud-panel ud-c5">
-                            <div class="ud-panel__head">
-                                <div>
-                                    <h3 class="ud-panel__title" data-d="c_aging">How long records have waited</h3>
-                                    <p class="ud-panel__sub" data-d="c_aging_sub">Current pending queue, by age</p>
-                                </div>
-                            </div>
-                            <div class="ud-panel__body"><div id="chart-aging" class="ud-chart"></div></div>
-                            <p class="ud-minihead" id="actions-head" data-d="h_actions">Quick actions</p>
-                            <div class="ud-shortcuts" id="actions"></div>
-                        </div>
                     </div>
 
-                    <div id="insights-section" hidden>
-                        <h2 class="ud-heading"><i class="bx bx-pie-chart-alt-2" aria-hidden="true"></i><span data-d="h_insights">Insights</span></h2>
-                        <div class="ud-grid" id="insights"></div>
+                    <div class="ud-grid" id="actions-section">
+                        <div class="ud-panel ud-c12">
+                            <div class="ud-panel__head">
+                                <div>
+                                    <h3 class="ud-panel__title" id="actions-head" data-d="h_actions">Quick actions</h3>
+                                </div>
+                            </div>
+                            <div class="ud-panel__body"><div class="ud-shortcuts ud-shortcuts--wide" id="actions"></div></div>
+                        </div>
                     </div>
 
                     <h2 class="ud-heading"><i class="bx bx-pulse" aria-hidden="true"></i><span data-d="h_recent">Recent activity</span></h2>

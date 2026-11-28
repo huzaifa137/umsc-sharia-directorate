@@ -496,7 +496,6 @@ class DashboardData
 
         // ---- queue health --------------------------------------------------------
         $queueInfo = self::safe(fn () => self::queueInfo($modules), ['oldest_days' => null, 'overdue' => 0, 'buckets' => [0, 0, 0, 0], 'schools' => 0]);
-        $turnaround = self::safe(fn () => self::turnaround($modules, $since), null);
         $decided = $tot['done'] + $tot['rejected'];
 
         $services = [];
@@ -533,27 +532,6 @@ class DashboardData
                 'sub' => $tot['total'] > 0 ? ['k' => 'sub_done_pct', 'n' => (int) round($tot['done'] / $tot['total'] * 100)] : ['k' => 'sub_none'],
                 'progress' => $tot['total'] > 0 ? (int) round($tot['done'] / $tot['total'] * 100) : 0,
             ],
-            [
-                'key' => 'fresh', 'icon' => 'bx-trending-up', 'tone' => 'indigo', 'value' => $last7,
-                'sub' => ['k' => 'sub_fresh', 'n' => array_sum($dailyTotal)],
-                'delta' => self::delta($last7, $prev7), 'spark' => array_slice($dailyTotal, -14),
-            ],
-            [
-                'key' => 'turnaround', 'icon' => 'bx-time-five', 'tone' => 'gold',
-                'value' => $turnaround !== null ? round($turnaround, 1) : null, 'decimals' => 1, 'suffix' => 'd',
-                'sub' => $turnaround !== null ? ['k' => 'sub_turnaround'] : ['k' => 'sub_turnaround_none'],
-            ],
-            [
-                'key' => 'rejection', 'icon' => 'bx-x-circle', 'tone' => 'rose',
-                'value' => $decided > 0 ? (int) round($tot['rejected'] / $decided * 100) : null, 'suffix' => '%',
-                'sub' => $decided > 0 ? ['k' => 'sub_rejected', 'n' => $tot['rejected']] : ['k' => 'sub_none'],
-            ],
-            [
-                'key' => 'trend', 'icon' => 'bx-line-chart', 'tone' => 'purple', 'value' => array_sum(array_slice($monthlyTotal, -1)),
-                'sub' => ['k' => 'sub_month_prev', 'n' => $monthlyTotal[10] ?? 0],
-                'delta' => self::delta((int) ($monthlyTotal[11] ?? 0), (int) ($monthlyTotal[10] ?? 0)),
-                'spark' => array_slice($monthlyTotal, -8),
-            ],
         ];
 
         $glance = self::safe(fn () => self::glance(), []);
@@ -587,8 +565,6 @@ class DashboardData
             'calendar' => ['dates' => $series['dates'], 'total' => self::sumColumns($series['by'], count($series['dates']))],
             'queue' => ['buckets' => $queueInfo['buckets'], 'overdue' => $queueInfo['overdue'], 'oldest_days' => $queueInfo['oldest_days']],
             'pending' => self::safe(fn () => self::pendingList($modules), []),
-            'breakdown' => self::breakdownList(self::safe(fn () => self::breakdown($modules, $scope, $since), null)),
-            'insights' => self::safe(fn () => self::insights($modules, $since), []),
             'recent' => self::safe(fn () => self::recent($modules), []),
             'activity' => self::safe(fn () => self::activity(), []),
             'glance' => $glance,

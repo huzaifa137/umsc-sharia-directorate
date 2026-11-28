@@ -5,7 +5,15 @@
         <x-ui.page-header :title="$definition['title']" subtitle="Filter the records below, then export."
             :crumbs="['Reports' => route('reports.hub'), $moduleLabel => null]">
             <a href="{{ url($module . '-dashboard') }}" class="ui-btn"><i class="bx bx-arrow-back rtl-flip"></i> {{ $moduleLabel }}</a>
-            <a id="exportPdfBtn" href="{{ url('reports/' . $module . '/export/pdf') }}?{{ http_build_query($filters) }}" class="ui-btn ui-btn--primary"><i class="bx bxs-file-pdf"></i> Export PDF</a>
+            @php($q = http_build_query(array_filter($filters)))
+            <div class="dropdown d-inline-block">
+                <button type="button" id="exportMenuBtn" class="ui-btn ui-btn--primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-download"></i> Export</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a id="exportPdfBtn" class="dropdown-item" href="{{ url('reports/' . $module . '/export/pdf') }}?{{ $q }}"><i class="bx bxs-file-pdf me-2"></i>PDF report</a></li>
+                    <li><a id="exportXlsxBtn" class="dropdown-item" href="{{ url('reports/' . $module . '/export/xlsx') }}?{{ $q }}"><i class="bx bxs-file-export me-2"></i>Excel workbook (.xlsx)</a></li>
+                    <li><a id="exportCsvBtn" class="dropdown-item" href="{{ url('reports/' . $module . '/export/csv') }}?{{ $q }}"><i class="bx bx-spreadsheet me-2"></i>CSV file</a></li>
+                </ul>
+            </div>
         </x-ui.page-header>
 
         <section class="card">
@@ -47,7 +55,7 @@
                     </table>
                 </div>
                 <div class="adm-foot">
-                    <span>Word and Excel exports are not available yet.</span>
+                    <span>Exports include every record that matches the filters (PDF, Excel, CSV).</span>
                     {{ $records->links('pagination::bootstrap-5') }}
                 </div>
             @else

@@ -74,6 +74,7 @@ Route::controller(AdminController::class)->group(function () {
             Route::get('all-admins', 'addAdmins')->name('all.admins');
             Route::get('dashboard', 'adminDashboard')->name('user.dashboard');
             Route::get('dashboard/data', 'dashboardData')->name('user.dashboard.data');
+            Route::get('dashboard/export/{format}', 'dashboardExport')->whereIn('format', ['pdf', 'xlsx', 'csv'])->name('user.dashboard.export');
             Route::get('login', 'userLogin')->name('user.login');
             Route::get('profile', 'userProfile')->name('user.profile');
             Route::get('/forgot-password', 'forgotPassword')->name('forgot-password');
@@ -286,6 +287,8 @@ Route::controller(MasterController::class)->group(function () {
             Route::get('/', [\App\Http\Controllers\ReportController::class, 'hub'])->name('reports.hub');
             Route::get('/{module}', [\App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
             Route::get('/{module}/export/pdf', [\App\Http\Controllers\ReportController::class, 'exportPdf'])->name('reports.export.pdf');
+            Route::get('/{module}/export/xlsx', [\App\Http\Controllers\ReportController::class, 'exportXlsx'])->name('reports.export.xlsx');
+            Route::get('/{module}/export/csv', [\App\Http\Controllers\ReportController::class, 'exportCsv'])->name('reports.export.csv');
         });
 
         // Activity Logs (audit trail)

@@ -274,3 +274,78 @@ a.ud-metric:hover { background: #fff; transform: translateY(-3px); box-shadow: v
 .ud .apexcharts-menu { border-radius: 10px; border-color: var(--hair); box-shadow: var(--shadow-lift); }
 .ud .apexcharts-legend-text { font-weight: 500; }
 .ud-chart { min-height: 220px; }
+
+
+/* ==========================================================================
+   Dashboard refresh (Patch 8): banner, one-line services strip, wide panels
+   ========================================================================== */
+
+/* ---------- banner ---------- */
+.ud-mast {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+    gap: 32px; padding: 34px 38px; border-radius: 22px;
+    border: 1px solid rgba(243, 216, 107, .22);
+    background:
+        radial-gradient(760px 320px at 92% -30%, rgba(243, 216, 107, .30), transparent 62%),
+        radial-gradient(520px 260px at -8% 120%, rgba(30, 122, 61, .55), transparent 65%),
+        linear-gradient(135deg, #06210f 0%, #0a3320 48%, #14612c 100%);
+    box-shadow: 0 18px 40px rgba(6, 33, 15, .28), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.ud-mast::before {
+    inset: 0; width: auto; height: auto; border-radius: 0; opacity: 1; pointer-events: none;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'><g fill='none' stroke='%23ffffff' stroke-opacity='.11' stroke-width='1'><rect x='15' y='15' width='30' height='30'/><rect x='15' y='15' width='30' height='30' transform='rotate(45 30 30)'/><circle cx='30' cy='30' r='4'/></g></svg>") 0 0 / 60px 60px;
+    -webkit-mask-image: linear-gradient(105deg, transparent 30%, #000 95%);
+            mask-image: linear-gradient(105deg, transparent 30%, #000 95%);
+}
+.ud-mast::after {
+    display: block; content: ""; position: absolute; inset-inline: 38px; inset-block-end: 0; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-soft) 20%, var(--gold) 50%, var(--gold-soft) 80%, transparent); opacity: .85;
+}
+.ud-eyebrow { display: inline-flex; align-items: center; gap: 10px; margin-block-end: 14px; font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-soft); }
+.ud-eyebrow em { font-style: normal; opacity: .6; margin-inline: 4px; }
+.ud-eyebrow__mark { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; color: #0a3320; background: linear-gradient(145deg, #f8e58b, #c9a227); box-shadow: 0 0 0 4px rgba(243, 216, 107, .16); }
+.ud-title { margin: 8px 0 8px; font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1.12; font-weight: 800; letter-spacing: -.02em; }
+.ud-date { margin-block-end: 2px; }
+.ud-lede { max-width: 540px; color: rgba(255, 255, 255, .82); }
+.ud-who { margin-block-start: 22px; }
+.ud-who span { padding: 7px 13px; background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .18); }
+
+.ud-focus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; background: none; border: 0; border-radius: 0; backdrop-filter: none; }
+.ud-focus > div {
+    padding: 20px 10px 16px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 16px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+.ud-focus > div + div { border-inline-start: 1px solid rgba(255, 255, 255, .16); }
+.ud-focus .fv { font-size: 32px; letter-spacing: -.02em; }
+.ud-focus .fl { margin-block-start: 8px; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .78); }
+
+/* ---------- services: one line, drag to scroll ---------- */
+.ud-svcs {
+    display: flex; flex-wrap: nowrap; gap: 16px; overflow-x: auto; overflow-y: hidden;
+    padding: 6px 4px 14px; margin-inline: -4px;
+    cursor: grab; user-select: none; -webkit-user-select: none;
+    overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin; scrollbar-color: #b9c8bd transparent;
+}
+.ud-svcs::-webkit-scrollbar { height: 8px; }
+.ud-svcs::-webkit-scrollbar-thumb { background: #b9c8bd; border-radius: 8px; }
+.ud-svcs::-webkit-scrollbar-track { background: transparent; }
+.ud-svcs.is-grabbing { cursor: grabbing; }
+.ud-svcs.is-grabbing .ud-svc { transform: none; pointer-events: none; }
+.ud-svcs .ud-svc { flex: 0 0 292px; min-width: 0; -webkit-user-drag: none; }
+.ud-svcs .ud-svc * { -webkit-user-drag: none; }
+
+/* ---------- wide quick actions ---------- */
+.ud-shortcuts--wide { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+
+/* ---------- toolbar export menu (links, not chart buttons) ---------- */
+.ud-export--page .ud-export__btn { padding: 8px 12px; }
+.ud-export__menu a { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; font-size: 13px; font-weight: 600; color: var(--ink); border-radius: 7px; }
+.ud-export__menu a:hover { background: var(--wash); }
+.ud-export__menu a i { font-size: 16px; color: var(--g700); }
+
+@media (max-width: 1199px) { .ud-mast { grid-template-columns: 1fr; padding: 28px 26px; } .ud-mast::after { inset-inline: 26px; } }
+@media (max-width: 575px) { .ud-focus .fv { font-size: 26px; } .ud-svcs .ud-svc { flex-basis: 250px; } .ud-eyebrow { letter-spacing: .1em; font-size: 10.5px; } }
+@media print { .ud-mast::before, .ud-mast::after { display: none; } .ud-mast { background: #fff !important; color: #000; box-shadow: none; border: 1px solid #ccc; } .ud-title, .ud-focus .fv { color: #000 !important; } .ud-svcs { overflow: visible; flex-wrap: wrap; } .ud-export--page { display: none; } }
+@media print { .ud-date, .ud-date b, .ud-lede, .ud-who span, .ud-focus .fl, .ud-eyebrow { color: #333 !important; } .ud-who span { background: none; border-color: #ccc; } .ud-focus > div { background: none; border-color: #ccc; } .ud-focus .fv { color: #000 !important; } .ud-eyebrow__mark { display: none; } }

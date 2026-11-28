@@ -26,7 +26,7 @@
             no_modules_title: 'No modules are assigned to your role yet',
             no_modules_text: 'Ask the Director to grant your role access to the services you work with. Your dashboard will fill in automatically.',
             f_period: 'Period', p_all: 'All time', p_30: 'Last 30 days', p_90: 'Last 90 days', p_365: 'Last 12 months', s_all: 'All services',
-            updated: 'Updated {t}', updated_now: 'Updated now', auto: 'Auto-refresh', auto_title: 'Refresh the numbers every 2 minutes while this tab is open',
+            updated: 'Updated {t}', updated_now: 'Updated now', auto: 'Auto-refresh', auto_title: 'Refresh the numbers every 5 minutes while this tab is open',
             refresh: 'Refresh', print: 'Print',
             m_nikah: 'Nikah', m_divorce: 'Divorce', m_inheritance: 'Inheritance', m_guardianship: 'Guardianship', m_convert: 'Converts', m_consultancy: 'Consultancy',
             h_services: 'Services', h_overview: 'Registrations & status', h_queue: 'Work queue', h_insights: 'Insights', h_recent: 'Recent activity', h_glance: 'Directorate at a glance',
@@ -179,7 +179,7 @@
        2. State & helpers
        ------------------------------------------------------------------ */
     var DATA_URL = root.getAttribute('data-url');
-    var AUTO_MS = 120000;
+    var AUTO_MS = 300000;   // 5 minutes: background refresh is silent and only redraws when the numbers actually changed
     var APEX_FALLBACK = root.getAttribute('data-apex') || '';   // pinned local ApexCharts 3.54.1 (MIT)
     var state = { payload: JSON.parse(initialEl.textContent), period: null, service: null, range: 'monthly', charts: {}, timer: null, reqId: 0, live: true };
     state.period = state.payload.filters.period;
@@ -483,30 +483,6 @@
         }, t('c_compare'));
     }
 
-    function renderBreak(p) {
-        var el = $('#chart-break'), b = p.breakdown;
-        if (b && b.rows && b.rows.length) {
-            setHtml('#break-title', esc(t('c_by', { x: t('by_' + b.key) }))); setHtml('#break-sub', esc(t('c_by_sub')));
-            return mount('break', el, {
-                chart: base('bar', Math.max(240, b.rows.length * 40 + 60)), series: [{ name: t('records'), data: b.rows.map(function (r) { return r.value; }) }], colors: [C.green],
-                plotOptions: { bar: { horizontal: true, barHeight: '60%' } }, dataLabels: { enabled: true, style: { fontSize: '11px' } },
-                xaxis: { categories: b.rows.map(function (r) { return r.name; }), labels: { formatter: function (v) { return num(Math.round(v)); } }, axisBorder: { show: false }, axisTicks: { show: false } },
-                yaxis: { opposite: rtl(), labels: { style: { colors: C.axis } } }, grid: GRID, legend: { show: false }, tooltip: { y: { formatter: function (v) { return num(v); } } }
-            }, t('c_by', { x: t('by_' + b.key) }));
-        }
-        setHtml('#break-title', esc(t('c_weekday'))); setHtml('#break-sub', esc(t('c_weekday_sub')));
-        var wd = p.weekday || [], names = [];
-        for (var i = 0; i < 7; i++) { names.push(new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: 'short' })); }   // 1 Jan 2024 was a Monday
-        if (!sum(wd)) { return emptyState('break', el, 'bx-calendar', t('no_data')); }
-        mount('break', el, {
-            chart: base('radar', 300, { toolbar: { show: false } }), series: [{ name: t('records'), data: wd }], labels: names, colors: [C.green],
-            stroke: { width: 2.5 }, fill: { opacity: .22 }, markers: { size: 4, strokeWidth: 0 }, dataLabels: { enabled: false },
-            xaxis: { categories: names, labels: { style: { colors: names.map(function () { return C.axis; }), fontSize: '12px', fontWeight: 600 } } },
-            yaxis: { show: false }, legend: { show: false }, tooltip: { y: { formatter: function (v) { return num(v); } } },
-            plotOptions: { radar: { size: 105, polygons: { strokeColors: '#e6ece7', connectorColors: '#e6ece7', fill: { colors: ['#ffffff', '#f6f9f6'] } } } }
-        }, t('c_weekday'));
-    }
-
     function renderPending(p) {
         var rows = p.pending || [];
         if (!rows.length) { return setHtml('#pending-table', '<div class="ud-empty"><i class="bx bx-check-circle"></i><div>' + esc(t('pending_empty')) + '</div></div>'); }
@@ -518,93 +494,12 @@
             }).join('') + '</tbody></table>');
     }
 
-    function renderAging(p) {
-        var el = $('#chart-aging'), b = (p.queue && p.queue.buckets) || [0, 0, 0, 0];
-        if (!sum(b)) { return emptyState('aging', el, 'bx-check-circle', t('ag_empty')); }
-        var od = p.meta.overdue_days || 14;
-        mount('aging', el, {
-            chart: base('bar', 250), series: [{ name: t('records'), data: b }], colors: ramp(4), plotOptions: { bar: { columnWidth: '55%', distributed: true, borderRadius: 6 } }, dataLabels: { enabled: true, style: { fontSize: '12px' } },
-            xaxis: { categories: ['0–3', '4–7', '8–' + (od - 1), od + '+'], title: { text: t('ag_unit'), style: { color: C.axis, fontWeight: 600 } }, axisBorder: { show: false }, axisTicks: { show: false } },
-            yaxis: { min: 0, forceNiceScale: true, opposite: rtl(), labels: { formatter: function (v) { return num(Math.round(v)); } } }, grid: GRID, legend: { show: false }
-        }, t('c_aging'));
-    }
-
     function renderActions(p) {
-        var a = p.actions || [];
+        var a = p.actions || [], sec = $('#actions-section');
         setHtml('#actions', a.map(function (x) {
             return '<a class="ud-shortcut" href="' + esc(x.url) + '"><span class="ai"><i class="bx ' + esc(x.icon) + '"></i></span><span style="min-width:0"><b>' + esc(t('a_new', { m: svcLabel(String(x.label).toLowerCase() === 'converts' ? 'convert' : String(x.label).toLowerCase(), x.label) })) + '</b><span class="sm">' + esc(t('a_desc')) + '</span></span></a>';
         }).join(''));
-        var show = a.length ? '' : 'none'; var box = $('#actions'), head = $('#actions-head');
-        if (box) { box.style.display = show; } if (head) { head.style.display = show; }
-    }
-
-    var INS_STYLE = { dowry: 'radial', mosques: 'bar', divorce_type: 'polar', divorce_by: 'gauge', guardian_type: 'treemap', inherit_rel: 'column', convert_religion: 'radar', consult_type: 'donut' };
-    var INS_CYCLE = ['donut', 'radial', 'polar', 'treemap', 'gauge', 'radar', 'column', 'bar'];
-    var INS_PALETTE = ['#136a3b', '#c9a500', '#2a5fa8', '#6c4bb0', '#bd3560', '#0e7c86', '#E0A526', '#55657a'];
-
-    function insOptions(ins, i, style) {
-        var vals = ins.values || [], labs = ins.labels || [], tot = sum(vals), pal = INS_PALETTE.slice(0, Math.max(vals.length, 1));
-        var col = ins.color || C.green, title = t('ins_' + ins.key);
-        if (style === 'radar' && labs.length < 3) { style = 'column'; }
-        var pieTotal = function (label) { return { show: true, showAlways: true, label: label || t('status_total'), fontSize: '12px', color: C.axis, formatter: function () { return num(tot); } }; };
-        switch (style) {
-            case 'radial': {
-                var top = Math.max.apply(null, vals) || 1;
-                return { chart: base('radialBar', 290), series: vals.map(function (v) { return Math.round(v / top * 100); }), labels: labs, colors: pal, stroke: { lineCap: 'round' },
-                    plotOptions: { radialBar: { hollow: { size: '30%' }, track: { background: '#eef2ee', margin: 5 },
-                        dataLabels: { name: { fontSize: '12px', color: C.axis }, value: { fontSize: '20px', fontWeight: 800, color: '#10231a', formatter: function (v) { return Math.round(v) + '%'; } },
-                            total: { show: true, label: t('status_total'), fontSize: '12px', color: C.axis, formatter: function () { return num(tot); } } } } },
-                    legend: { show: true, position: 'bottom', fontSize: '12px', formatter: function (name, o) { return name + ' · ' + num(vals[o.seriesIndex]); } } };
-            }
-            case 'polar':
-                return { chart: base('polarArea', 290), series: vals, labels: labs, colors: pal, stroke: { width: 1, colors: ['#fff'] }, fill: { opacity: .9 }, dataLabels: { enabled: false },
-                    yaxis: { show: false }, legend: { position: 'bottom', fontSize: '12px' },
-                    plotOptions: { polarArea: { rings: { strokeWidth: 1, strokeColor: '#e6ece7' }, spokes: { strokeWidth: 1, connectorColors: '#e6ece7' } } },
-                    tooltip: { y: { formatter: function (v) { return num(v); } } } };
-            case 'gauge':
-                return { chart: base('donut', 300), series: vals, labels: labs, colors: pal, stroke: { width: 3, colors: ['#fff'] }, dataLabels: { enabled: false }, legend: { position: 'bottom', fontSize: '12px' },
-                    grid: { padding: { bottom: -110 } },
-                    plotOptions: { pie: { startAngle: -90, endAngle: 90, offsetY: 10, expandOnClick: false, donut: { size: '72%', labels: { show: true, name: { show: false },
-                        value: { show: true, offsetY: -6, fontSize: '26px', fontWeight: 800, color: '#10231a', formatter: function (v) { return num(v); } }, total: pieTotal() } } } } };
-            case 'treemap':
-                return { chart: base('treemap', 290), series: [{ data: labs.map(function (l, k) { return { x: l, y: vals[k] }; }) }], colors: pal, legend: { show: false },
-                    plotOptions: { treemap: { distributed: true, enableShades: false, borderRadius: 6 } }, stroke: { width: 3, colors: ['#fff'] },
-                    dataLabels: { enabled: true, style: { fontSize: '12px', fontWeight: 600 }, formatter: function (text, op) { return [text, num(op.value)]; } },
-                    tooltip: { y: { formatter: function (v) { return num(v); } } } };
-            case 'radar':
-                return { chart: base('radar', 290), series: [{ name: t('records'), data: vals }], labels: labs, colors: [col], stroke: { width: 2.5 }, fill: { opacity: .22 }, markers: { size: 4, strokeWidth: 0 },
-                    dataLabels: { enabled: false }, xaxis: { categories: labs, labels: { style: { colors: labs.map(function () { return C.axis; }), fontSize: '11px' } } }, yaxis: { show: false }, legend: { show: false },
-                    plotOptions: { radar: { size: 95, polygons: { strokeColors: '#e6ece7', connectorColors: '#e6ece7', fill: { colors: ['#ffffff', '#f6f9f6'] } } } },
-                    tooltip: { y: { formatter: function (v) { return num(v); } } } };
-            case 'column':
-                return { chart: base('bar', 290), series: [{ name: t('records'), data: vals }], colors: pal, plotOptions: { bar: { columnWidth: '52%', distributed: true, borderRadius: 7 } },
-                    dataLabels: { enabled: true, offsetY: -18, style: { fontSize: '11px', colors: ['#44514a'] } },
-                    xaxis: { categories: labs, labels: { rotate: -25, trim: true, style: { colors: C.axis, fontSize: '11px' } }, axisBorder: { show: false }, axisTicks: { show: false } },
-                    yaxis: { show: false }, grid: { show: false }, legend: { show: false } };
-            case 'bar':
-                return { chart: base('bar', Math.max(240, labs.length * 40 + 50)), series: [{ name: t('records'), data: vals }], colors: [col],
-                    plotOptions: { bar: { horizontal: true, barHeight: '58%', borderRadius: 5 } }, dataLabels: { enabled: true, style: { fontSize: '11px' } },
-                    fill: { type: 'gradient', gradient: { shade: 'light', type: 'horizontal', opacityFrom: .75, opacityTo: 1 } },
-                    xaxis: { categories: labs, labels: { formatter: function (v) { return num(Math.round(v)); } }, axisBorder: { show: false }, axisTicks: { show: false } },
-                    yaxis: { opposite: rtl(), labels: { style: { colors: C.axis } } }, grid: GRID, legend: { show: false } };
-            default:
-                return { chart: base('donut', 290), series: vals, labels: labs, colors: pal, stroke: { width: 3, colors: ['#fff'] }, dataLabels: { enabled: false }, legend: { position: 'bottom', fontSize: '12px' },
-                    plotOptions: { pie: { expandOnClick: false, donut: { size: '68%', labels: { show: true, name: { show: false }, value: { show: true, fontSize: '24px', fontWeight: 800, color: '#10231a', formatter: function (v) { return num(v); } }, total: pieTotal() } } } } };
-        }
-    }
-
-    function renderInsights(p) {
-        destroyPrefix('ins-');
-        var list = p.insights || [], sec = $('#insights-section');
-        if (!list.length) { if (sec) { sec.hidden = true; } return; }
-        sec.hidden = false;
-        setHtml('#insights', list.map(function (ins, i) {
-            return '<div class="ud-panel ud-c4"><div class="ud-panel__head"><div><h3 class="ud-panel__title">' + esc(t('ins_' + ins.key)) + '</h3><p class="ud-panel__sub">' + esc(svcLabel(ins.module)) + ' · ' + esc(t('ins_sub')) + '</p></div></div><div class="ud-panel__body"><div id="ins-' + i + '" class="ud-chart" style="min-height:240px"></div></div></div>';
-        }).join(''));
-        list.forEach(function (ins, i) {
-            var style = INS_STYLE[ins.key] || INS_CYCLE[i % INS_CYCLE.length];
-            mount('ins-' + i, $('#ins-' + i), insOptions(ins, i, style), t('ins_' + ins.key));
-        });
+        if (sec) { sec.style.display = a.length ? '' : 'none'; }
     }
 
     /* ---- growth & rhythm ---- */
@@ -627,15 +522,18 @@
     }
 
     function renderRadial(p) {
-        var el = $('#chart-radial'), list = p.services || [];
-        if (!list.length || !sum(list.map(function (s) { return s.total; }))) { return emptyState('radial', el, 'bx-doughnut-chart', t('no_data')); }
+        var el = $('#chart-radial'), list = (p.services || []).filter(function (s) { return s.total > 0; });
+        if (!el) { return; }
+        if (!list.length) { return emptyState('radial', el, 'bx-doughnut-chart', t('no_data')); }
+        var doneTotal = sum(list.map(function (s) { return s.done; }));
+        if (!doneTotal) { return emptyState('radial', el, 'bx-doughnut-chart', t('no_data')); }
         mount('radial', el, {
-            chart: base('radialBar', 320), series: list.map(function (s) { return s.percent || 0; }), labels: list.map(function (s) { return svcLabel(s.key, s.label); }),
-            colors: list.map(function (s) { return s.color; }), stroke: { lineCap: 'round' },
-            plotOptions: { radialBar: { hollow: { size: '28%' }, track: { background: '#eef2ee', margin: 5 },
-                dataLabels: { name: { fontSize: '13px', color: C.axis }, value: { fontSize: '22px', fontWeight: 800, color: '#10231a', formatter: function (v) { return Math.round(v) + '%'; } },
-                    total: { show: true, label: t('f_done'), fontSize: '12px', color: C.axis, formatter: function () { var c = p.pipeline.completion; return c === null || c === undefined ? '—' : c + '%'; } } } } },
-            legend: { show: true, position: 'bottom', fontSize: '12px' }
+            chart: base('pie', 320), series: list.map(function (s) { return s.done || 0; }), labels: list.map(function (s) { return svcLabel(s.key, s.label); }),
+            colors: list.map(function (s) { return s.color; }), stroke: { width: 2, colors: ['#fff'] },
+            dataLabels: { enabled: true, style: { fontSize: '12px', fontWeight: 700 }, dropShadow: { enabled: false }, formatter: function (v) { return Math.round(v) + '%'; } },
+            plotOptions: { pie: { expandOnClick: true, dataLabels: { minAngleToShowLabel: 12 } } },
+            legend: { show: true, position: 'bottom', fontSize: '12px' },
+            tooltip: { y: { formatter: function (v, o) { var s = list[o.seriesIndex]; return num(v) + ' ' + t('f_done').toLowerCase() + ' · ' + (s ? s.percent : 0) + '%'; } } }
         }, t('c_radial'));
     }
 
@@ -695,35 +593,47 @@
         setHtml('#glance', g.map(function (x) { return '<a class="ud-fact" href="' + esc(x.url) + '"><i class="bx ' + esc(x.icon) + '"></i><b>' + num(x.value) + '</b><span>' + esc(t('g_' + x.key)) + '</span></a>'; }).join(''));
     }
 
+    function syncExportLinks() {
+        $$('[data-dash-export]').forEach(function (a) {
+            var base = a.getAttribute('data-base') || a.getAttribute('href').split('?')[0]; a.setAttribute('data-base', base);
+            a.setAttribute('href', base + '?period=' + encodeURIComponent(state.period) + '&service=' + encodeURIComponent(state.service));
+        });
+    }
     function renderAll(animate) {
         var p = state.payload;
-        applyStatic(); renderMast(p); renderStamp(p); renderTabs(p); syncRange(); renderNotices(p); renderBand(p, animate); renderServices(p);
-        renderTrend(); renderStatus(p); renderCompare(p); renderBreak(p); renderGrowth(p); renderRadial(p); renderHeat(p); renderRank(p); renderPending(p); renderAging(p); renderActions(p);
-        renderInsights(p); renderRecent(p); renderActivity(p); renderGlance(p);
+        applyStatic(); syncExportLinks(); renderMast(p); renderStamp(p); renderTabs(p); syncRange(); renderNotices(p); renderBand(p, animate); renderServices(p);
+        renderTrend(); renderStatus(p); renderCompare(p); renderGrowth(p); renderRadial(p); renderHeat(p); renderRank(p); renderPending(p); renderActions(p);
+        renderRecent(p); renderActivity(p); renderGlance(p);
     }
 
     /* ------------------------------------------------------------------
        5. Data loading, controls, auto-refresh
        ------------------------------------------------------------------ */
     function setLoading(on) { root.classList.toggle('is-loading', !!on); }
-    function load(fresh) {
-        var id = ++state.reqId; setLoading(true);
+    function signature(d) { try { return JSON.stringify(d, function (k, v) { return k === 'generated_at' ? undefined : v; }); } catch (e) { return String(Date.now()); } }
+    state.sig = signature(state.payload); state.loadedAt = Date.now();
+    // silent = background refresh: no loading bar, no dimmed page, and nothing is redrawn when the data has not changed.
+    function load(fresh, silent) {
+        var id = ++state.reqId; if (!silent) { setLoading(true); }
         var url = DATA_URL + '?period=' + encodeURIComponent(state.period) + '&service=' + encodeURIComponent(state.service) + (fresh ? '&fresh=1' : '');
         fetch(url, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
             .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
             .then(function (data) {
                 if (id !== state.reqId) { return; }
+                var sig = signature(data); state.loadedAt = Date.now();
                 state.payload = data; state.period = data.filters.period; state.service = data.filters.service;
+                if (silent && sig === state.sig) { renderStamp(data); return; }   // nothing changed: leave the charts alone
+                state.sig = sig;
                 renderAll(false);
                 try { history.replaceState(null, '', location.pathname + '?period=' + state.period + '&service=' + state.service); } catch (e) { }
             })
-            .catch(function (e) { if (window.console) { console.error(e); } toast(t('err_load'), 'error'); })
+            .catch(function (e) { if (window.console) { console.error(e); } if (!silent) { toast(t('err_load'), 'error'); } })
             .then(function () { if (id === state.reqId) { setLoading(false); } });
     }
     function schedule() {
         clearInterval(state.timer);
         var btn = $('#ud-live'); if (btn) { btn.setAttribute('aria-pressed', state.live ? 'true' : 'false'); }
-        if (state.live) { state.timer = setInterval(function () { if (!document.hidden) { load(false); } }, AUTO_MS); }
+        if (state.live) { state.timer = setInterval(function () { if (!document.hidden) { load(false, true); } }, AUTO_MS); }
     }
 
     var tabs = $('#ud-tabs'); if (tabs) { tabs.addEventListener('click', function (e) { var b = e.target.closest('.ud-tab'); if (!b) { return; } state.service = b.getAttribute('data-value'); renderTabs(state.payload); load(false); }); }
@@ -754,6 +664,29 @@
     var br = $('#btn-refresh'); if (br) { br.addEventListener('click', function () { load(true); }); }
     var bp = $('#btn-print'); if (bp) { bp.addEventListener('click', function () { window.print(); }); }
     var lv = $('#ud-live'); if (lv) { lv.addEventListener('click', function () { state.live = !state.live; schedule(); }); }
+
+    // Coming back to the tab after a long absence: catch up once, silently, instead of polling in the background.
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && state.live && Date.now() - state.loadedAt > AUTO_MS) { load(false, true); } });
+
+    /* Services strip: one line, scrolled by dragging with the mouse (touch uses native scrolling) */
+    (function () {
+        var strip = $('#ud-svcs'); if (!strip) { return; }
+        var down = false, moved = false, startX = 0, startLeft = 0;
+        strip.addEventListener('mousedown', function (e) {
+            if (e.button !== 0) { return; }
+            down = true; moved = false; startX = e.pageX; startLeft = strip.scrollLeft; strip.classList.add('is-grabbing');
+        });
+        window.addEventListener('mousemove', function (e) {
+            if (!down) { return; }
+            var dx = e.pageX - startX;
+            if (Math.abs(dx) > 4) { moved = true; }
+            if (moved) { strip.scrollLeft = startLeft - dx; e.preventDefault(); }
+        });
+        window.addEventListener('mouseup', function () { if (!down) { return; } down = false; strip.classList.remove('is-grabbing'); });
+        // a drag must not open the card it ended on
+        strip.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+        strip.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    })();
 
     var renderTimer = null;
     function setLang(l) {

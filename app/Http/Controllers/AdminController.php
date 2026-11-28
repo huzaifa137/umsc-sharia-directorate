@@ -22,6 +22,10 @@ use App\Models\GuardianshipApplication;
 use App\Models\InheritanceApplication;
 use App\Services\AccessControl;
 use App\Services\DashboardData;
+use App\Services\Export\CsvExport;
+use App\Services\Export\ExportDocument;
+use App\Services\Export\PdfExport;
+use App\Services\Export\XlsxExport;
 
 class AdminController extends Controller
 {
@@ -52,6 +56,100 @@ class AdminController extends Controller
 
             return response()->json(['message' => 'Unable to load dashboard data.'], 500);
         }
+    }
+
+    /**
+     * Dashboard summary as PDF / Excel / CSV. Built from the same payload as the page, so it
+     * carries exactly what this officer is allowed to see, for the period and service selected.
+     */
+    public function dashboardExport(Request $request, string $format)
+    {
+        $p = DashboardData::payload($request->query('period'), $request->query('service'));
+        $meta = $p['meta'] ?? [];
+        $services = $p['services'] ?? [];
+
+        $periods = ['30' => 'Last 30 days', '90' => 'Last 90 days', '365' => 'Last 12 months', 'all' => 'All time'];
+        $period = (string) ($p['filters']['period'] ?? 'all');
+        $serviceKey = (string) ($p['filters']['service'] ?? 'all');
+        $serviceLabel = 'All services';
+        foreach ($p['services_available'] ?? [] as $s) {
+            if (($s['key'] ?? null) === $serviceKey) {
+                $serviceLabel = $s['label'];
+            }
+        }
+
+        $rows = [];
+        $tot = ['total' => 0, 'done' => 0, 'pending' => 0, 'rejected' => 0, 'other' => 0, 'month' => 0];
+        foreach ($services as $s) {
+            $rows[] = [
+                'service' => $s['label'], 'total' => $s['total'], 'done' => $s['done'], 'pending' => $s['pending'],
+                'rejected' => $s['rejected'], 'other' => $s['other'], 'percent' => $s['percent'], 'month' => $s['month'],
+            ];
+            foreach (array_keys($tot) as $k) {
+                $tot[$k] += (int) ($s[$k] ?? 0);
+            }
+        }
+        if (count($rows) > 1) {
+            $rows[] = [
+                'service' => 'All services', 'total' => $tot['total'], 'done' => $tot['done'], 'pending' => $tot['pending'],
+                'rejected' => $tot['rejected'], 'other' => $tot['other'],
+                'percent' => $tot['total'] > 0 ? (int) round($tot['done'] / $tot['total'] * 100) : 0, 'month' => $tot['month'],
+            ];
+        }
+
+        $kpi = collect($p['kpis'] ?? [])->keyBy('key');
+        $summary = [
+            ['label' => 'All records', 'value' => number_format((int) ($kpi['total']['value'] ?? $tot['total']))],
+            ['label' => 'Awaiting action', 'value' => number_format((int) ($kpi['pending']['value'] ?? 0))],
+            ['label' => 'Overdue', 'value' => number_format((int) ($kpi['overdue']['value'] ?? 0))],
+            ['label' => 'Completed', 'value' => number_format((int) ($kpi['done']['value'] ?? $tot['done']))],
+            ['label' => 'Completion rate', 'value' => ($p['pipeline']['completion'] ?? null) === null ? '-' : $p['pipeline']['completion'] . '%'],
+        ];
+
+        $who = trim(($meta['role'] ?? 'Officer') . (!empty($meta['scope_label']) ? ' — ' . $meta['scope_label'] : '') . (!empty($meta['jurisdiction']) ? ' (' . $meta['jurisdiction'] . ')' : ''));
+
+        $doc = new ExportDocument([
+            'title' => 'Directorate Dashboard Summary',
+            'subtitle' => 'Prepared for ' . $who,
+            'filters' => ['Period' => $periods[$period] ?? $period, 'Service' => $serviceLabel],
+            'summary' => $summary,
+            'columns' => [
+                ['label' => 'Service', 'key' => 'service', 'weight' => 2.2],
+                ['label' => 'Total records', 'key' => 'total', 'weight' => 1.2, 'type' => 'number'],
+                ['label' => 'Completed', 'key' => 'done', 'weight' => 1.2, 'type' => 'number'],
+                ['label' => 'Waiting', 'key' => 'pending', 'weight' => 1.1, 'type' => 'number'],
+                ['label' => 'Rejected', 'key' => 'rejected', 'weight' => 1.1, 'type' => 'number'],
+                ['label' => 'Other', 'key' => 'other', 'weight' => 1, 'type' => 'number'],
+                ['label' => 'Completion %', 'key' => 'percent', 'weight' => 1.2, 'type' => 'number'],
+                ['label' => 'New this month', 'key' => 'month', 'weight' => 1.3, 'type' => 'number'],
+            ],
+            'rows' => $rows,
+            'sheet' => 'Dashboard',
+            'landscape' => true,
+        ]);
+
+        [$content, $type] = match ($format) {
+            'xlsx' => [XlsxExport::build($doc), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+            'csv' => [CsvExport::build($doc), 'text/csv; charset=UTF-8'],
+            default => [PdfExport::build($doc), 'application/pdf'],
+        };
+
+        Helper::auditTrail(
+            'Dashboard Exported (' . strtoupper($format) . ')',
+            'Dashboard',
+            null,
+            'success',
+            null,
+            ['format' => $format, 'period' => $period, 'service' => $serviceKey],
+            'Exported the dashboard summary as ' . strtoupper($format) . '.'
+        );
+
+        return response($content, 200, [
+            'Content-Type' => $type,
+            'Content-Disposition' => 'attachment; filename="' . $doc->fileName('umsc-dashboard-summary', $format === 'xlsx' ? 'xlsx' : ($format === 'csv' ? 'csv' : 'pdf')) . '"',
+            'Content-Length' => strlen($content),
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function userProfile()
