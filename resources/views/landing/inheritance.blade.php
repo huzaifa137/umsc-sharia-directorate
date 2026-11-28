@@ -300,8 +300,8 @@
                     <x-form.text name="applicant_name" label="Full name" required rule="name" autocomplete="off" />
                     <x-form.select name="relationship" label="Relationship to the deceased"
                         :options="\App\Support\FormOptions::applicantRelationships()" required placeholder="Select relationship" />
-                    <x-form.text name="applicant_nin" label="National ID or passport number" required rule="anyid"
-                        transform="upper" autocomplete="off" hint="The applicant cannot be the deceased." />
+                    <x-form.text name="applicant_nin" label="National ID or passport number" rule="anyid"
+                        transform="upper" autocomplete="off" hint="Optional. Leave blank if the applicant has none. It cannot be the deceased's number." />
                     <x-form.phone name="applicant_phone" label="Telephone number" :countries="$countries" required />
                     <x-form.text name="applicant_email" label="Email address" type="email" rule="email" icon="bx-envelope" />
                     <x-form.text name="applicant_address" label="Address" autocomplete="off" hint="Optional." />

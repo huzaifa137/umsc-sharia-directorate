@@ -19,9 +19,9 @@
 .uf .uf-row-flag { display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .55rem; border-radius: 999px; background: var(--uf-warn-bg); color: #7a5b0e; font-size: .75rem; font-weight: 600; }
 .uf .uf-row-flag[hidden] { display: none; }
 .uf .uf-row-actions { margin-inline-start: auto; display: flex; gap: .4rem; }
-.uf .uf-rows > .uf-row:only-child [data-row-remove],
-.uf .uf-rows > .uf-row:only-child [data-row-dup] { display: none; }
-.uf .uf-rows[data-single-removable] > .uf-row:only-child [data-row-remove] { display: inline-flex; }
+/* An estate needs at least one asset, so the only asset row cannot be removed (it can still be duplicated).
+   The heirs register is optional, so even its only row can be deleted. */
+.uf [data-repeater="properties"] .uf-rows > .uf-row:only-child [data-row-remove] { display: none; }
 .uf .uf-repeater-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .9rem; }
 .uf .uf-repeater-total { color: var(--uf-muted); font-size: .86rem; font-weight: 600; }
 .uf .uf-rows-empty { display: flex; align-items: center; gap: .7rem; padding: .9rem 1rem; border: 1px dashed var(--uf-line); border-radius: var(--uf-radius); background: var(--uf-soft); color: var(--uf-muted); font-size: .86rem; }
@@ -64,3 +64,7 @@
     .uf .uf-row { padding: .75rem; }
     .uf .uf-wf-row { font-size: .84rem; }
 }
+
+/* Amount in words, shown under every money field */
+.uf .uf-words { margin-top: .3rem; font-size: .8rem; font-weight: 600; color: var(--uf-brand-2); line-height: 1.35; }
+.uf .uf-words[hidden] { display: none; }

@@ -13,6 +13,7 @@
     'requiredIf' => null,
     'country' => null,
     'idType' => null,
+    'idOptional' => false,
     'showIf' => null,
 ])
 @php $id = $id ?: $name; @endphp
@@ -26,6 +27,7 @@
             @if ($transform) data-transform="{{ $transform }}" @endif
             @if ($requiredIf) data-required-if="{{ $requiredIf }}" @endif
             @if ($country) data-country="{{ $country }}" @endif
-            @if ($idType) data-id-type="{{ $idType }}" @endif>
+            @if ($idType) data-id-type="{{ $idType }}" @endif
+            @if ($idOptional) data-id-optional @endif>
     </div>
 </x-form.field>

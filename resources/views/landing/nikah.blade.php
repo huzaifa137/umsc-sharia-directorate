@@ -95,14 +95,15 @@
                         <x-form.select :name="$p . '_country'" label="Country of nationality" :options="$countryOptions"
                             value="UG" searchable flags required placeholder="Select country" />
                         {{-- Shown only for non-Ugandans: which document they give instead of a NIN --}}
-                        <x-form.select :name="$p . '_id_type'" label="ID document type" :options="$idTypes" required
+                        <x-form.select :name="$p . '_id_type'" label="ID document type" :options="$idTypes"
                             placeholder="Select ID document" :show-if="'#' . $p . '_country!=UG'" />
                         <x-form.text :name="$p . '_id_type_other'" label="Specify the ID document" required
                             placeholder="e.g. Driving permit" autocomplete="off"
                             :show-if="'#' . $p . '_id_type=other'" />
                         <x-form.text :name="$s['idField']" :id="$s['idField']" label="National ID number (NIN)"
                             rule="id" transform="upper" :country="'#' . $p . '_country'"
-                            :id-type="'#' . $p . '_id_type'" />
+                            :id-type="'#' . $p . '_id_type'" id-optional
+                            hint="Optional. Leave blank if the client has no ID document." />
                         <x-form.phone :name="$s['phone']" label="Telephone number" :countries="$countries" required />
                         <x-form.text :name="$p . '_email'" label="Email address" type="email" rule="email" icon="bx-envelope" />
                         <x-form.select :name="$p . '_tribe'" label="Tribe" :options="$tribes" searchable addable required

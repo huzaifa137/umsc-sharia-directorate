@@ -493,6 +493,7 @@
     };
 
     Wizard.prototype.idRequired = function (el) {
+        if (el.hasAttribute('data-id-optional')) return false;      // e.g. Nikah: a foreign client may have no ID document
         var src = el.dataset.country ? qs(el.dataset.country) : null;
         return !!(src && src.value && src.value !== 'UG');
     };
@@ -1014,7 +1015,7 @@
             self.setBusy(false); done();
             if (o.res.status === 422) return self.showServerErrors(o.json.errors || {}, o.json.message);
             if (o.res.status === 419) return self.fail('Your session expired', 'Your draft is saved on this device. Refresh the page, sign in if asked, then press Restore.');
-            if (!o.res.ok || o.json.success === false) return self.fail('Submission failed', o.json.message || 'Something went wrong. Your draft is still saved.');
+            if (!o.res.ok || o.json.success === false) return self.fail('Submission failed', (o.json.message || 'Something went wrong. Your draft is still saved.') + (o.json.detail ? ' [' + o.json.detail + ']' : ''));
             self.submitted = true; self.dirtyFiles = false; self.clearDraft();
             var go = function () { if (self.root.dataset.redirect) window.location.href = self.root.dataset.redirect; };
             if (window.Swal) window.Swal.fire({ icon: 'success', title: self.edit ? 'Application updated' : 'Application submitted', text: o.json.application_id ? 'Application ID: ' + o.json.application_id : '', confirmButtonText: 'Continue', allowOutsideClick: false }).then(function () { if (window.UMSCLoader) window.UMSCLoader.show('Opening...'); go(); });

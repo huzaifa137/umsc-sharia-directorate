@@ -48,11 +48,65 @@
     function isMoneyKey(k) { return /^(funeral_expenses|outstanding_debts|unpaid_zakat|other_liabilities|debts_owed_to_estate|will_value|properties\[\d+\]\[value\])$/.test(k); }
     // 2500000.00 -> 2,500,000 ; 1000000.5 -> 1,000,000.50 ; anything that is not a plain amount is left as typed
     function tidyMoney(v) {
-        var t = plain(v);
+        var t = plain(v).replace(/\.$/, '');
         if (!/^\d+(\.\d{1,2})?$/.test(t)) return String(v == null ? '' : v);
         var n = parseFloat(t), cents = Math.round((n % 1) * 100) !== 0;
         return n.toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 });
     }
+
+    // Format an amount field as the officer types: 2500000 -> 2,500,000 (and 2500000.5 -> 2,500,000.5),
+    // keeping the cursor where it was among the digits so editing in the middle never jumps.
+    function liveMoney(el) {
+        var raw = el.value, pos = el.selectionStart == null ? raw.length : el.selectionStart;
+        var before = raw.slice(0, pos).replace(/[^0-9.]/g, '').length;
+        var clean = raw.replace(/[^0-9.]/g, ''), dot = clean.indexOf('.');
+        var whole = dot === -1 ? clean : clean.slice(0, dot);
+        var dec = dot === -1 ? null : clean.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+        whole = whole.replace(/^0+(?=\d)/, '').slice(0, 13);
+        var out = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (dec === null ? '' : '.' + dec);
+        if (out === raw) return;
+        el.value = out;
+        var n = 0, i = 0;
+        while (i < out.length && n < before) { if (/[0-9.]/.test(out.charAt(i))) n++; i++; }
+        try { el.setSelectionRange(i, i); } catch (e) { /* not supported on this input */ }
+    }
+
+    // 2500000 -> "Two million five hundred thousand Uganda shillings"
+    var ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+    var TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+    var SCALES = ['', ' thousand', ' million', ' billion', ' trillion'];
+    function under1000(n) {
+        var s = '';
+        if (n >= 100) { s += ONES[Math.floor(n / 100)] + ' hundred'; n %= 100; if (n) s += ' and '; }
+        if (n >= 20) { s += TENS[Math.floor(n / 10)]; if (n % 10) s += '-' + ONES[n % 10]; }
+        else if (n > 0) s += ONES[n];
+        return s;
+    }
+    function wordsOf(n) {
+        if (n === 0) return 'zero';
+        var parts = [], i = 0;
+        while (n > 0 && i < SCALES.length) { var g = n % 1000; if (g) parts.unshift(under1000(g) + SCALES[i]); n = Math.floor(n / 1000); i++; }
+        return parts.join(', ');
+    }
+    function moneyInWords(v) {
+        var t = plain(v).replace(/\.$/, '');
+        if (!/^\d+(\.\d{1,2})?$/.test(t)) return '';
+        var n = parseFloat(t), whole = Math.floor(n), cents = Math.round((n - whole) * 100);
+        if (whole > 9999999999999) return '';
+        var w = wordsOf(whole);
+        w = w.charAt(0).toUpperCase() + w.slice(1) + (whole === 1 ? ' Uganda shilling' : ' Uganda shillings');
+        if (cents) w += ' and ' + wordsOf(cents) + (cents === 1 ? ' cent' : ' cents');
+        return w;
+    }
+    function paintWords(el) {
+        var box = el.closest('[data-field]'), ctl = el.closest('.uf-control') || el;
+        if (!box) return;
+        var w = qs('.uf-words', box);
+        if (!w) { w = document.createElement('div'); w.className = 'uf-words'; w.setAttribute('aria-live', 'polite'); ctl.parentNode.insertBefore(w, ctl.nextSibling); }
+        var text = el.value ? moneyInWords(el.value) : '';
+        w.textContent = text; w.hidden = !text;
+    }
+    function refreshWords(scope) { qsa('[data-money]', scope || document).forEach(paintWords); }
 
     function normPhone(v) {
         var t = String(v || '').replace(/[\s()-]/g, '');
@@ -85,7 +139,8 @@
         return '';
     };
     R.money = function (el, v) {
-        if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(v)) return 'Enter the amount in numbers only, for example 2500000.';
+        // Commas are only for reading: what matters is the digits (and up to 2 decimals).
+        if (!/^\d+(\.\d{0,2})?$/.test(plain(v))) return 'Enter the amount using numbers only, for example 2,500,000.';
         if (num(v) > 9999999999999) return 'That amount looks too large.';
         return '';
     };
@@ -173,6 +228,7 @@
             row.dataset.rowIndex = idx;
             var after = this.rows().filter(function (r) { return +r.dataset.rowIndex > idx; })[0];
             this.list.insertBefore(row, after || null);
+            refreshWords(row);
             this.after();
             return row;
         };
@@ -285,6 +341,7 @@
             reps.properties.next = 0; reps.members.next = 0;
             reps.properties.add(0); reps.members.after();
             qsa('.uf-doc-chip', form).forEach(function (c) { c.hidden = true; });
+            refreshWords(root);
             syncGender(); queueCalc(); reconcile(); touchWizard();
         });
 
@@ -533,9 +590,13 @@
         if ($j) $j(form).on('select2:select select2:clear', function (e) { var t = e.target; if (t && t.id === 'gender') { syncGender(); queueCalc(); } });
 
         // Capture phase: runs before the kit validates, so what is validated is what gets posted.
+        form.addEventListener('input', function (e) {
+            var t = e.target;
+            if (t.matches && t.matches('[data-money]')) { liveMoney(t); paintWords(t); }
+        }, true);
         form.addEventListener('focusout', function (e) {
             var t = e.target;
-            if (t.matches && t.matches('[data-money]') && t.value) t.value = tidyMoney(t.value);
+            if (t.matches && t.matches('[data-money]') && t.value) { t.value = tidyMoney(t.value); paintWords(t); }
             if (t.matches && t.matches('[data-rule="intphone"]') && t.value) t.value = normPhone(t.value);
         }, true);
         form.addEventListener('change', function (e) {
@@ -598,6 +659,7 @@
 
         // After a draft restore, an edit prefill or a marriage fill: bring everything derived back in step.
         root.addEventListener('uf:filled', function () {
+            refreshWords(root);
             syncGender();
             reps.properties.after(); reps.members.after();
             reps.members.rows().forEach(minorCheck);
@@ -605,6 +667,7 @@
         });
 
         /* ---------- start ---------- */
+        refreshWords(root);
         syncGender(); reps.properties.after(); reps.members.after(); reconcile();
         setTimeout(function () { reps.properties.after(); queueCalc(); }, editing ? 900 : 200);
     });

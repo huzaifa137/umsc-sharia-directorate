@@ -375,7 +375,7 @@ class InheritanceController extends Controller
             // The applicant
             'applicant_name' => $name,
             'relationship' => ['required', 'in:' . implode(',', array_keys(FormOptions::applicantRelationships()))],
-            'applicant_nin' => ['required', 'string', 'min:4', 'max:30', 'regex:/^[A-Za-z0-9][A-Za-z0-9\/-]*$/'],
+            'applicant_nin' => ['nullable', 'string', 'min:4', 'max:30', 'regex:/^[A-Za-z0-9][A-Za-z0-9\/-]*$/'],
             'applicant_phone' => ['required', $phone],
             'applicant_email' => ['nullable', 'email', 'max:150'],
             'applicant_address' => ['nullable', 'string', 'max:200'],
@@ -563,8 +563,10 @@ class InheritanceController extends Controller
         $fillable = (new InheritanceApplication())->getFillable();
         $data = Arr::only($request->except(InheritanceApplication::PROTECTED_FIELDS), $fillable);
 
+        // Both ID numbers are optional (not everyone has one): store NULL, never an empty string.
         foreach (['deceased_nin', 'applicant_nin'] as $k) {
-            $data[$k] = strtoupper(trim((string) $request->input($k)));
+            $id = strtoupper(trim((string) $request->input($k)));
+            $data[$k] = $id !== '' ? $id : null;
         }
 
         foreach (['funeral_expenses', 'outstanding_debts', 'unpaid_zakat', 'other_liabilities', 'debts_owed_to_estate'] as $k) {
@@ -736,6 +738,8 @@ class InheritanceController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'The application could not be saved. Nothing was recorded; your draft is still on this device. Please try again.',
+                // Only while APP_DEBUG is on (local development): the real reason, so it can be fixed fast.
+                'detail' => config('app.debug') ? class_basename($e) . ': ' . $e->getMessage() : null,
             ], 500);
         }
 
@@ -795,6 +799,7 @@ class InheritanceController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'The changes could not be saved. The record is unchanged. Please try again.',
+                'detail' => config('app.debug') ? class_basename($e) . ': ' . $e->getMessage() : null,
             ], 500);
         }
 

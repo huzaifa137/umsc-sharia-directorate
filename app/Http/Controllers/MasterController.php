@@ -129,11 +129,12 @@ class MasterController extends Controller
             $foreign = $request->filled("{$who}_country") && $request->input("{$who}_country") !== 'UG';
 
             if ($foreign) {
-                $rules["{$who}_id_type"] = ['required', 'in:passport,refugee_id,residence_permit,other'];
+                // The ID document is optional: some clients have none. If one is given, say which kind.
+                $rules["{$who}_id_type"] = ['nullable', 'in:passport,refugee_id,residence_permit,other'];
                 $rules["{$who}_id_type_other"] = [
                     $request->input("{$who}_id_type") === 'other' ? 'required' : 'nullable', 'string', 'max:100',
                 ];
-                $rules[$numberField] = ['required', 'string', 'min:4', 'max:20', 'regex:/^[A-Za-z0-9][A-Za-z0-9\/-]*$/'];
+                $rules[$numberField] = ['nullable', 'string', 'min:4', 'max:20', 'regex:/^[A-Za-z0-9][A-Za-z0-9\/-]*$/'];
             } else {
                 $rules[$numberField] = ['nullable', 'string', 'max:20'];
             }
