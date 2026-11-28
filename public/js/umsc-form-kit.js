@@ -84,7 +84,7 @@
     function draftLabel(fields) {
         var groups = {}, order = [];
         Object.keys(fields || {}).forEach(function (k) {
-            var m = /^(.*?)_?(given_name|first_name|surname|last_name|full_name|name)$/i.exec(k);
+            var m = /^(.*?)_?(given_name|first_name|surname|last_name|full_name|names?)$/i.exec(k);
             if (!m || !fields[k] || /father|mother|witness|imam|mosque|masjid|guardian|wali|spouse|member|propert|kin|heir|_code/i.test(k)) return;
             var g = m[1] || 'main';
             if (!groups[g]) { groups[g] = []; order.push(g); }

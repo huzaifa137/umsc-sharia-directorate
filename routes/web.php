@@ -328,7 +328,8 @@ Route::controller(MasterController::class)->group(function () {
         Route::get('/divorce/view/{id}', 'viewDivorceRecords')->middleware('permission:divorce.view');
         Route::get('/inheritance/view/{id}', 'viewInheritanceRecords')->middleware('permission:inheritance.view');
         Route::get('/guardianship/view/{id}', 'viewGuardianshipRecords')->middleware('permission:guardianship.view');
-        Route::get('/convert/view/{id}', 'viewConvertRecords')->whereNumber('id')->middleware('permission:convert.view');
+        // Old Converts search links land on the record page, like every other service's record page.
+        Route::get('/convert/view/{id}', fn ($id) => redirect()->route('records.show', ['module' => 'convert', 'id' => $id]))->whereNumber('id')->middleware('permission:convert.view');
 
     });
 });

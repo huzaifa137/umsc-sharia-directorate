@@ -1,7 +1,7 @@
 {{--
-    Registry dashboard shared by Nikah, Divorce and Inheritance.
+    Registry dashboard shared by Nikah, Divorce, Inheritance and Converts.
     Needs $dash = App\Services\ModuleDashboardData::build($module, request('period')), so every number
-    stays role-scoped exactly as before. One green & gold design for all three, each hero with its own Islamic motif.
+    stays role-scoped exactly as before. One green & gold design for all four, each hero with its own Islamic motif.
 
     Page order: hero -> registration journey -> action required -> figures ribbon
                 -> 12-column grid (each row stretches to one height) -> latest records.
@@ -37,6 +37,13 @@
             'first' => 'Filed', 'create' => 'New application', 'feed' => 'Latest applications',
             'activity' => 'Estate activity', 'activity_sub' => 'Estates filed and distributions completed',
             'insights' => 'The estates and their heirs', 'empty' => 'No applications yet. Filed estates will appear here.',
+        ],
+        'convert' => [
+            'accent' => '#136a3b', 'icon' => 'bx-user-plus', 'title' => 'Converts Registry',
+            'eyebrow' => 'Directorate of Sharia', 'eyebrow2' => 'New Muslims',
+            'first' => 'Recorded', 'create' => 'New application', 'feed' => 'Latest applications',
+            'activity' => 'Conversion activity', 'activity_sub' => 'Shahadas recorded and records certified',
+            'insights' => 'Who is embracing Islam, and where', 'empty' => 'No applications yet. Recorded conversions will appear here.',
         ],
     ][$m];
 
@@ -93,6 +100,10 @@
         $ch = $k['children'] ?? null;
         $cells[] = ['lb' => 'Children affected', 'icon' => 'bx-child', 'value' => $ch['value'] ?? 0, 'dec' => 0, 'suffix' => null, 'sub' => $ch['sub'] ?? '', 'delta' => null];
         $cells[] = $longest;
+    } elseif ($m === 'convert') {
+        $rl = $k['religions'] ?? null;
+        $cells[] = ['lb' => 'Former backgrounds', 'icon' => 'bx-world', 'value' => $rl['value'] ?? 0, 'dec' => 0, 'suffix' => null, 'sub' => $rl['sub'] ?? 'Distinct backgrounds', 'delta' => null];
+        $cells[] = $longest;
     } else {
         $cells[] = ['lb' => 'Approval rate', 'icon' => 'bx-trending-up', 'value' => $d['approval'], 'dec' => 0, 'suffix' => '%', 'sub' => 'Of decided records', 'delta' => null];
         $cells[] = $longest;
@@ -121,6 +132,18 @@
                 <path d="M52 128H116A32 24 0 0 1 52 128Z" /><path d="M204 128H268A32 24 0 0 1 204 128Z" />
                 <path d="M118 176H202M138 176C138 164 148 158 160 158S182 164 182 176" />
                 <circle class="solid" cx="84" cy="56" r="3.4" /><circle class="solid" cx="236" cy="56" r="3.4" />
+                </g>
+            </svg>
+        @elseif ($m === 'convert')
+            {{-- Converts: the crescent and star inside a ring of light, a new Muslim welcomed into the Ummah --}}
+            <svg class="rg-hero__art" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+                <g transform="translate(160 100) scale(.9) translate(-160 -100)">
+                    <circle class="thin" cx="160" cy="100" r="92" />
+                    <circle class="thin dash" cx="160" cy="100" r="78" />
+                    <path d="M186 52A54 54 0 1 0 186 148A44 44 0 1 1 186 52Z" />
+                    <path d="M190 78L196 92L211 93L200 103L203 118L190 110L177 118L180 103L169 93L184 92Z" />
+                    <path class="thin" d="M160 8V22M160 178V192M68 100H82M238 100H252M95 35L105 45M215 155L225 165M225 35L215 45M105 155L95 165" />
+                    <circle class="solid" cx="160" cy="100" r="3.2" />
                 </g>
             </svg>
         @else

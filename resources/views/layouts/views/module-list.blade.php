@@ -1,6 +1,6 @@
 {{--
-    Shared application list for Nikah, Divorce and Inheritance ("status applications" pages).
-    Needs: $module ('nikah'|'divorce'|'inheritance'), $applications (paginator), $statusId (100 all, 0 pending,
+    Shared application list for Nikah, Divorce, Inheritance and Converts ("status applications" pages).
+    Needs: $module ('nikah'|'divorce'|'inheritance'|'convert'), $applications (paginator), $statusId (100 all, 0 pending,
            10 completed, -10 rejected), $counts (all/pending/done/rejected) and $q (search text).
     The page that includes it must also include that module's *-actions-modals, shared-status-modal and
     case-modal-styles partials: the row buttons below keep the classes those scripts listen for
@@ -25,6 +25,12 @@
             'lede' => 'Sharia-compliant asset distribution and legal heirship.',
             'dash' => route('inheritance.dashboard'), 'create' => route('inheritance.application'), 'bin' => route('recycle-bin', ['category' => 'inheritance']),
             'noun' => 'estate', 'search' => 'Search by reference or name of the deceased',
+        ],
+        'convert' => [
+            'label' => 'Convert', 'icon' => 'bx-user-plus', 'color' => '#d9722b', 'done' => 'Certified',
+            'lede' => 'Shahadas recorded, new Muslims welcomed and certificates issued.',
+            'dash' => route('convert.dashboard'), 'create' => route('convert.application'), 'bin' => route('recycle-bin', ['category' => 'convert']),
+            'noun' => 'conversion', 'search' => 'Search by reference, name, telephone or masjid',
         ],
     ][$module];
 
@@ -130,7 +136,7 @@
                 <thead>
                     <tr>
                         <th>Reference</th>
-                        <th>{{ $module === 'inheritance' ? 'Deceased' : ($module === 'divorce' ? 'Husband & wife' : 'Groom & bride') }}</th>
+                        <th>{{ match ($module) { 'inheritance' => 'Deceased', 'divorce' => 'Husband & wife', 'convert' => 'Convert', default => 'Groom & bride' } }}</th>
                         <th>Key details</th>
                         <th>Submitted</th>
                         <th>Status</th>
@@ -143,7 +149,17 @@
                             $initial = fn ($t) => mb_strtoupper(mb_substr(trim((string) $t), 0, 1)) ?: '?';
                             $fmt = fn ($d, $f = 'd M Y') => $d ? \Illuminate\Support\Carbon::parse($d)->format($f) : null;
 
-                            if ($module === 'inheritance') {
+                            if ($module === 'convert') {
+                                $a = trim((string) ($application->new_names ?: $application->former_names));
+                                $age = $application->ageAt();
+                                $sub = $application->new_names && $application->former_names
+                                    ? 'Formerly ' . $application->former_names
+                                    : trim(($application->former_religion ?: 'Former faith not recorded') . ($age !== null ? ' · ' . $age . ' yrs' : ''));
+                                $facts = [
+                                    ['bx-calendar-star', $fmt($application->conversion_date) ? 'Shahada ' . $fmt($application->conversion_date) : null, 'Shahada date not recorded'],
+                                    ['bx-building-house', $application->mosque_name ?: $application->conversion_place, 'Masjid not recorded'],
+                                ];
+                            } elseif ($module === 'inheritance') {
                                 $a = trim((string) $application->deceased_name);
                                 $sub = $application->date_of_death ? 'Died ' . $fmt($application->date_of_death) : 'Date of death not recorded';
                                 $facts = [
@@ -187,7 +203,7 @@
 
                             <td>
                                 <div class="ml-subject">
-                                    @if ($module === 'inheritance')
+                                    @if (in_array($module, ['inheritance', 'convert'], true))
                                         <span class="ml-avatars"><span class="ml-av solo">{{ $initial($a) }}</span></span>
                                         <div><span class="ml-name">{{ $a !== '' ? $a : 'Name not recorded' }}</span><span class="ml-sub">{{ $sub }}</span></div>
                                     @else

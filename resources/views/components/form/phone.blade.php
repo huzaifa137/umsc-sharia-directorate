@@ -7,11 +7,12 @@
     'countries' => [],
     'defaultIso' => 'UG',
     'hint' => null,
+    'showIf' => null,
 ])
 @php $id = $id ?: $name; @endphp
 {{-- Country code + local number. The hidden input named $name carries the combined
      value (for example +256772123456); the two visible controls have no name. --}}
-<x-form.field :for="$id . '_number'" :label="$label" :required="$required" :hint="$hint" :col="$col">
+<x-form.field :for="$id . '_number'" :label="$label" :required="$required" :hint="$hint" :col="$col" :show-if="$showIf">
     <div class="uf-phone" data-phone>
         <select class="form-select uf-search uf-phone-code" data-draft="{{ $name }}_code" aria-label="Country code">
             @foreach ($countries as $c)

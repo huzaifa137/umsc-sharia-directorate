@@ -17,6 +17,7 @@ class DraftController extends Controller
             'nikah' => ['title' => 'Nikah', 'icon' => 'bx-heart-circle', 'url' => route('landing.nikah'), 'perm' => 'nikah.create'],
             'divorce' => ['title' => 'Divorce', 'icon' => 'bx-unlink', 'url' => route('divorce.application'), 'perm' => 'divorce.create'],
             'inheritance' => ['title' => 'Inheritance', 'icon' => 'bx-landscape', 'url' => route('inheritance.application'), 'perm' => 'inheritance.create'],
+            'convert' => ['title' => 'Converts', 'icon' => 'bx-user-plus', 'url' => route('convert.application'), 'perm' => 'convert.create'],
         ])->filter(fn ($form) => AccessControl::can($form['perm']))->all();
 
         return view('drafts.index', ['forms' => $forms]);

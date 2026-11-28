@@ -479,88 +479,6 @@ class MasterController extends Controller
         return view('guardianship.guardianship-dashboard', compact('applications', 'stats', 'dash'));
     }
 
-    public function convertApplication()
-    {
-        $countries = Cache::rememberForever('countries.list', function () {
-            return Countries::select('iso_3166_2', 'name', 'calling_code')
-                ->orderBy('name')
-                ->get();
-        });
-
-        return view('converts.convert-application', compact(['countries']));
-    }
-
-    public function saveConvertApplication(Request $request)
-    {
-        $data = $request->all();
-
-        // Handle file uploads
-        $fileFields = ['signature', 'officer_signature', 'official_stamp'];
-        foreach ($fileFields as $field) {
-            if ($request->hasFile($field)) {
-                $file = $request->file($field);
-                $filename = time() . '_' . $field . '.' . $file->getClientOriginalExtension();
-                $file->storeAs('public/convert_applications', $filename);
-                $data[$field] = 'convert_applications/' . $filename;
-            }
-        }
-
-        // Generate unique application_id
-        $applicationId = 'CV-UMSC' . Carbon::now()->format('dmy') . random_int(1000000, 9999999);
-        $data['application_id'] = $applicationId;
-
-        // Convert checkbox to boolean
-        $data['declaration_agreement'] = $request->has('declaration_agreement');
-
-        $data = array_merge($data, AccessControl::officerStamp());
-
-        // Save
-        $application = ConvertApplication::create($data);
-
-        $title = collect([
-            trim($application->former_names . ' ' . $application->new_names),
-        ])->filter()->implode(' TO ');
-
-        Helper::syncSearchIndex([
-            'module' => 'convert',
-            'application_id' => $application->application_id,
-            'reference_id' => $application->id,
-            'title' => 'Convert Application - ' . $title,
-
-            'keywords' => implode(' ', array_filter([
-                $application->application_id,
-
-                // Names before & after
-                $application->former_names,
-                $application->new_names,
-
-                // Parents
-                $application->father_name,
-                $application->mother_name,
-
-                // Conversion / Guardian
-                $application->conversion_place,
-                $application->guardian_name,
-
-                // Officer
-                $application->officer_name,
-            ])),
-
-            'status' => 'submitted',
-            'application_date' => $application->created_at->toDateString(),
-            'required_role' => 1,
-        ]);
-
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Conversion application submitted successfully',
-            'id' => $application->id,
-            'redirect_url' => route('convert.dashboard'),
-            'application_id' => $application->application_id,
-        ]);
-    }
-
     public function divorceDashboard()
     {
         $all = AccessControl::scopeApplications(DivorceApplication::query())->count();
@@ -822,6 +740,25 @@ class MasterController extends Controller
         return response()->json(['success' => true, 'status' => $application->status]);
     }
 
+    public function convertDashboard()
+    {
+        $dash = ModuleDashboardData::build('convert', request('period'));
+
+        return view('converts.convert-dashboard', compact('dash'));
+    }
+
+    public function convertStatusApplications(Request $request, $statusId)
+    {
+        return $this->moduleApplicationList(
+            $request,
+            (int) $statusId,
+            ConvertApplication::class,
+            'convert',
+            'accomplished',
+            ['application_id', 'former_names', 'new_names', 'contact', 'mosque_name', 'conversion_place', 'district']
+        );
+    }
+
     public function divorceStatusApplications(Request $request, $statusId)
     {
         return $this->moduleApplicationList(
@@ -847,8 +784,8 @@ class MasterController extends Controller
     }
 
     /**
-     * Shared list behind /nikah-status-applications/{id}, /divorce-status-applications/{id} and
-     * /inheritance-status-applications/{id}.
+     * Shared list behind /nikah-status-applications/{id}, /divorce-status-applications/{id},
+     * /inheritance-status-applications/{id} and /convert-status-applications/{id}.
      *   $statusId  100 = all, 0 = pending (stored as 'submitted'), 10 = completed, -10 = rejected
      *   $doneStatus  the stored value that means "completed" for this module
      *   $searchable  columns the ?q= box looks in (every word typed must match at least one of them)
@@ -893,7 +830,10 @@ class MasterController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view($module . '.status-applications', compact('applications', 'statusId', 'counts', 'q', 'module'));
+        // Converts keeps its views in resources/views/converts; the other services use their own name.
+        $folder = $module === 'convert' ? 'converts' : $module;
+
+        return view($folder . '.status-applications', compact('applications', 'statusId', 'counts', 'q', 'module'));
     }
 
     public function guardianshipStatusApplications($statusId)
@@ -920,69 +860,7 @@ class MasterController extends Controller
     }
 
 
-    public function convertDashboard()
-    {
-
-        $currentMonth = now()->month;
-        $currentYear = now()->year;
-
-        $total_converts = AccessControl::scopeApplications(ConvertApplication::query())->count();
-
-        $this_month = AccessControl::scopeApplications(ConvertApplication::query())
-            ->whereMonth('created_at', $currentMonth)
-            ->whereYear('created_at', $currentYear)
-            ->count();
-
-        $pending = AccessControl::scopeApplications(ConvertApplication::query())->where('status', 'pending')->count();
-        $accomplished = AccessControl::scopeApplications(ConvertApplication::query())->where('status', 'accomplished')->count();
-
-        $sources = AccessControl::scopeApplications(ConvertApplication::query())->distinct('former_religion')->count();
-        $applications = AccessControl::scopeApplications(ConvertApplication::query())->latest()->paginate(10);
-
-        $religions = AccessControl::scopeApplications(ConvertApplication::query())
-            ->select('former_religion')
-            ->get()
-            ->groupBy('former_religion')
-            ->map(function ($group) use ($total_converts) {
-                return round(($group->count() / max($total_converts, 1)) * 100);
-            });
-
-        $stats = [
-            'total_converts' => $total_converts,
-            'this_month' => $this_month,
-            'pending' => $pending,
-            'sources' => $sources,
-            'religions' => $religions,
-        ];
-
-        $dash = ModuleDashboardData::build('convert', request('period'));
-
-        return view('converts.convert-dashboard', compact('stats', 'applications', 'accomplished', 'dash'));
-    }
-
-    public function convertStatusApplications($statusId)
-    {
-        $base = AccessControl::scopeApplications(ConvertApplication::query());
-
-        if ($statusId == 0) {
-            $applications = (clone $base)->where('status', 'pending')->paginate(10);
-            return view('converts.status-applications', compact('applications', 'statusId'));
-        } elseif ($statusId == 10) {
-
-            $applications = (clone $base)->where('status', 'accomplished')->paginate(10);
-            return view('converts.status-applications', compact('applications', 'statusId'));
-        } elseif ($statusId == -10) {
-
-            $applications = (clone $base)->where('status', 'rejected')->paginate(10);
-            return view('converts.status-applications', compact('applications', 'statusId'));
-        } elseif ($statusId == 100) {
-
-            $applications = (clone $base)->orderBy('created_at', 'desc')->paginate(10);
-            return view('converts.status-applications', compact('applications', 'statusId'));
-        }
-    }
-
-    // No internet
+            // No internet
 
 
 
@@ -1363,18 +1241,6 @@ class MasterController extends Controller
         );
     }
 
-    public function viewConvertRecords($id)
-    {
-        $application = AccessControl::scopeApplications(ConvertApplication::query())->findOrFail($id);
-
-        Helper::auditTrail('view', 'ConvertApplication', $application->id, 'success', null, null, 'Viewed Convert application ' . $application->application_id);
-
-        return view(
-            'converts.view-research-records',
-            ['applications' => collect([$application])]
-        );
-    }
-
     public function showDivorceInformation($id)
     {
         $application = AccessControl::scopeApplications(DivorceApplication::query())->findOrFail($id);
@@ -1623,171 +1489,4 @@ class MasterController extends Controller
             'message' => 'User deleted successfully!'
         ]);
     }
-
-    /** Route-model-bound records skip scopeApplications(), so check jurisdiction explicitly. */
-    private function ensureInScope($application): void
-    {
-        abort_unless(
-            AccessControl::scopeApplications($application::query())->whereKey($application->getKey())->exists(),
-            404
-        );
-    }
-
-    public function show(ConvertApplication $application)
-    {
-        $this->ensureInScope($application);
-
-        // Return JSON for AJAX requests (modal view)
-        if (request()->expectsJson()) {
-            return response()->json([
-                'success' => true,
-                'application' => $application
-            ]);
-        }
-
-        // Return view for regular requests
-        return view('applications.show', compact('application'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, ConvertApplication $application)
-    {
-        $this->ensureInScope($application);
-
-        $validator = Validator::make($request->all(), [
-            'former_names' => 'required|string|max:255',
-            'former_religion' => 'required|string|max:255',
-            'date_of_birth' => 'required|date',
-            'occupation' => 'required|string|max:255',
-            'current_residence' => 'required|string|max:255',
-            'contact' => 'required|string|max:20',
-            'father_name' => 'required|string|max:255',
-            'mother_name' => 'required|string|max:255',
-            'home_address' => 'required|string',
-            'county' => 'required|string|max:255',
-            'district' => 'required|string|max:255',
-
-            // Step B - Optional fields
-            'new_names' => 'nullable|string|max:255',
-            'conversion_date' => 'nullable|date',
-            'conversion_place' => 'nullable|string|max:255',
-            'guardian_name' => 'nullable|string|max:255',
-            'guardian_occupation' => 'nullable|string|max:255',
-            'guardian_declaration_date' => 'nullable|date',
-            'conversion_reasons' => 'nullable|string',
-            'guardian_declaration' => 'nullable|string',
-
-            // Step C - Optional fields
-            'declaration_date' => 'nullable|date',
-            'declaration_agreement' => 'nullable|boolean',
-            'signature' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
-
-            // Step D - Optional fields
-            'officer_name' => 'nullable|string|max:255',
-            'officer_position' => 'nullable|string|max:255',
-            'registration_number' => 'nullable|string|max:255',
-            'verification_date' => 'nullable|date',
-            'officer_remarks' => 'nullable|string',
-            'officer_signature' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
-            'official_stamp' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
-            'status' => 'nullable|in:pending,approved,rejected,completed',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 422);
-        }
-
-        try {
-            $data = $request->except(['signature', 'officer_signature', 'official_stamp', '_method']);
-
-            // Handle file uploads
-            if ($request->hasFile('signature')) {
-                // Delete old file if exists
-                if ($application->signature && Storage::disk('public')->exists($application->signature)) {
-                    Storage::disk('public')->delete($application->signature);
-                }
-
-                $signaturePath = $request->file('signature')->store('signatures', 'public');
-                $data['signature'] = $signaturePath;
-            }
-
-            if ($request->hasFile('officer_signature')) {
-                // Delete old file if exists
-                if ($application->officer_signature && Storage::disk('public')->exists($application->officer_signature)) {
-                    Storage::disk('public')->delete($application->officer_signature);
-                }
-
-                $officerSignaturePath = $request->file('officer_signature')->store('officer-signatures', 'public');
-                $data['officer_signature'] = $officerSignaturePath;
-            }
-
-            if ($request->hasFile('official_stamp')) {
-                // Delete old file if exists
-                if ($application->official_stamp && Storage::disk('public')->exists($application->official_stamp)) {
-                    Storage::disk('public')->delete($application->official_stamp);
-                }
-
-                $stampPath = $request->file('official_stamp')->store('stamps', 'public');
-                $data['official_stamp'] = $stampPath;
-            }
-
-            // Handle boolean field
-            $data['declaration_agreement'] = $request->has('declaration_agreement') ? 1 : 0;
-
-            // Update application
-            $application->update($data);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Application updated successfully!',
-                'application' => $application
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update application: ' . $e->getMessage()
-            ], 500);
-        }
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(ConvertApplication $application)
-    {
-        $this->ensureInScope($application);
-
-        try {
-            // Delete associated files
-            $files = ['signature', 'officer_signature', 'official_stamp'];
-
-            foreach ($files as $file) {
-                if ($application->$file && Storage::disk('public')->exists($application->$file)) {
-                    Storage::disk('public')->delete($application->$file);
-                }
-            }
-
-            // Delete the application
-            $application->delete();
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Application deleted successfully!'
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to delete application: ' . $e->getMessage()
-            ], 500);
-        }
-    }
-
 }

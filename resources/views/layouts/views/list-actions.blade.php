@@ -1,8 +1,8 @@
 {{--
-    Row buttons for the Nikah / Divorce / Inheritance application lists.
+    Row buttons for the Nikah / Divorce / Inheritance / Converts application lists.
     Needs $module and $application. The classes below are what the modal scripts listen for:
-    view-application, edit-application (Nikah only, opens its edit modal), update-status-btn,
-    download-certificate (Nikah only), delete-application.
+    view-application, edit-application (Nikah only, opens its edit modal; the others link to their wizard form),
+    update-status-btn, download-certificate (Nikah only), delete-application.
 --}}
 @php($isDirector = \App\Services\AccessControl::hasFullAccess())
 <div class="ml-acts" role="group" aria-label="Actions for application {{ $application->application_id }}">

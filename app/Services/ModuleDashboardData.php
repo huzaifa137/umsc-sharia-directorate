@@ -611,6 +611,9 @@ class ModuleDashboardData
                 $add('Occupation', $top('occupation', 8), 'hbar', 4);
                 $add('Age at registration', self::safe(fn () => self::convertAges($def, $since), null), 'column', 6);
                 $add('Place of conversion', $top('conversion_place', 6), 'hbar', 6);
+                $add('Gender', $top('gender', 2), 'donut', 4);
+                $add('Marital status', $top('marital_status', 5), 'donut', 4);
+                $add('Family awareness', $top('family_aware', 3), 'donut', 4, 'Does the family know?');
                 break;
 
             default: // consultancy
