@@ -14,11 +14,13 @@
             <i class="bx bx-show-alt fs-5" style="color:#2563eb;"></i>
         </button>
 
-        <!-- Edit -->
-        <button type="button" class="btn btn-white btn-sm px-2 border-end edit-application"
-            data-id="{{ $application->id }}" title="Edit Entry">
+        <!-- Edit (opens the full form) -->
+        @can_permission('inheritance.edit')
+        <a href="{{ route('inheritance.edit.applications', $application->id) }}" class="btn btn-white btn-sm px-2 border-end"
+            title="Edit Entry">
             <i class="bx bx-edit-alt fs-5" style="color:#16a34a;"></i>
-        </button>
+        </a>
+        @endcan_permission
 
         @if($isDirector)
             <!-- Change Status -->

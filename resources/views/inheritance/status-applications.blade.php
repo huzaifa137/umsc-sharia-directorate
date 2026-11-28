@@ -45,7 +45,17 @@
                     </h2>
                 @endif
             </div>
-            <div class="avatar-group">
+            <div class="avatar-group align-items-center gap-2">
+                @if (\App\Services\AccessControl::can('inheritance.create'))
+                    <a href="{{ route('inheritance.application') }}" class="btn btn-success btn-sm">
+                        <i class="bx bx-plus me-1"></i> New application
+                    </a>
+                @endif
+                @if (\App\Services\AccessControl::can('inheritance.delete'))
+                    <a href="{{ route('inheritance.recycle-bin') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bx bx-trash me-1"></i> Recycle bin
+                    </a>
+                @endif
                 <div class="bg-light p-2 rounded-3">
                     <i class="bx bx-calendar text-success me-2"></i>
                     <span id="currentDateFull" class="small fw-medium"></span>
@@ -219,8 +229,10 @@
                                         @php
                                             $statusColors = [
                                                 'approved' => ['#05956815', '#059568'], // green
+                                                'accomplished' => ['#05956815', '#059568'], // green
                                                 'pending' => ['#FFF7E6', '#FF9F43'], // yellow
                                                 'rejected' => ['#FFE5E5', '#EA5455'], // red
+                                                'cancelled' => ['#FFE5E5', '#EA5455'], // red
                                             ];
 
                                             // Map 'submitted' to 'pending' for color purposes
@@ -235,6 +247,7 @@
                                             style="background: {{ $bg }}; color: {{ $color }}; border: 1px solid {{ $color }}30;">
                                             {{ $application->status === 'submitted' ? 'Pending' : ucfirst($application->status) }}
                                         </span>
+                                    </td>
 
                                         @include('layouts.views.inheritance-actions')
                                 </tr>
@@ -242,7 +255,7 @@
                                 <tr>
                                     <td colspan="5" class="text-center py-5 text-muted">
                                         <i class="bx bx-folder-open fs-1 mb-2"></i>
-                                        <p class="mb-0">No Nikah applications found</p>
+                                        <p class="mb-0">No inheritance applications found</p>
                                     </td>
                                 </tr>
                             @endforelse

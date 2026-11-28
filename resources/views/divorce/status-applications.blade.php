@@ -233,7 +233,9 @@
                                         @php
                                             $statusColors = [
                                                 'approved' => ['#05956815', '#059568'], // green
+                                                'accomplished' => ['#05956815', '#059568'], // green
                                                 'pending' => ['#FFF7E6', '#FF9F43'], // yellow
+                                                'rejected' => ['#FFE5E5', '#EA5455'], // red
                                                 'cancelled' => ['#FFE5E5', '#EA5455'], // red
                                             ];
 
@@ -249,6 +251,7 @@
                                             style="background: {{ $bg }}; color: {{ $color }}; border: 1px solid {{ $color }}30;">
                                             {{ $application->status === 'submitted' ? 'Pending' : ucfirst($application->status) }}
                                         </span>
+                                    </td>
 
                                         @include('layouts.views.divorce-actions')
                                         
@@ -257,7 +260,7 @@
                                 <tr>
                                     <td colspan="5" class="text-center py-5 text-muted">
                                         <i class="bx bx-folder-open fs-1 mb-2"></i>
-                                        <p class="mb-0">No Nikah applications found</p>
+                                        <p class="mb-0">No divorce applications found</p>
                                     </td>
                                 </tr>
                             @endforelse
