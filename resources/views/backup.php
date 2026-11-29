@@ -8,7 +8,7 @@
 
 
 php artisan db:seed --class=DemoDataSeeder
-
+php artisan approvals:install --inactive
 
 
 <script type="text/javascript"></script>

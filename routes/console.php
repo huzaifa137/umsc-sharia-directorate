@@ -25,3 +25,9 @@ Artisan::command('inspire', function () {
 
 // And the Consultancy recycle bin (ID copies and attachments included).
 \Illuminate\Support\Facades\Schedule::command('consultancy:purge-trash')->dailyAt('02:50')->onOneServer();
+
+// Approval engine: escalate steps past their deadline and flag steps nobody can act on.
+\Illuminate\Support\Facades\Schedule::command('approvals:sla')->hourly()->onOneServer();
+
+// Nightly proof that no approval trail has been altered.
+\Illuminate\Support\Facades\Schedule::command('approvals:verify')->dailyAt('03:00')->onOneServer();

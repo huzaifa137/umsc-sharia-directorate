@@ -561,6 +561,11 @@ class DivorceController extends Controller
         $application = AccessControl::scopeApplications(DivorceApplication::query())->findOrFail($id);
         $old = $application->status;
 
+        // Under an approval workflow? Then this click is a chain action (or a pointer to the case page).
+        if ($bridged = \App\Services\Approvals\ApprovalBridge::handle('divorce', $application, $new, $request->reason)) {
+            return $bridged;
+        }
+
         if ($old !== $new) {
             // A divorce can only be finalised once the marriage it dissolves is on record.
             if ($new === 'accomplished' && $application->nikah_reference) {

@@ -632,6 +632,11 @@ class GuardianshipController extends Controller
         $application = AccessControl::scopeApplications(GuardianshipApplication::query())->findOrFail($id);
         $old = $application->status;
 
+        // Under an approval workflow? Then this click is a chain action (or a pointer to the case page).
+        if ($bridged = \App\Services\Approvals\ApprovalBridge::handle('guardianship', $application, $new, $request->reason)) {
+            return $bridged;
+        }
+
         if ($old !== $new) {
             $approving = $this->isFinal($new);
 

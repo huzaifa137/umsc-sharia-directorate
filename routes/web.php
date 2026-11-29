@@ -444,3 +444,38 @@ Route::middleware(['AdminAuth'])->group(function () {
     Route::delete('/consultancy/{id}/purge', [ConsultancyRecycleBinController::class, 'purge'])
         ->whereNumber('id')->middleware('permission:consultancy.delete')->name('consultancy.purge');
 });
+
+
+// Approval engine: inbox, case trail, actions, designer, delegation.
+Route::prefix('approvals')->middleware(['AdminAuth'])->group(function () {
+    $c = \App\Http\Controllers\ApprovalController::class;
+    $w = \App\Http\Controllers\ApprovalWorkflowController::class;
+    $d = \App\Http\Controllers\ApprovalDelegationController::class;
+
+    Route::get('/', [$c, 'inbox'])->name('approvals.inbox')->middleware('permission:approvals.view');
+    Route::get('/monitor', [$c, 'monitor'])->name('approvals.monitor')->middleware('permission:approvals.monitor|approvals.manage');
+
+    Route::get('/delegations', [$d, 'index'])->name('approvals.delegations')->middleware('permission:approvals.delegate|approvals.manage');
+    Route::post('/delegations', [$d, 'store'])->name('approvals.delegations.store')->middleware('permission:approvals.delegate|approvals.manage');
+    Route::post('/delegations/{delegation}/revoke', [$d, 'revoke'])->whereNumber('delegation')->name('approvals.delegations.revoke')->middleware('permission:approvals.delegate|approvals.manage');
+
+    Route::middleware('permission:approvals.manage')->prefix('workflows')->group(function () use ($w) {
+        Route::get('/', [$w, 'index'])->name('approvals.workflows.index');
+        Route::get('/users', [$w, 'users'])->name('approvals.workflows.users');
+        Route::post('/reasons', [$w, 'saveReason'])->name('approvals.reasons.save');
+        Route::delete('/reasons/{reason}', [$w, 'deleteReason'])->whereNumber('reason')->name('approvals.reasons.delete');
+        Route::get('/{module}', [$w, 'designer'])->name('approvals.workflows.designer');
+        Route::post('/{module}/save', [$w, 'save'])->name('approvals.workflows.save');
+        Route::post('/{module}/discard', [$w, 'discard'])->name('approvals.workflows.discard');
+        Route::post('/{module}/publish', [$w, 'publish'])->name('approvals.workflows.publish');
+        Route::post('/{module}/toggle', [$w, 'toggle'])->name('approvals.workflows.toggle');
+        Route::post('/{module}/simulate', [$w, 'simulate'])->name('approvals.workflows.simulate');
+    });
+
+    // Case pages. Visibility is checked inside the controller (same jurisdiction rules as the record lists).
+    Route::get('/{approval}', [$c, 'show'])->whereNumber('approval')->name('approvals.show');
+    Route::get('/{approval}/data', [$c, 'data'])->whereNumber('approval')->name('approvals.data');
+    Route::post('/{approval}/act', [$c, 'act'])->whereNumber('approval')->name('approvals.act');
+    Route::get('/{approval}/assignees', [$c, 'assignees'])->whereNumber('approval')->name('approvals.assignees');
+    Route::get('/{approval}/verify', [$c, 'verify'])->whereNumber('approval')->name('approvals.verify');
+});

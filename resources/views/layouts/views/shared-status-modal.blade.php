@@ -171,7 +171,12 @@
                             showConfirmButton: false,
                         }).then(() => location.reload());
                     } else {
-                        Swal.fire('Error', data.message ?? 'Update failed.', 'error');
+                        if (data.redirect) {
+                            Swal.fire({ icon: 'info', title: 'Open the case', text: data.message, showCancelButton: true, confirmButtonText: 'Open case', cancelButtonText: 'Close' })
+                                .then(r => { if (r.isConfirmed) location.href = data.redirect; });
+                        } else {
+                            Swal.fire('Error', data.message ?? 'Update failed.', 'error');
+                        }
                     }
                 })
                 .catch(err => {

@@ -505,6 +505,11 @@ class MasterController extends Controller
         $application = AccessControl::scopeApplications(NikkahApplication::query())->findOrFail($id);
         $old = $application->status;
 
+        // Under an approval workflow? Then this click is a chain action (or a pointer to the case page).
+        if ($bridged = \App\Services\Approvals\ApprovalBridge::handle('nikah', $application, $new, $request->reason)) {
+            return $bridged;
+        }
+
         if ($old !== $new) {
             $application->status = $new;
             $application->reviewed_by = AccessControl::user()?->id;

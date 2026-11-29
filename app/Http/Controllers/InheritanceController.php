@@ -917,6 +917,11 @@ class InheritanceController extends Controller
         $application = AccessControl::scopeApplications(InheritanceApplication::with(['heirs', 'properties', 'members']))->findOrFail($id);
         $old = $application->status;
 
+        // Under an approval workflow? Then this click is a chain action (or a pointer to the case page).
+        if ($bridged = \App\Services\Approvals\ApprovalBridge::handle('inheritance', $application, $new, $request->reason)) {
+            return $bridged;
+        }
+
         if ($old !== $new) {
             if ($new === 'accomplished' && ($problems = $this->readinessProblems($application))) {
                 return response()->json([
@@ -955,7 +960,7 @@ class InheritanceController extends Controller
      *
      * @return string[]
      */
-    private function readinessProblems(InheritanceApplication $a): array
+    public function readinessProblems(InheritanceApplication $a): array
     {
         $p = [];
 

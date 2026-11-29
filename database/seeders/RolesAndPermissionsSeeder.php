@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Permission;
 use App\Models\Role;
+use App\Services\Approvals\ApprovalPermissions;
 use Illuminate\Database\Seeder;
 
 class RolesAndPermissionsSeeder extends Seeder
@@ -78,7 +79,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'Delete Fatwa', 'slug' => 'fatwa.delete', 'module' => 'Fatwa', 'action' => 'delete', 'description' => 'Delete Islamic rulings.'],
         ]);
 
-        return $permissions;
+        return array_merge($permissions, ApprovalPermissions::catalogue());
     }
 
     public function run(): void
@@ -132,7 +133,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $countySheikhPermissions = collect($caseModuleSlugs)
             ->flatMap(fn ($m) => ["{$m}.view", "{$m}.create", "{$m}.edit", "{$m}.approve"])
             ->merge(['consultancy.view', 'consultancy.create', 'consultancy.edit', 'consultancy.review'])
-            ->merge(['users.view', 'chat.view', 'chat.create'])
+            ->merge(['users.view', 'chat.view', 'chat.create', 'approvals.view', 'approvals.delegate'])
             ->all();
 
         // ---------------------------------------------------------------
@@ -161,6 +162,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ->merge([
                 'users.view', 'users.create', 'users.edit', 'users.suspend', 'users.ban',
                 'activity_logs.view', 'chat.view', 'chat.create',
+                'approvals.view', 'approvals.delegate', 'approvals.monitor',
             ])
             ->all();
 
@@ -190,6 +192,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ->merge([
                 'users.view', 'users.create', 'users.edit', 'users.suspend', 'users.ban',
                 'activity_logs.view', 'chat.view', 'chat.create',
+                'approvals.view', 'approvals.delegate', 'approvals.monitor',
             ])
             ->all();
 

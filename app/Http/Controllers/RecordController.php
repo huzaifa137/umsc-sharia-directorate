@@ -67,7 +67,19 @@ class RecordController extends Controller
             ->values()
             ->all();
 
+        // Under an approval workflow? Then the Approval panel replaces the old Decision buttons.
+        $approval = null;
+        try {
+            $engine = \App\Services\Approvals\ApprovalEngine::make();
+            if ($approvalRequest = $engine->requestFor($record) ?? $engine->ensure($record)) {
+                $approval = \App\Services\Approvals\ApprovalPresenter::make()->case($approvalRequest, AccessControl::user());
+            }
+        } catch (\Throwable $e) {
+            report($e); // never block viewing a record because of the approval panel
+        }
+
         return view('records.show', [
+            'approval' => $approval,
             'module' => $module,
             'def' => $def,
             'record' => $record,

@@ -465,6 +465,11 @@ class ConvertController extends Controller
         $application = AccessControl::scopeApplications(ConvertApplication::query())->findOrFail($id);
         $old = $application->status;
 
+        // Under an approval workflow? Then this click is a chain action (or a pointer to the case page).
+        if ($bridged = \App\Services\Approvals\ApprovalBridge::handle('convert', $application, $new, $request->reason)) {
+            return $bridged;
+        }
+
         if ($old !== $new) {
             $officer = AccessControl::user();
 

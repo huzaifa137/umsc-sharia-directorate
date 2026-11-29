@@ -53,6 +53,19 @@
             </a>
         </li>
 
+        @can_permission('approvals.view')
+        @php $apWaiting = \App\Services\Approvals\ApprovalAccess::awaitingCount(\App\Services\AccessControl::user()); @endphp
+        <li class="menu-item {{ request()->routeIs('approvals.*') ? 'active' : '' }}">
+            <a href="{{ route('approvals.inbox') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-git-merge"></i>
+                <div>Approvals</div>
+                @if ($apWaiting > 0)
+                    <span class="s-badge" title="{{ $apWaiting }} waiting for your decision">{{ \App\Services\ActionRequired::badge($apWaiting) }}</span>
+                @endif
+            </a>
+        </li>
+        @endcan_permission
+
         @if ($showServices)
         <li class="menu-item {{ request()->routeIs('drafts.index') ? 'active' : '' }}">
             <a href="{{ route('drafts.index') }}" class="menu-link">

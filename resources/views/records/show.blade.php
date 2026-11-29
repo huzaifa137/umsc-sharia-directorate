@@ -6,6 +6,7 @@
 @endphp
 
 <link rel="stylesheet" href="{{ asset('css/umsc-records.css') }}">
+@if ($approval)<link rel="stylesheet" href="{{ asset('css/umsc-approvals.css') }}">@endif
 
 <div class="container-xxl flex-grow-1 container-p-y rec"
      id="rec"
@@ -150,7 +151,9 @@
         {{-- Rail --}}
         <aside class="rec-rail">
 
-            @if ($can['decide'])
+            @if ($approval)
+                @include('approvals.partials.panel', ['case' => $approval, 'showChain' => true, 'showTrail' => 4, 'showLink' => true])
+            @elseif ($can['decide'])
                 <section class="rec-panel">
                     <h2 class="rec-panel__title">Decision</h2>
                     @if ($status['pending'])
@@ -205,4 +208,5 @@
 </div>
 
 <script src="{{ asset('js/umsc-records.js') }}" defer></script>
+@if ($approval)<script src="{{ asset('js/umsc-approvals.js') }}" defer></script>@endif
 @endsection
