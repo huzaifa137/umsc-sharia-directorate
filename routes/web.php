@@ -24,13 +24,6 @@ use App\Http\Controllers\GuardianshipRecycleBinController;
 
 use Illuminate\Support\Facades\Hash;
 
-Route::get('/hash-password', function () {
-    // Hash the password
-    $hashedPassword = Hash::make('Pa$$w0rd!');
-
-    // Use dd() to dump and die, showing the hashed password
-    dd($hashedPassword);
-});
 
 
 Route::middleware([\Illuminate\Cookie\Middleware\EncryptCookies::class, \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class, \Illuminate\Session\Middleware\StartSession::class, \App\Http\Middleware\SetLocale::class])->group(function () {
@@ -49,9 +42,6 @@ Route::middleware([\Illuminate\Cookie\Middleware\EncryptCookies::class, \Illumin
     })->name('lang.switch');
 });
 
-Route::get('/time-test', function () {
-    dd(now()->toDateTimeString(), config('app.timezone'));
-});
 
 // Fatwa — public, no login required. Anyone visiting the site can read
 // published Islamic rulings; only the Director can create/edit them
@@ -75,8 +65,8 @@ Route::controller(AdminController::class)->group(function () {
     Route::group(['middleware' => ['AdminAuth']], function () {
         Route::group(['prefix' => '/users'], function () {
 
-            Route::get('add-admin', 'addAdmin')->name('add.admin');
-            Route::get('all-admins', 'addAdmins')->name('all.admins');
+            Route::get('add-admin', 'addAdmin')->name('add.admin')->middleware('permission:users.create');
+            Route::get('all-admins', 'addAdmins')->name('all.admins')->middleware('permission:users.view');
             Route::get('dashboard', 'adminDashboard')->name('user.dashboard');
             Route::get('dashboard/data', 'dashboardData')->name('user.dashboard.data');
             Route::get('dashboard/export/{format}', 'dashboardExport')->whereIn('format', ['pdf', 'xlsx', 'csv'])->name('user.dashboard.export');
@@ -85,11 +75,11 @@ Route::controller(AdminController::class)->group(function () {
             Route::get('/forgot-password', 'forgotPassword')->name('forgot-password');
             Route::get('/change-password', 'forcePasswordChange')->name('force-password-change');
 
-            Route::delete('/admin/{id}', 'destroy')->name('admin.destroy');
+            Route::delete('/admin/{id}', 'destroy')->name('admin.destroy')->middleware('permission:users.delete');
 
-            Route::put('/admin/{admin}', 'updateAdmin')->name('admin.update');
-            Route::post('/store-admin', 'storeAdmin')->name('admin.store');
-            Route::post('/admin/{id}/change-status', 'changeStatus')->name('admin.changeStatus');
+            Route::put('/admin/{admin}', 'updateAdmin')->name('admin.update')->middleware('permission:users.edit');
+            Route::post('/store-admin', 'storeAdmin')->name('admin.store')->middleware('permission:users.create');
+            Route::post('/admin/{id}/change-status', 'changeStatus')->name('admin.changeStatus')->middleware('permission:users.suspend|users.ban');
             Route::post('/admin/change-password', 'changePassword')->name('admin.change.password');
             Route::post('/update-credentials', 'updateCredentials')->name('update.credentials');
         });
@@ -98,7 +88,7 @@ Route::controller(AdminController::class)->group(function () {
     Route::get('/clear-session', 'flushSession');
     Route::get('/reset-password-access-link', 'userLogin')->name('reset-password-access-link');
     Route::get('/user-logout', 'userLogout')->name('user.logout');
-    Route::get('/admin/{admin}/edit', 'editAdmin')->name('admin.edit');
+    Route::get('/admin/{admin}/edit', 'editAdmin')->name('admin.edit')->middleware(['AdminAuth', 'permission:users.edit']);
     Route::get('/password/reset/{id}', 'createNewPassword')->name('password/reset');
 
     Route::post('user-store-new-password', 'store_new_password')->name('user-store-new-password');
@@ -407,9 +397,6 @@ Route::middleware(['AdminAuth'])->group(function () {
         ->whereNumber('id')->middleware('permission:guardianship.delete')->name('guardianship.purge');
 });
 
-Route::get('/test1', function () {
-    return view('test1');
-});
 
 
 // Consultancy Routes (same shape as Guardianship: wizard form, quick-view JSON, review / sign workflow, recycle bin)

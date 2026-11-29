@@ -887,6 +887,14 @@ class MasterController extends Controller
             }
         }
 
+        if ($violation = AccessControl::jurisdictionViolation($data)) {
+            return response()->json([
+                'status' => false,
+                'message' => $violation,
+                'errors' => ['district' => [$violation]],
+            ], 422);
+        }
+
         if ($request->hasFile('profile_photo')) {
             $data['profile_photo'] = $request->file('profile_photo')->store('profiles', 'public');
         }
@@ -1235,6 +1243,14 @@ class MasterController extends Controller
                 $data['district'] = $me->district;
                 $data['county'] = $me->county;
             }
+        }
+
+        if ($violation = AccessControl::jurisdictionViolation($data)) {
+            return response()->json([
+                'status' => false,
+                'message' => $violation,
+                'errors' => ['district' => [$violation]],
+            ], 422);
         }
 
         $oldPhoto = null;

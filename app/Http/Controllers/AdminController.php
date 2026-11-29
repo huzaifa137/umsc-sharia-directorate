@@ -183,12 +183,20 @@ class AdminController extends Controller
 
     public function editAdmin(User $admin)
     {
-        return response()->json($admin);
+        if (!\App\Services\AccessControl::canManageUser($admin)) {
+            return response()->json(['status' => false, 'message' => 'You are not permitted to view this account.'], 403);
+        }
+
+        return response()->json($admin->makeHidden(['generated_password', 'credentials_status']));
     }
 
 
     public function updateAdmin(Request $request, User $admin)
     {
+        if (!\App\Services\AccessControl::canManageUser($admin)) {
+            return response()->json(['status' => false, 'message' => 'You are not permitted to modify this account.'], 403);
+        }
+
         $request->validate([
             'firstname' => 'required|string|max:255',
             'lastname' => 'required|string|max:255',
@@ -216,6 +224,11 @@ class AdminController extends Controller
     public function destroy($id)
     {
         $admin = User::where('user_role', 1)->findOrFail($id);
+
+        if (!\App\Services\AccessControl::canManageUser($admin)) {
+            return response()->json(['success' => false, 'message' => 'You are not permitted to delete this account.'], 403);
+        }
+
         $admin->delete();
 
         return response()->json(['success' => true]);
@@ -228,6 +241,11 @@ class AdminController extends Controller
         ]);
 
         $admin = User::where('user_role', 1)->findOrFail($id);
+
+        if (!\App\Services\AccessControl::canManageUser($admin)) {
+            return response()->json(['message' => 'You are not permitted to change this account.'], 403);
+        }
+
         $admin->account_status = $validated['status'];
         $admin->save();
 
@@ -348,6 +366,12 @@ class AdminController extends Controller
 
     public function storeAdmin(Request $request)
     {
+        // Legacy endpoint: creates a role-less account. Only full-access staff may use it;
+        // everyone else onboards users through the Users module (role + jurisdiction rules).
+        if (!\App\Services\AccessControl::hasFullAccess()) {
+            return response()->json(['status' => false, 'message' => 'You do not have permission to perform this action.'], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'firstname' => 'required|string|max:255',
             'lastname' => 'required|string|max:255',

@@ -192,6 +192,43 @@ class AccessControl
     }
 
     /**
+     * Stops an officer from placing an account in a district / county that belongs to a
+     * different region / district than their own. The location is compared against the
+     * `mosques` register case-insensitively, and only rejected when the register positively
+     * places it somewhere else, so legacy spellings the register does not know are not blocked.
+     * Full-access staff (Director) are never restricted. Returns an error message or null.
+     */
+    public static function jurisdictionViolation(array $data): ?string
+    {
+        $me = self::user();
+
+        if (!$me || self::hasFullAccess()) {
+            return null;
+        }
+
+        $scope = $me->role?->data_scope;
+        $mosques = \Illuminate\Support\Facades\DB::table('mosques');
+
+        if ($scope === 'region' && !empty($data['district']) && !empty($me->region)) {
+            $known = (clone $mosques)->whereRaw('LOWER(district) = ?', [mb_strtolower($data['district'])]);
+            if ((clone $known)->exists()
+                && !(clone $known)->whereRaw('LOWER(region) = ?', [mb_strtolower($me->region)])->exists()) {
+                return 'That district is not inside your region.';
+            }
+        }
+
+        if (in_array($scope, ['region', 'district'], true) && !empty($data['county']) && !empty($data['district'])) {
+            $known = (clone $mosques)->whereRaw('LOWER(county) = ?', [mb_strtolower($data['county'])]);
+            if ((clone $known)->exists()
+                && !(clone $known)->whereRaw('LOWER(district) = ?', [mb_strtolower($data['district'])])->exists()) {
+                return 'That county is not inside the selected district.';
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Can the current user edit / suspend / ban / unsuspend / delete the
      * given target account?
      */
