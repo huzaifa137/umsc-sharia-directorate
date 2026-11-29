@@ -69,7 +69,7 @@ body.umsc-app {
 .s-brand { display: flex; align-items: center; gap: 12px; padding: 18px 18px 16px; position: relative; }
 .s-brand-badge { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(230, 201, 58, .55); }
 .s-brand-badge img { max-width: 30px; max-height: 34px; width: auto; height: auto; display: block; transform: translateY(-6%); }
-.s-brand-text { display: block; flex: 1 1 auto; min-width: 0; line-height: 1.15; padding-inline-end: 26px; text-align: center; text-wrap: balance; text-decoration: none; color: inherit; border-radius: 6px; }
+.s-brand-text { display: block; flex: 1 1 auto; min-width: 0; line-height: 1.15; padding-inline-end: 26px; text-align: start; text-decoration: none; color: inherit; border-radius: 6px; }
 .s-brand-text:hover strong { color: var(--gold-soft, #e6c93a); }
 .s-brand-text:focus-visible { outline: 2px solid var(--gold-soft, #e6c93a); outline-offset: 3px; }
 .s-brand-text strong { display: block; font: 600 1rem/1.15 var(--serif); color: #fff; }
