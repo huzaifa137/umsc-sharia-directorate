@@ -244,11 +244,13 @@
         btn.addEventListener('click', function () {
             if (btn.classList.contains('is-spinning')) return;
             btn.classList.add('is-spinning');
-            // short pause so the animation is seen before the page goes away
-            setTimeout(function () { window.location.reload(); }, 600);
+            var icon = document.getElementById('topbar-reload-icon');
+            if (icon) icon.classList.add('fa-spin');
+            // short pause so the spin is seen before the page goes away
+            setTimeout(function () { window.location.reload(); }, 450);
         });
         // coming back via the back/forward cache: stop any frozen spin
-        window.addEventListener('pageshow', function () { btn.classList.remove('is-spinning'); });
+        window.addEventListener('pageshow', function () { btn.classList.remove('is-spinning'); var i = document.getElementById('topbar-reload-icon'); if (i) i.classList.remove('fa-spin'); });
     }
 
     function init() { initLogout(); initNotifications(); initPalette(); initReload(); }
