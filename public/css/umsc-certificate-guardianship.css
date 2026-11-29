@@ -1,0 +1,70 @@
+/* ==========================================================================
+   UMSC Directorate of Sharia: Certificate of Guardianship
+   Every measurement is in design units (--u): 1 unit = 1/1200 of the A4
+   landscape sheet width (about 0.25 mm). Type is sized for reading at arm's
+   length: body 21-22 units (about 15 pt), names 34 units (about 24 pt), title
+   56 units (about 39 pt). The toolbar, loader and print rules come from
+   umsc-certificate.css.
+   ========================================================================== */
+.certificate--guardianship{
+  --u: calc(297mm / 1200);
+  --gd-green:#0d3b1f; --gd-gold:#b8892a; --gd-gold-line:#c9a13a; --gd-ink:#1a1a1a; --gd-paper:#fdfbf6;
+  --gd-serif:'Source Serif 4','Noto Serif','Times New Roman',Georgia,serif;
+  --gd-display:'Noto Serif','Source Serif 4','Times New Roman',Georgia,serif;
+  --gd-arabic:'Amiri','Traditional Arabic','Times New Roman',serif;
+  background:var(--gd-paper); color:var(--gd-ink); font-family:var(--gd-serif); line-height:1;
+}
+.certificate--guardianship *{ box-sizing:border-box; margin:0; padding:0; }
+.certificate--guardianship .ar{ font-family:var(--gd-arabic); }
+.certificate--guardianship .gd-frame{ position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:fill; z-index:0; }
+
+/* soft paper veil: keeps text over the mosque photograph easy to read */
+.certificate--guardianship .gd-veil{position:absolute;z-index:1;left:calc(var(--u) * 90);width:calc(var(--u) * 1020);top:calc(var(--u) * 500);height:calc(var(--u) * 250);pointer-events:none;
+  background:radial-gradient(ellipse 52% 54% at 50% 50%,rgba(253,251,246,.9) 0,rgba(253,251,246,.82) 55%,rgba(253,251,246,0) 100%)}
+
+/* ---- header ---- */
+.certificate--guardianship .gd-certno{position:absolute;z-index:2;top:calc(var(--u) * 44);right:calc(var(--u) * 100);font:400 calc(var(--u) * 15)/calc(var(--u) * 20) var(--gd-serif);color:#333;letter-spacing:.04em;text-align:right;white-space:nowrap}
+.certificate--guardianship .gd-certno b{font-weight:700;color:var(--gd-green)}
+.certificate--guardianship .gd-council{position:absolute;z-index:2;left:calc(var(--u) * 150);width:calc(var(--u) * 900);top:calc(var(--u) * 194);text-align:center;font:700 calc(var(--u) * 24)/calc(var(--u) * 28) var(--gd-display);color:var(--gd-green);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.certificate--guardianship .gd-dir{position:absolute;z-index:2;left:calc(var(--u) * 150);width:calc(var(--u) * 900);top:calc(var(--u) * 224);text-align:center;font:600 calc(var(--u) * 16)/calc(var(--u) * 20) var(--gd-serif);color:var(--gd-ink);letter-spacing:.34em;text-transform:uppercase;white-space:nowrap}
+.certificate--guardianship .gd-orn{position:absolute;z-index:2;left:calc(var(--u) * 450);width:calc(var(--u) * 300);top:calc(var(--u) * 245);height:calc(var(--u) * 10);display:flex;align-items:center;gap:calc(var(--u) * 12)}
+.certificate--guardianship .gd-orn i{flex:1;height:calc(var(--u) * 1.6);background:linear-gradient(90deg,transparent,var(--gd-gold-line))}
+.certificate--guardianship .gd-orn i:last-child{background:linear-gradient(90deg,var(--gd-gold-line),transparent)}
+.certificate--guardianship .gd-orn b{width:calc(var(--u) * 9);height:calc(var(--u) * 9);background:var(--gd-gold);transform:rotate(45deg);flex:none}
+
+.certificate--guardianship .gd-title{position:absolute;z-index:2;left:calc(var(--u) * 150);width:calc(var(--u) * 900);top:calc(var(--u) * 254);text-align:center;font:700 calc(var(--u) * 52)/calc(var(--u) * 58) var(--gd-display);color:var(--gd-green);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.certificate--guardianship .gd-sub{position:absolute;z-index:2;left:calc(var(--u) * 250);width:calc(var(--u) * 700);top:calc(var(--u) * 314);height:calc(var(--u) * 30);display:flex;align-items:center;justify-content:center;gap:calc(var(--u) * 22)}
+.certificate--guardianship .gd-sub i{flex:0 0 calc(var(--u) * 120);height:calc(var(--u) * 1.8);background:var(--gd-gold-line)}
+.certificate--guardianship .gd-sub span{font:700 calc(var(--u) * 25)/calc(var(--u) * 30) var(--gd-display);color:var(--gd-green);letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+
+/* ---- appointment ---- */
+.certificate--guardianship .gd-lead{position:absolute;z-index:2;left:calc(var(--u) * 150);width:calc(var(--u) * 900);text-align:center;font:italic 400 calc(var(--u) * 22)/calc(var(--u) * 28) var(--gd-serif);color:var(--gd-ink);white-space:nowrap}
+.certificate--guardianship .gd-lead--1{top:calc(var(--u) * 358)}
+.certificate--guardianship .gd-lead--2{top:calc(var(--u) * 438)}
+.certificate--guardianship .gd-name{position:absolute;z-index:2;left:calc(var(--u) * 190);width:calc(var(--u) * 820);height:calc(var(--u) * 46);display:flex;align-items:center;justify-content:center;font:700 calc(var(--u) * 33)/calc(var(--u) * 44) var(--gd-display);color:var(--gd-green);white-space:nowrap;border-bottom:calc(var(--u) * 1.8) dotted #5a5a4a;padding-bottom:calc(var(--u) * 2)}
+.certificate--guardianship .gd-name span{display:block;width:max-content}
+.certificate--guardianship .gd-name--1{top:calc(var(--u) * 384)}
+.certificate--guardianship .gd-name--2{top:calc(var(--u) * 464)}
+.certificate--guardianship .gd-para{position:absolute;z-index:2;left:calc(var(--u) * 170);width:calc(var(--u) * 860);top:calc(var(--u) * 522);text-align:center;font:400 calc(var(--u) * 21)/calc(var(--u) * 28) var(--gd-serif);color:var(--gd-ink)}
+
+/* ---- scripture: two columns ---- */
+.certificate--guardianship .gd-cols{position:absolute;z-index:2;left:calc(var(--u) * 120);width:calc(var(--u) * 960);top:calc(var(--u) * 590);height:calc(var(--u) * 108);display:flex;align-items:center}
+.certificate--guardianship .gd-col{flex:1 1 0;min-width:0;padding:0 calc(var(--u) * 26);text-align:center}
+.certificate--guardianship .gd-colrule{flex:none;width:calc(var(--u) * 1.8);height:calc(var(--u) * 84);background:linear-gradient(180deg,transparent,var(--gd-gold-line),transparent)}
+.certificate--guardianship .gd-ar{font:700 calc(var(--u) * 24)/calc(var(--u) * 34) var(--gd-arabic);color:var(--gd-green);direction:rtl}
+.certificate--guardianship .gd-en{font:italic 400 calc(var(--u) * 17.5)/calc(var(--u) * 22) var(--gd-serif);color:var(--gd-ink)}
+.certificate--guardianship .gd-cite{margin-top:calc(var(--u) * 4);font:600 calc(var(--u) * 14)/calc(var(--u) * 19) var(--gd-serif);color:var(--gd-green);letter-spacing:.03em}
+.certificate--guardianship .gd-cite .ar{font-size:1.25em;line-height:1}
+.certificate--guardianship .gd-dua{position:absolute;z-index:2;left:calc(var(--u) * 130);width:calc(var(--u) * 900);top:calc(var(--u) * 706);text-align:center;font:italic 400 calc(var(--u) * 17)/calc(var(--u) * 22) var(--gd-serif);color:#2c2c2c;white-space:nowrap}
+.certificate--guardianship .gd-dua .ar{font-style:normal;font-size:1.2em;line-height:1}
+
+/* ---- footer ---- */
+.certificate--guardianship .gd-sign,.certificate--guardianship .gd-date{position:absolute;z-index:2;top:calc(var(--u) * 750);width:calc(var(--u) * 290);text-align:center}
+.certificate--guardianship .gd-sign{left:calc(var(--u) * 130)}
+.certificate--guardianship .gd-date{left:calc(var(--u) * 560)}
+.certificate--guardianship .gd-sign__line,.certificate--guardianship .gd-date__line{height:calc(var(--u) * 1.6);background:#333;margin-bottom:calc(var(--u) * 6)}
+.certificate--guardianship .gd-sign__title{font:700 calc(var(--u) * 17)/calc(var(--u) * 22) var(--gd-display);color:var(--gd-green);letter-spacing:.06em;text-transform:uppercase}
+.certificate--guardianship .gd-sign__sub{margin-top:calc(var(--u) * 2);font:400 calc(var(--u) * 14)/calc(var(--u) * 18) var(--gd-serif);color:var(--gd-ink)}
+.certificate--guardianship .gd-date__value{margin-top:calc(var(--u) * 2);font:700 calc(var(--u) * 20)/calc(var(--u) * 24) var(--gd-display);color:var(--gd-green)}
+.certificate--guardianship .gd-qr{position:absolute;z-index:2;left:calc(var(--u) * 1014);top:calc(var(--u) * 730);width:calc(var(--u) * 76);height:calc(var(--u) * 76);padding:calc(var(--u) * 5);background:#fff;border:calc(var(--u) * 1.6) solid var(--gd-gold);display:flex;align-items:center;justify-content:center}
+.certificate--guardianship .gd-qr canvas,.certificate--guardianship .gd-qr img{width:100% !important;height:auto !important;aspect-ratio:1 / 1;display:block}

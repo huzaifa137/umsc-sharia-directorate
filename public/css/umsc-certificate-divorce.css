@@ -1,0 +1,66 @@
+/* ==========================================================================
+   UMSC Directorate of Sharia: Certificate of Divorce
+   Reproduces the approved design. Every measurement is written in design
+   units (--u): 1 unit = 1 pixel of a 1536 x 1086 canvas, which is exactly
+   1/1536 of the A4 landscape sheet width. The green and gold artwork (borders,
+   corner sweeps, ribbon, rules, mosque watermark) is one image; all
+   text, photographs, photo frames and label pills are live. The toolbar,
+   loader and print rules come from umsc-certificate.css.
+   ========================================================================== */
+.certificate--divorce{
+  --u: calc(297mm / 1536);
+  --dv-green:#0b4a22; --dv-ink:#0e0e0e; --dv-gold:#c49a2a; --dv-gold-hi:#e3bf4a; --dv-paper:#fdf9f0;
+  --dv-serif:'Tinos','Times New Roman','Liberation Serif',Times,serif;
+  background:var(--dv-paper); color:var(--dv-ink); font-family:var(--dv-serif); line-height:1;
+}
+.certificate--divorce *{ box-sizing:border-box; margin:0; padding:0; }
+.certificate--divorce .dv-art{ position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:fill; z-index:0; pointer-events:none; }
+
+/* ---- official logo: 380 x 480 file, visible mark ~170 x 188 units, left of the vertical rule ---- */
+.certificate--divorce .dv-logo{position:absolute;z-index:2;left:calc(var(--u) * 100.4);top:calc(var(--u) * 25.9);width:calc(var(--u) * 169.7);height:calc(var(--u) * 214.3);display:block}
+
+/* ---- header text (rule and tagline underline are in the artwork) ---- */
+.certificate--divorce .dv-org1{position:absolute;z-index:2;left:calc(var(--u) * 334.0);text-align:left;top:calc(var(--u) * 87.9);height:calc(var(--u) * 51);font:700 calc(var(--u) * 41)/calc(var(--u) * 51) var(--dv-serif);color:var(--dv-green);white-space:nowrap}
+.certificate--divorce .dv-org2{position:absolute;z-index:2;left:calc(var(--u) * 336.0);text-align:left;top:calc(var(--u) * 129.1);height:calc(var(--u) * 50);font:700 calc(var(--u) * 40)/calc(var(--u) * 50) var(--dv-serif);color:var(--dv-green);white-space:nowrap}
+.certificate--divorce .dv-dir{position:absolute;z-index:2;left:calc(var(--u) * 334.4);text-align:left;top:calc(var(--u) * 175.7);height:calc(var(--u) * 38);font:italic 400 calc(var(--u) * 30)/calc(var(--u) * 38) var(--dv-serif);color:var(--dv-green);white-space:nowrap}
+.certificate--divorce .dv-tag{position:absolute;z-index:2;left:calc(var(--u) * 956.0);width:calc(var(--u) * 420);text-align:center;top:calc(var(--u) * 90.0);height:calc(var(--u) * 32);font:italic 400 calc(var(--u) * 25.6)/calc(var(--u) * 32) var(--dv-serif);color:var(--dv-green);white-space:nowrap}
+.certificate--divorce .dv-pilltxt{position:absolute;z-index:2;left:calc(var(--u) * 618.0);width:calc(var(--u) * 300);text-align:center;top:calc(var(--u) * 568.1);height:calc(var(--u) * 41);font:700 calc(var(--u) * 32.5)/calc(var(--u) * 41) var(--dv-serif);color:#fff;white-space:nowrap}
+.certificate--divorce .dv-lbl1{position:absolute;z-index:2;left:calc(var(--u) * 495.0);text-align:left;top:calc(var(--u) * 631.1);height:calc(var(--u) * 32);font:700 calc(var(--u) * 26)/calc(var(--u) * 32) var(--dv-serif);color:var(--dv-green);white-space:nowrap}
+.certificate--divorce .dv-lbl2{position:absolute;z-index:2;left:calc(var(--u) * 495.0);text-align:left;top:calc(var(--u) * 734.6);height:calc(var(--u) * 32);font:700 calc(var(--u) * 26)/calc(var(--u) * 32) var(--dv-serif);color:var(--dv-green);white-space:nowrap}
+.certificate--divorce .dv-and{position:absolute;z-index:2;left:calc(var(--u) * 671.5);width:calc(var(--u) * 200);text-align:center;top:calc(var(--u) * 693.6);height:calc(var(--u) * 36);font:italic 400 calc(var(--u) * 29)/calc(var(--u) * 36) var(--dv-serif);color:var(--dv-ink);white-space:nowrap}
+.certificate--divorce .dv-took{position:absolute;z-index:2;left:calc(var(--u) * 266.0);width:calc(var(--u) * 1000);text-align:center;top:calc(var(--u) * 816.0);height:calc(var(--u) * 33);font:italic 400 calc(var(--u) * 26.4)/calc(var(--u) * 33) var(--dv-serif);color:var(--dv-ink);white-space:nowrap}
+.certificate--divorce .dv-doi{position:absolute;z-index:2;left:calc(var(--u) * 266.0);width:calc(var(--u) * 360);text-align:center;top:calc(var(--u) * 924.2);height:calc(var(--u) * 35);font:700 calc(var(--u) * 28)/calc(var(--u) * 35) var(--dv-serif);color:var(--dv-green);white-space:nowrap}
+.certificate--divorce .dv-date{position:absolute;z-index:2;left:calc(var(--u) * 234.0);width:calc(var(--u) * 420);text-align:center;top:calc(var(--u) * 959.1);height:calc(var(--u) * 41);font:700 calc(var(--u) * 33)/calc(var(--u) * 41) var(--dv-serif);color:#0a0a0a;white-space:nowrap}
+.certificate--divorce .dv-sigrole{position:absolute;z-index:2;left:calc(var(--u) * 965.5);width:calc(var(--u) * 420);text-align:center;top:calc(var(--u) * 968.7);height:calc(var(--u) * 32);font:700 calc(var(--u) * 26)/calc(var(--u) * 32) var(--dv-serif);color:var(--dv-green);white-space:nowrap}
+.certificate--divorce .dv-sigorg{position:absolute;z-index:2;left:calc(var(--u) * 916.0);width:calc(var(--u) * 520);text-align:center;top:calc(var(--u) * 998.4);height:calc(var(--u) * 32);font:400 calc(var(--u) * 26)/calc(var(--u) * 32) var(--dv-serif);color:var(--dv-ink);white-space:nowrap}
+.certificate--divorce .dv-pt-l{position:absolute;z-index:2;left:calc(var(--u) * 99.0);width:calc(var(--u) * 200);text-align:center;top:calc(var(--u) * 765.7);height:calc(var(--u) * 29);font:700 calc(var(--u) * 23.4)/calc(var(--u) * 29) var(--dv-serif);color:#fff;white-space:nowrap}
+.certificate--divorce .dv-pt-r{position:absolute;z-index:2;left:calc(var(--u) * 1240.0);width:calc(var(--u) * 200);text-align:center;top:calc(var(--u) * 765.6);height:calc(var(--u) * 29);font:700 calc(var(--u) * 23.4)/calc(var(--u) * 29) var(--dv-serif);color:#fff;white-space:nowrap}
+.certificate--divorce .dv-intro{position:absolute;z-index:2;left:calc(var(--u) * 218);width:calc(var(--u) * 1100);text-align:center;top:calc(var(--u) * 362.6);font:italic 400 calc(var(--u) * 30)/calc(var(--u) * 40) var(--dv-serif);color:var(--dv-ink);white-space:nowrap}
+
+/* ---- ribbon title: bold small caps, big first letters ---- */
+.certificate--divorce .dv-title{position:absolute;z-index:2;left:calc(var(--u) * 322);width:calc(var(--u) * 900);top:calc(var(--u) * 238.7);height:calc(var(--u) * 90);
+  text-align:center;font:700 calc(var(--u) * 72)/calc(var(--u) * 90) var(--dv-serif);color:#fff;white-space:nowrap;text-shadow:0 calc(var(--u) * 1.6) calc(var(--u) * 3) rgba(0,28,10,.55)}
+.certificate--divorce .dv-title .sm{font-size:calc(var(--u) * 65);text-transform:uppercase}
+
+/* ---- parties ---- */
+.certificate--divorce .dv-name{position:absolute;z-index:2;left:calc(var(--u) * 568);width:calc(var(--u) * 460);height:calc(var(--u) * 56);display:flex;align-items:center;justify-content:center;
+  font:700 calc(var(--u) * 44)/calc(var(--u) * 56) var(--dv-serif);color:var(--dv-green);white-space:nowrap}
+.certificate--divorce .dv-name span{display:block;width:max-content}
+.certificate--divorce .dv-name--1{top:calc(var(--u) * 618.1)}
+.certificate--divorce .dv-name--2{top:calc(var(--u) * 722.1)}
+
+/* ---- photographs (gold frame, portrait, label pill) ---- */
+.certificate--divorce .dv-photo{position:absolute;z-index:1;top:calc(var(--u) * 506);width:calc(var(--u) * 207);height:calc(var(--u) * 272);padding:calc(var(--u) * 3);
+  border-radius:calc(var(--u) * 15);background:linear-gradient(180deg,var(--dv-gold-hi),var(--dv-gold) 40%,#a97b10)}
+.certificate--divorce .dv-photo--l{left:calc(var(--u) * 94)}
+.certificate--divorce .dv-photo--r{left:calc(var(--u) * 1237)}
+.certificate--divorce .dv-photo__in{width:100%;height:100%;overflow:hidden;border-radius:calc(var(--u) * 12);background:#f6f2e4}
+.certificate--divorce .dv-photo__in img{width:100%;height:100%;object-fit:cover;display:block}
+.certificate--divorce .dv-pill{position:absolute;z-index:2;top:calc(var(--u) * 761);width:calc(var(--u) * 192);height:calc(var(--u) * 39);display:block;overflow:visible}
+.certificate--divorce .dv-pill--l{left:calc(var(--u) * 101)}
+.certificate--divorce .dv-pill--r{left:calc(var(--u) * 1244)}
+
+/* ---- verification (the one addition to the approved design: keeps the public check working) ---- */
+.certificate--divorce .dv-qr{position:absolute;z-index:2;left:calc(var(--u) * 726);top:calc(var(--u) * 934);width:calc(var(--u) * 84);height:calc(var(--u) * 84);padding:calc(var(--u) * 5);background:#fffdf6;border:calc(var(--u) * 1.6) solid var(--dv-gold);display:flex;align-items:center;justify-content:center}
+.certificate--divorce .dv-qr canvas,.certificate--divorce .dv-qr img{width:100% !important;height:auto !important;aspect-ratio:1 / 1;display:block}
+.certificate--divorce .dv-ref{position:absolute;z-index:2;left:calc(var(--u) * 618);width:calc(var(--u) * 300);top:calc(var(--u) * 1022);text-align:center;font:400 calc(var(--u) * 14)/calc(var(--u) * 18) var(--dv-serif);color:var(--dv-green);letter-spacing:.04em;white-space:nowrap}
