@@ -27,6 +27,7 @@ body.umsc-auth { min-height: 100vh; }
 .a-top { display: flex; justify-content: space-between; align-items: center; padding: 26px 44px; font-size: .9rem; }
 .a-top a { color: var(--muted); }
 .a-top a:hover { color: var(--green-700); }
+.a-top .a-back { padding: 10px 16px; line-height: 1.1; white-space: nowrap; }
 
 
 
@@ -57,7 +58,7 @@ body.umsc-auth { min-height: 100vh; }
 
 .a-submit { width: 100%; justify-content: center; height: 52px; padding-top: 0; padding-bottom: 0; font-size: 1rem; }
 .a-submit[disabled] { opacity: .65; cursor: progress; }
-.a-links { margin-top: 24px; font-size: .92rem; color: var(--muted); }
+.a-form .a-links { margin-top: 44px; font-size: .92rem; color: var(--muted); }
 .a-links a { color: var(--green-700); font-weight: 600; }
 .a-links a:hover { text-decoration: underline; }
 

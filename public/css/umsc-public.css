@@ -64,7 +64,11 @@ body.umsc-public { margin: 0; font: 400 16.5px/1.65 var(--sans); color: var(--te
 
 /* ---------- Top strip + header ---------- */
 .u-strip { background: var(--green-950); color: #a8c2b2; font-size: .8rem; }
-.u-strip .u-wrap { display: flex; justify-content: space-between; align-items: center; min-height: 38px; gap: 16px; }
+.u-strip .u-wrap { display: flex; justify-content: space-between; align-items: center; min-height: 38px; padding-top: 7px; padding-bottom: 7px; gap: 16px; }
+/* Language switcher inside the strip: a compact pill with breathing room above and below (it used to fill the strip edge to edge). */
+.u-strip .lsw-btn { height: 32px; padding: 0 12px; font-size: 12.5px; box-shadow: none; }
+.u-strip .lsw-btn svg { width: 16px; height: 16px; }
+.u-strip .lsw-btn .lsw-caret { width: 11px !important; height: 11px !important; }
 .u-strip a:hover { color: #fff; }
 
 
@@ -213,6 +217,8 @@ body.umsc-public { margin: 0; font: 400 16.5px/1.65 var(--sans); color: var(--te
     .u-contact > div + div { border-top: 1px solid var(--line); }
     .u-index li { grid-template-columns: 40px 1fr; }
     .u-strip .u-wrap > span { display: none; }
+    /* With the text hidden the switcher was the only child and sat on the left, so its menu opened off-screen. Keep it on the right. */
+    .u-strip .u-wrap { justify-content: flex-end; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
@@ -339,3 +345,27 @@ body.umsc-public { margin: 0; font: 400 16.5px/1.65 var(--sans); color: var(--te
 
 /* Shown inside the in-page document viewer: content only. */
 body.umsc-public.is-embed { padding-top: 0 !important; }
+
+/* ---------- Back to top (same button as the staff dashboard) ---------- */
+.umsc-btt {
+    --p: 0;
+    position: fixed; inset-inline-end: 22px; inset-block-end: 24px; z-index: 1040;
+    width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    display: grid; place-items: center; color: #fff;
+    background: conic-gradient(#c9a500 calc(var(--p) * 1%), rgba(10, 51, 32, .18) 0);
+    box-shadow: 0 12px 26px -10px rgba(6, 43, 26, .75), 0 2px 6px rgba(6, 43, 26, .25);
+    opacity: 0; visibility: hidden; transform: translateY(18px) scale(.8);
+    transition: opacity .25s, transform .25s cubic-bezier(.2, .9, .3, 1.3), visibility .25s, box-shadow .2s;
+}
+.umsc-btt::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: linear-gradient(145deg, #0d4429, #0A3320); }
+.umsc-btt svg { position: relative; width: 22px; height: 22px; transition: transform .2s; }
+.umsc-btt.is-on { opacity: 1; visibility: visible; transform: none; }
+.umsc-btt:hover { box-shadow: 0 16px 30px -10px rgba(6, 43, 26, .9), 0 0 0 4px rgba(201, 165, 0, .25); }
+.umsc-btt:hover svg { transform: translateY(-3px); }
+.umsc-btt:active { transform: scale(.94); }
+.umsc-btt:focus-visible { outline: 3px solid #e6c93a; outline-offset: 3px; }
+.umsc-btt.is-on.is-bounce { animation: umsc-btt-pop .5s ease; }
+@keyframes umsc-btt-pop { 40% { transform: translateY(-6px) scale(1.08); } }
+@media (max-width: 575px) { .umsc-btt { width: 44px; height: 44px; inset-inline-end: 14px; inset-block-end: 16px; } }
+@media (prefers-reduced-motion: reduce) { .umsc-btt, .umsc-btt svg { transition: none; } .umsc-btt.is-on.is-bounce { animation: none; } }
+@media print { .umsc-btt { display: none !important; } }

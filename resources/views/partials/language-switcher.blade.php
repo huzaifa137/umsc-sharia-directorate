@@ -34,7 +34,7 @@
         .lsw.is-open .lsw-caret { transform: rotate(180deg); }
         .lsw-menu {
             position: absolute; top: calc(100% + 8px); inset-inline-end: 0;
-            min-width: 190px; padding: 6px; margin: 0; list-style: none;
+            min-width: 190px; max-width: calc(100vw - 24px); padding: 6px; margin: 0; list-style: none;
             background: #fff; border: 1px solid rgba(10, 51, 32, .18); border-radius: 14px;
             box-shadow: 0 16px 40px rgba(5, 25, 15, .18);
             opacity: 0; visibility: hidden; transform: translateY(-6px);

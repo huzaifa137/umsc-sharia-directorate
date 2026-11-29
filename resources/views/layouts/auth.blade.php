@@ -49,7 +49,7 @@
 
         <div class="a-main">
             <div class="a-top">
-                <a href="{{ url('/') }}">&larr; Back to the website</a>
+                <a href="{{ url('/') }}" class="u-btn u-btn--line u-btn--sm a-back">&larr; Back to the website</a>
                 @include('partials.language-switcher')
             </div>
             <main class="a-center">

@@ -72,191 +72,220 @@
         /* Top-left seal */
         .seal-corner {
             position: absolute;
-            top: 12mm; left: 18mm;
-            width: 32mm; height: auto;
+            top: 11mm; left: 18mm;
+            width: 34mm; height: auto;
             z-index: 3;
         }
         .seal-caption {
             position: absolute;
-            top: 55mm; left: 10mm;
-            width: 48mm;
+            top: 56mm; left: 8mm;
+            width: 54mm;
             text-align: center;
-            font-size: 9px;
+            font-size: 12px;
             font-weight: 700;
+            line-height: 1.35;
             letter-spacing: 1.5px;
             color: #0d3b1f;
             z-index: 3;
         }
         .cert-no {
             position: absolute;
-            top: 62mm; left: 18mm;
-            font-size: 12px;
+            top: 69mm; left: 8mm;
+            width: 54mm;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
             color: #1a1a1a;
             z-index: 3;
             letter-spacing: 1px;
         }
 
-        /* Title block — centered upper area */
+        /* Title block: centred over the main column */
         .title-block {
             position: absolute;
-            top: 16mm; left: 62mm; width: 120mm;
+            top: 13mm; left: 62mm; width: 146mm;
+            text-align: center;
             z-index: 3;
         }
         .title {
             font-family: 'Cinzel', 'Times New Roman', serif;
-            font-size: 54px;
+            font-size: 58px;
             font-weight: 700;
             color: #0d3b1f;
             letter-spacing: 4px;
             margin: 0;
-            line-height: 1;
+            line-height: 1.05;
+            white-space: nowrap;
         }
         .subtitle {
             font-family: 'Playfair Display', serif;
-            font-size: 18px;
+            font-size: 28px;
             color: #0d3b1f;
-            margin: 2mm 0 0 4mm;
+            margin: 1.5mm 0 0 0;
             font-style: italic;
         }
 
-        /* Arabic verse — top right */
+        /* Arabic verse: top right, below the green sweep */
         .arabic-block {
             position: absolute;
-            top: 20mm; right: 22mm;
-            width: 80mm;
+            top: 37mm; right: 12mm;
+            width: 88mm;
             text-align: center;
             z-index: 3;
         }
         .arabic-verse {
             font-family: 'Amiri', serif;
-            font-size: 26px;
+            font-size: 27px;
             font-weight: 700;
             color: #b8860b;
+            white-space: nowrap;
             direction: rtl;
             margin: 0;
-            line-height: 1.4;
+            line-height: 1.5;
         }
         .verse-en {
-            font-size: 10px;
+            font-size: 13.5px;
             font-style: italic;
-            color: #333;
-            margin-top: 3mm;
+            color: #222;
+            margin: 2mm 0 0 0;
             line-height: 1.5;
         }
 
-        /* Certify body — center-left column */
+        /* Certify body: centred main column */
         .content {
             position: absolute;
-            top: 68mm; left: 60mm; width: 120mm;
+            top: 45mm; left: 64mm; width: 138mm;
+            text-align: center;
             z-index: 2;
         }
-        .certify-line { font-size: 20px; margin: 0 0 4mm 0; }
+        .certify-line { font-size: 23px; margin: 0 0 1mm 0; }
         .name-display {
             font-family: 'Great Vibes', cursive;
-            font-size: 42px;
+            font-size: 52px;
             color: #0d3b1f;
             text-align: center;
-            margin: 0 0 6mm 0;
-            line-height: 1;
+            margin: 0 0 3mm 0;
+            line-height: 1.05;
         }
-        .name-row {
-            display: flex;
-            align-items: baseline;
-            gap: 6mm;
-            border-bottom: 1px solid #d4a017;
-            padding: 2mm 4mm;
-            margin: 0 auto 3mm auto;
-            width: 105mm;
+        .name-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8mm;
+            margin: 0 0 3mm 0;
+            text-align: center;
         }
-        .name-row .label {
+        .name-cell {
+            border-bottom: 1.5px solid #d4a017;
+            padding: 0 2mm 2mm 2mm;
+        }
+        .name-cell .label {
+            display: block;
             font-family: 'Playfair Display', serif;
-            font-size: 12px;
+            font-size: 14px;
+            letter-spacing: 0.5px;
             color: #333;
-            min-width: 36mm;
+            margin-bottom: 1mm;
         }
-        .name-row .value {
+        .name-cell .value {
+            display: block;
             font-family: 'Playfair Display', serif;
             font-weight: 700;
-            font-size: 14px;
+            font-size: 21px;
+            line-height: 1.25;
             color: #0d3b1f;
         }
         .paragraph {
-            font-size: 20px;
-            line-height: 1.6;
-            margin: 5mm 0 0 0;
-            max-width: 105mm;
+            font-size: 23px;
+            line-height: 1.45;
+            margin: 0 0 3mm 0;
         }
         .dua {
             font-style: italic;
-            font-size: 18px;
-            line-height: 1.6;
-            margin: 5mm 0 0 0;
-            max-width: 100mm;
+            font-size: 20px;
+            line-height: 1.45;
+            margin: 0;
         }
 
         /* ===== Bottom row: Signature | Date of Issue | Mosque ===== */
         .bottom-row {
             position: absolute;
-            left: 158mm; right: 16mm; bottom: 12mm;
+            left: 112mm; right: 14mm; bottom: 12mm;
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
-            gap: 8mm;
+            gap: 6mm;
             z-index: 3;
         }
 
         .sig-col {
-            width: 62mm;
+            width: 70mm;
             text-align: center;
         }
-        .sig-line { width: 100%; border-top: 1px solid #333; margin-bottom: 1.5mm; }
+        .sig-line { width: 100%; border-top: 1.5px solid #333; margin-bottom: 1.5mm; }
         .sig-name {
             font-family: 'Playfair Display', serif;
             font-weight: 700;
-            font-size: 11px;
+            font-size: 13.5px;
             color: #0d3b1f;
             letter-spacing: 0.5px;
         }
         .sig-title {
-            font-size: 9px;
+            font-size: 11px;
             color: #333;
             letter-spacing: 1px;
             margin-top: 0.5mm;
         }
         .ameen-note {
             font-style: italic;
-            font-size: 8.5px;
-            color: #333;
-            line-height: 1.35;
+            font-size: 11.5px;
+            color: #222;
+            line-height: 1.4;
             margin-top: 2mm;
         }
 
         .meta-col {
             text-align: center;
-            font-size: 11px;
+            font-size: 14px;
+            line-height: 1.35;
             color: #1a1a1a;
-        }
-        .meta-col .icon {
-            font-size: 20px;
-            color: #0d3b1f;
-            display: block;
-            margin-bottom: 1mm;
         }
         .meta-col strong {
             display: block;
-            font-size: 11px;
+            font-size: 14px;
+            margin-bottom: 0.5mm;
             color: #0d3b1f;
             font-family: 'Playfair Display', serif;
         }
+        .meta-col--date { width: 34mm; }
+        .meta-col--mosque { width: 46mm; }
+        .meta-col .sub { font-size: 12.5px; }
 
-        /* QR — sits just above the bottom row, over the signature column */
-        .qr {
+        /* QR: right side, on a white tile so it scans over the artwork */
+        .qr-wrap {
             position: absolute;
-            left: 172mm; bottom: 44mm;
-            width: 26mm; height: 26mm;
+            left: 246mm; bottom: 46mm;
+            width: 34mm;
+            text-align: center;
             z-index: 3;
         }
-        .qr img { width: 100%; height: 100%; display: block; }
+        .qr-wrap .qr-cap {
+            font-family: 'Playfair Display', serif;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #0d3b1f;
+            line-height: 1.25;
+            margin-bottom: 1.5mm;
+        }
+        .qr {
+            width: 28mm; height: 28mm;
+            margin: 0 auto;
+            padding: 2mm;
+            background: #fff;
+            border: 1px solid #d4a017;
+            border-radius: 2mm;
+            box-sizing: content-box;
+        }
+        .qr img, .qr canvas { width: 100% !important; height: 100% !important; display: block; }
 
         /* ===== Print handling =====
            The print bar and gray backdrop/shadow should never show up on
@@ -289,6 +318,7 @@
     <div class="page">
         @php
             $issueDate = $application->conversion_date ?? $application->created_at ?? now();
+            $verifyUrl = \App\Services\CertificateVerifier::url('convert', $application->id);
         @endphp
 
         <img src="{{ asset('assets/certificates/convert-frame-landscape.png') }}" class="frame" alt="frame">
@@ -320,13 +350,15 @@
             <p class="certify-line">This is to certify that</p>
             <p class="name-display">{{ $application->new_names ?? $application->former_names ?? '' }}</p>
 
-            <div class="name-row">
-                <span class="label">Former Name:</span>
-                <span class="value">{{ $application->former_names ?? '' }}</span>
-            </div>
-            <div class="name-row">
-                <span class="label">New Muslim Name:</span>
-                <span class="value">{{ $application->new_names ?? '' }}</span>
+            <div class="name-grid">
+                <div class="name-cell">
+                    <span class="label">Former Name</span>
+                    <span class="value">{{ $application->former_names ?? '' }}</span>
+                </div>
+                <div class="name-cell">
+                    <span class="label">New Muslim Name</span>
+                    <span class="value">{{ $application->new_names ?? '' }}</span>
+                </div>
             </div>
 
             <p class="paragraph">
@@ -345,11 +377,16 @@
             </p>
         </div>
 
-        @if(!empty($qrCode))
-        <div class="qr">
-            <img src="data:image/png;base64,{{ $qrCode }}" alt="QR">
+        {{-- QR: drawn in the browser from the verification URL (same method as the other certificates).
+             The qrserver image is only a fallback if the QR script cannot load; it is replaced as soon as the script runs. --}}
+        <div class="qr-wrap">
+            <div class="qr-cap">Scan to verify<br>this certificate</div>
+            <div class="qr" id="qr" data-url="{{ $verifyUrl }}">
+                @if(!empty($qrCode))
+                    <img src="{{ $qrCode }}" alt="QR">
+                @endif
+            </div>
         </div>
-        @endif
 
         <div class="bottom-row">
             <div class="sig-col">
@@ -362,20 +399,35 @@
                 </div>
             </div>
 
-            <div class="meta-col">
-                <span class="icon">&#128197;</span>
+            <div class="meta-col meta-col--date">
                 <strong>Date of Issue</strong>
                 {{ \Carbon\Carbon::parse($issueDate)->format('d-M-Y') }}
             </div>
 
-            <div class="meta-col">
-                <span class="icon">&#127765;</span>
+            <div class="meta-col meta-col--mosque">
                 <strong>Mosque</strong>
                 {{ $application->mosque_name ?? 'Gaddafi National Mosque' }}<br>
-                <span style="font-size:10px;">{{ $application->conversion_place ?? $application->mosque_location ?? 'Kampala, Uganda' }}</span>
+                <span class="sub">{{ $application->conversion_place ?? $application->mosque_location ?? 'Kampala, Uganda' }}</span>
             </div>
         </div>
     </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        (function () {
+            var el = document.getElementById('qr');
+            if (!el || !window.QRCode) return;   // keep the fallback image if the library is unavailable
+            try {
+                el.innerHTML = '';
+                new window.QRCode(el, {
+                    text: el.getAttribute('data-url'),
+                    width: 256, height: 256,
+                    colorDark: '#0d4b1e', colorLight: '#ffffff',
+                    correctLevel: window.QRCode.CorrectLevel.M
+                });
+            } catch (e) { /* leave the element as is */ }
+        })();
+    </script>
 
 </body>
 </html>
