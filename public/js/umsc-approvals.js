@@ -8,6 +8,8 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
 
     /* ---------- toast ---------- */
     function toast(message, bad) {
+        // SweetAlert toast (umsc-ui.js) so every action in the system reports back the same way.
+        if (window.UMSC && typeof window.UMSC.toast === 'function') { window.UMSC.toast(bad ? 'error' : 'success', message); return; }
         let box = document.querySelector('.ap-toasts');
         if (!box) { box = document.createElement('div'); box.className = 'ap-toasts'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
         const t = document.createElement('div');
@@ -123,7 +125,7 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
                 try { sessionStorage.setItem('ap-toast', data.message); } catch (e2) { /* ignore */ }
                 if (onDone) onDone(data); else location.reload();
             } catch (ex) {
-                err.textContent = ex.message; err.hidden = false;
+                err.textContent = ex.message; err.hidden = false; toast(ex.message, true);
                 go.disabled = false; go.textContent = label;
             }
         });

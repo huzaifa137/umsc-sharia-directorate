@@ -67,6 +67,8 @@
     <link rel="stylesheet" href="{{ asset('css/umsc-action-required.css') }}?v={{ @filemtime(public_path('css/umsc-action-required.css')) }}">
     <!-- Tables: #0A3320 header, white text, curved header corners, row hover (loaded after everything else) -->
     <link rel="stylesheet" href="{{ asset('css/umsc-tables.css') }}?v={{ @filemtime(public_path('css/umsc-tables.css')) }}">
+    <!-- UI refresh: one pagination, modal heads, avatars, action icons, inputs, back-to-top (loaded after everything else) -->
+    <link rel="stylesheet" href="{{ asset('css/umsc-refresh.css') }}?v={{ @filemtime(public_path('css/umsc-refresh.css')) }}">
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 

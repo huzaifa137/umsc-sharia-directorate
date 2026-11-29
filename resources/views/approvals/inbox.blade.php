@@ -27,7 +27,7 @@
 
 <div class="container-xxl flex-grow-1 container-p-y ap">
     <x-ui.hero title="Approvals" lede="Everything waiting for a decision, and every case you are part of."
-        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => null]" icon="bx-check-shield" color="#136a3b" :stats="array_slice($heroStats, 0, 4)">
+        :crumbs="['Dashboard' => route('user.dashboard'), 'Approvals' => null]" icon="bx-check-shield" color="#136a3b" :stats="array_slice($heroStats, 0, 4)">
         @can_permission('approvals.delegate')<a href="{{ route('approvals.delegations') }}" class="ml-btn"><i class="bx bx-user-voice"></i> I am away</a>@endcan_permission
         @if ($canMonitor)<a href="{{ route('approvals.monitor') }}" class="ml-btn"><i class="bx bx-line-chart"></i> Monitor</a>@endif
         @can_permission('approvals.manage')<a href="{{ route('approvals.workflows.index') }}" class="ml-btn ml-btn--gold"><i class="bx bx-git-branch"></i> Workflows</a>@endcan_permission
@@ -78,7 +78,10 @@
                 </a>
             @endforeach
         </div>
-        <div style="margin-block-start:18px">{{ $rows->links() }}</div>
+        <div class="rf-pager">
+            <small>Showing <b>{{ number_format($rows->firstItem()) }}&ndash;{{ number_format($rows->lastItem()) }}</b> of <b>{{ number_format($rows->total()) }}</b></small>
+            @if ($rows->hasPages()){{ $rows->links('pagination::bootstrap-5') }}@endif
+        </div>
     @endif
 </div>
 @endsection

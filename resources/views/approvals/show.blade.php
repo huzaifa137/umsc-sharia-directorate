@@ -7,7 +7,7 @@
 
     <x-ui.hero :title="$subject ?: $case['reference']"
         :lede="$case['module_label'] . ' · ' . $case['reference']"
-        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => route('approvals.inbox'), $case['reference'] => null]" icon="bx-check-shield" color="#136a3b">
+        :crumbs="['Dashboard' => route('user.dashboard'), 'Approvals' => route('approvals.inbox'), $case['reference'] => null]" icon="bx-check-shield" color="#136a3b">
         <a href="{{ $case['record_url'] }}" class="ml-btn"><i class="bx bx-file"></i> Open record</a>
         <button type="button" class="ml-btn" onclick="window.print()"><i class="bx bx-printer"></i> Print trail</button>
     </x-ui.hero>

@@ -79,9 +79,9 @@
     /* ------------------------------------------------------------------
        5. Command palette (global search over /smart-search)
        ------------------------------------------------------------------ */
-    var MODULE_ROUTES = { nikah: '/records/nikah/', divorce: '/records/divorce/', inheritance: '/records/inheritance/', guardianship: '/records/guardianship/', convert: '/records/convert/' };
-    var MODULE_LABEL = { nikah: 'Nikah', divorce: 'Divorce', inheritance: 'Inheritance', guardianship: 'Guardianship', convert: 'Convert' };
-    var MODULE_ICON = { nikah: 'bx-heart-circle', divorce: 'bx-unlink', inheritance: 'bx-briefcase-alt-2', guardianship: 'bx-shield-quarter', convert: 'bx-user-plus' };
+    var MODULE_ROUTES = { nikah: '/records/nikah/', divorce: '/records/divorce/', inheritance: '/records/inheritance/', guardianship: '/records/guardianship/', convert: '/records/convert/', consultancy: '/consultancy/' };
+    var MODULE_LABEL = { nikah: 'Nikah', divorce: 'Divorce', inheritance: 'Inheritance', guardianship: 'Guardianship', convert: 'Convert', consultancy: 'Consultancy' };
+    var MODULE_ICON = { nikah: 'bx-heart-circle', divorce: 'bx-unlink', inheritance: 'bx-briefcase-alt-2', guardianship: 'bx-shield-quarter', convert: 'bx-user-plus', consultancy: 'bx-conversation' };
 
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
 
@@ -111,12 +111,22 @@
             return out;
         }
 
+        // Quick-link labels in the sidebar start with the service name ("Nikah · Dashboard").
+        var SCOPE_LABEL = { nikah: 'Nikah', divorce: 'Divorce', inheritance: 'Inheritance', guardianship: 'Guardianship', convert: 'Converts', consultancy: 'Consultancy' };
+
         function showQuick() {
             var links = quickLinks();
-            var html = '<li class="s-pal-title">' + esc(t('quick_links')) + '</li>';
+            if (scope && SCOPE_LABEL[scope]) {
+                links = links.filter(function (l) { return l.text.indexOf(SCOPE_LABEL[scope]) === 0; });
+            }
+            var title = t('quick_links') + (scope && SCOPE_LABEL[scope] ? ' \u00b7 ' + tr(SCOPE_LABEL[scope]) : '');
+            var html = '<li class="s-pal-title">' + esc(title) + '</li>';
             links.forEach(function (l) {
                 html += '<li class="s-pal-item"><a href="' + esc(l.href) + '"><i class="bx ' + esc(l.icon) + '"></i><span class="s-pal-main"><strong>' + esc(l.text) + '</strong></span></a></li>';
             });
+            if (scope && SCOPE_LABEL[scope]) {
+                html += '<li class="s-pal-note">' + esc(tr('Type at least 2 characters to search only in') + ' ' + tr(SCOPE_LABEL[scope]) + '.') + '</li>';
+            }
             list.innerHTML = html;
             select(0);
         }
@@ -150,7 +160,7 @@
         }
 
         function renderResults(rows) {
-            if (!rows.length) { msg(t('no_results')); return; }
+            if (!rows.length) { msg(t('no_results') + (scope && SCOPE_LABEL[scope] ? ' (' + tr(SCOPE_LABEL[scope]) + ')' : '')); return; }
             var html = '<li class="s-pal-title">' + esc(t('results')) + '</li>';
             rows.forEach(function (r) {
                 var base = MODULE_ROUTES[r.module];
@@ -201,8 +211,13 @@
             var chip = e.target.closest('.s-chip');
             if (!chip) return;
             scope = chip.getAttribute('data-scope') || '';
-            scopes.querySelectorAll('.s-chip').forEach(function (c) { c.classList.toggle('is-on', c === chip); });
+            scopes.querySelectorAll('.s-chip').forEach(function (c) {
+                var on = c === chip;
+                c.classList.toggle('is-on', on);
+                c.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
             input.focus();
+            clearTimeout(timer);
             run();
         });
         pal.addEventListener('mousedown', function (e) { if (e.target === pal) close(); });

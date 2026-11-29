@@ -83,14 +83,17 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
         const role = roles.find((r) => !['imaam'].includes(r.slug)) || roles[0];
         steps.splice(at, 0, { step_key: uid(), name: UMSC_T('New step'), description: '', approver_type: 'role', role_id: role?.id, user_id: null, user_name: null, scope: 'auto', required_approvals: 1, sla_hours: 72, escalate_to_role_id: null, can_return: true, can_reject: true, require_comment: false, if_no_approver: 'block', conditions: [] });
         sel = at; mark(); renderChain(); renderStepForm(); tab('step'); $('#f-name')?.select();
+        toast(UMSC_T('Step added. Name it and choose who approves.'));
     }
-    function move(i, d) { const j = i + d; if (j < 0 || j >= steps.length) return; [steps[i], steps[j]] = [steps[j], steps[i]]; sel = j; mark(); renderChain(); renderStepForm(); }
+    function move(i, d) { const j = i + d; if (j < 0 || j >= steps.length) return; [steps[i], steps[j]] = [steps[j], steps[i]]; sel = j; mark(); renderChain(); renderStepForm(); toast(UMSC_T('Step moved to position') + ' ' + (j + 1) + '.'); }
     async function remove(i) {
         if (steps.length === 1) return toast('A chain needs at least one step.', true);
         const sure = await UMSC.confirm({ title: 'Remove this step?', text: '"' + steps[i].name + '" is taken out of the chain. Nothing changes for cases until you publish.', confirmText: 'Remove step', danger: true });
         if (!sure) return;
         if (!steps[i]) return;
+        const gone = steps[i].name;
         steps.splice(i, 1); sel = Math.min(sel, steps.length - 1); mark(); renderChain(); renderStepForm();
+        toast('"' + gone + '" ' + UMSC_T('removed. Save the draft to keep this change.'));
     }
 
     const chain = $('#dz-chain');
@@ -116,7 +119,7 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
     chain.addEventListener('drop', (e) => {
         const n = e.target.closest('.dz-node'); if (!n || dragFrom === null) return; e.preventDefault();
         const to = +n.dataset.i; if (to === dragFrom) return;
-        const [m] = steps.splice(dragFrom, 1); steps.splice(to, 0, m); sel = to; dragFrom = null; mark(); renderChain(); renderStepForm();
+        const [m] = steps.splice(dragFrom, 1); steps.splice(to, 0, m); sel = to; dragFrom = null; mark(); renderChain(); renderStepForm(); toast(UMSC_T('Step moved to position') + ' ' + (to + 1) + '.');
     });
 
     /* ---------------- step form ---------------- */
@@ -176,8 +179,8 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
         if (commit && ['approver_type', 'role_id'].includes(k)) renderStepForm();
     }
     stepPane.addEventListener('click', (e) => {
-        if (e.target.closest('#f-addcond')) { steps[sel].conditions.push({ field: '', op: 'eq', value: '' }); mark(); $('#f-conds').innerHTML = condRows(steps[sel]); }
-        const rm = e.target.closest('[data-rmcond]'); if (rm) { steps[sel].conditions.splice(+rm.dataset.rmcond, 1); mark(); renderChain(); $('#f-conds').innerHTML = condRows(steps[sel]); }
+        if (e.target.closest('#f-addcond')) { steps[sel].conditions.push({ field: '', op: 'eq', value: '' }); mark(); $('#f-conds').innerHTML = condRows(steps[sel]); toast(UMSC_T('Condition added.')); }
+        const rm = e.target.closest('[data-rmcond]'); if (rm) { steps[sel].conditions.splice(+rm.dataset.rmcond, 1); mark(); renderChain(); $('#f-conds').innerHTML = condRows(steps[sel]); toast(UMSC_T('Condition removed.')); }
     });
     function wireUser() {
         const inp = $('#f-user'), res = $('#f-user-res'); let t;
@@ -255,7 +258,7 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
     $('#dz-discard').addEventListener('click', async () => {
         const sure = await UMSC.confirm({ title: UMSC_T('Discard this draft?'), text: UMSC_T('Your unpublished changes are lost and the live version stays as it is.'), confirmText: UMSC_T('Discard draft'), danger: true });
         if (!sure) return;
-        const { ok } = await call(U.discard); if (ok) { dirty = false; try { sessionStorage.setItem('ap-toast', 'Draft discarded.'); } catch (e) {} location.reload(); }
+        const { ok, data } = await call(U.discard); if (ok) { dirty = false; try { sessionStorage.setItem('ap-toast', 'Draft discarded.'); } catch (e) {} location.reload(); } else toast((data && data.message) || 'Could not discard the draft.', true);
     });
 
     const dlg = $('#dz-publish-dlg');
@@ -269,7 +272,7 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
         e.preventDefault(); const go = $('#pub-go'); go.disabled = true; go.textContent = 'Publishing…';
         const { ok, data } = await call(U.publish, { note: $('#pub-note').value, reroute: $('#pub-reroute').checked });
         if (ok && data.success) { dirty = false; try { sessionStorage.setItem('ap-toast', data.message); } catch (x) {} location.reload(); }
-        else { $('#pub-err').textContent = data.message || 'Could not publish.'; $('#pub-err').hidden = false; go.disabled = false; go.textContent = UMSC_T('Publish now'); }
+        else { $('#pub-err').textContent = data.message || 'Could not publish.'; $('#pub-err').hidden = false; toast($('#pub-err').textContent, true); go.disabled = false; go.textContent = UMSC_T('Publish now'); }
     });
 
     document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (dirty) save(); } });

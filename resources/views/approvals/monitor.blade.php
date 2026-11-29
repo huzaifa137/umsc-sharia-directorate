@@ -6,22 +6,22 @@
 
 <div class="container-xxl flex-grow-1 container-p-y ap">
     <x-ui.hero title="Approval monitor" lede="Where cases are waiting, what is late, and how long approvals take."
-        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => route('approvals.inbox'), 'Monitor' => null]" icon="bx-line-chart" color="#136a3b">
+        :crumbs="['Dashboard' => route('user.dashboard'), 'Approvals' => route('approvals.inbox'), 'Monitor' => null]" icon="bx-line-chart" color="#136a3b">
         <a href="{{ route('approvals.inbox', ['tab' => 'all']) }}" class="ml-btn"><i class="bx bx-list-ul"></i> All cases</a>
     </x-ui.hero>
 
     <div class="ap-tiles">
-        <div class="ap-tile"><i class="bx bx-hourglass bg"></i><div class="ap-tile__label">In the chain</div><div class="ap-tile__value">{{ $stats['open'] }}</div><div class="ap-tile__sub">{{ $stats['returned'] }} sent back for correction</div></div>
-        <div class="ap-tile {{ $stats['overdue'] ? 'ap-tile--bad' : '' }}"><i class="bx bx-alarm-exclamation bg"></i><div class="ap-tile__label">Overdue</div><div class="ap-tile__value">{{ $stats['overdue'] }}</div><div class="ap-tile__sub">past their step deadline</div></div>
-        <div class="ap-tile {{ $stats['no_approver'] ? 'ap-tile--warn' : '' }}"><i class="bx bx-user-x bg"></i><div class="ap-tile__label">No approver</div><div class="ap-tile__value">{{ $stats['no_approver'] }}</div><div class="ap-tile__sub">steps nobody can act on</div></div>
-        <div class="ap-tile"><i class="bx bx-flag bg"></i><div class="ap-tile__label">High priority</div><div class="ap-tile__value">{{ $stats['urgent'] }}</div><div class="ap-tile__sub">open high / urgent cases</div></div>
+        <div class="ap-tile ap-tile--info"><i class="bx bx-hourglass bg"></i><div class="ap-tile__label">In the chain</div><div class="ap-tile__value">{{ $stats['open'] }}</div><div class="ap-tile__sub">{{ $stats['returned'] }} sent back for correction</div></div>
+        <div class="ap-tile ap-tile--bad"><i class="bx bx-alarm-exclamation bg"></i><div class="ap-tile__label">Overdue</div><div class="ap-tile__value">{{ $stats['overdue'] }}</div><div class="ap-tile__sub">past their step deadline</div></div>
+        <div class="ap-tile ap-tile--warn"><i class="bx bx-user-x bg"></i><div class="ap-tile__label">No approver</div><div class="ap-tile__value">{{ $stats['no_approver'] }}</div><div class="ap-tile__sub">steps nobody can act on</div></div>
+        <div class="ap-tile ap-tile--high"><i class="bx bx-flag bg"></i><div class="ap-tile__label">High priority</div><div class="ap-tile__value">{{ $stats['urgent'] }}</div><div class="ap-tile__sub">open high / urgent cases</div></div>
         <div class="ap-tile ap-tile--ok"><i class="bx bx-check-double bg"></i><div class="ap-tile__label">Approved, 30 days</div><div class="ap-tile__value">{{ $stats['approved_30'] }}</div><div class="ap-tile__sub">{{ $stats['rejected_30'] }} rejected or cancelled</div></div>
-        <div class="ap-tile"><i class="bx bx-timer bg"></i><div class="ap-tile__label">Average time to approve</div><div class="ap-tile__value">{{ $stats['avg_hours'] >= 48 ? round($stats['avg_hours'] / 24, 1) . 'd' : $stats['avg_hours'] . 'h' }}</div><div class="ap-tile__sub">last 90 days, start to finish</div></div>
+        <div class="ap-tile ap-tile--idle"><i class="bx bx-timer bg"></i><div class="ap-tile__label">Average time to approve</div><div class="ap-tile__value">{{ $stats['avg_hours'] >= 48 ? round($stats['avg_hours'] / 24, 1) . 'd' : $stats['avg_hours'] . 'h' }}</div><div class="ap-tile__sub">last 90 days, start to finish</div></div>
     </div>
 
     <div class="ap-grid2">
         <section class="ap-card">
-            <header class="ap-card__head"><h2 class="ap-card__title">Where cases are waiting</h2></header>
+            <header class="ap-card__head ap-card__head--info"><h2 class="ap-card__title"><i class="bx bx-hourglass" style="--c:#1f6283"></i>Where cases are waiting</h2></header>
             <div class="ap-card__body ap-bars">
                 @forelse ($byStep as $s)
                     <div>
@@ -36,7 +36,7 @@
         </section>
 
         <section class="ap-card">
-            <header class="ap-card__head"><h2 class="ap-card__title">By region and service</h2></header>
+            <header class="ap-card__head ap-card__head--ok"><h2 class="ap-card__title"><i class="bx bx-map-alt" style="--c:#136a3b"></i>By region and service</h2></header>
             <div class="ap-card__body ap-bars">
                 @foreach ($byRegion as $r)
                     <div><div class="ap-bar__top"><b>{{ $r->region }}</b><span>{{ $r->total }}</span></div><div class="ap-bar__track"><span style="width: {{ $r->total / $maxRegion * 100 }}%"></span></div></div>
@@ -52,7 +52,7 @@
     </div>
 
     <section class="ap-card">
-        <header class="ap-card__head"><h2 class="ap-card__title">Needs attention</h2><span class="ap-small ap-muted">Overdue, unassigned or high priority</span></header>
+        <header class="ap-card__head ap-card__head--alert"><h2 class="ap-card__title"><i class="bx bx-error"></i>Needs attention</h2><span class="ap-small ap-muted">Overdue, unassigned or high priority</span></header>
         <div class="ap-card__body">
             @if ($attention->isEmpty())
                 <p class="ap-muted" style="margin:0">Nothing needs attention. Good.</p>

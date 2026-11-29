@@ -83,7 +83,7 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
 
     function confirmDelete(scope, id) {
         var d = Drafts.get(scope, id), label = d ? d.label : 'this draft';
-        var go = function () { Drafts.remove(scope, id); render(); };
+        var go = function () { Drafts.remove(scope, id); render(); if (window.UMSC && window.UMSC.toast) window.UMSC.toast('success', UMSC_T('Draft deleted.')); };
         if (!window.Swal) { if (confirm(UMSC_T('Delete this draft permanently?'))) go(); return; }
         window.Swal.fire({
             title: UMSC_T('Delete this draft?'), icon: 'warning',

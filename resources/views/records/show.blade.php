@@ -24,7 +24,7 @@
 
     <x-ui.hero :title="$title" :icon="$meta['icon']" :color="$meta['color']"
         :lede="$def['noun'] . ' · ' . $case['reference']"
-        :crumbs="['Dashboard' => url('/dashboard'), $def['label'] => $urls['dashboard'], $case['reference'] => null]"
+        :crumbs="['Dashboard' => route('user.dashboard'), $def['label'] => $urls['dashboard'], $case['reference'] => null]"
         :stats="$statTiles">
         <a href="{{ $urls['list'] }}" class="ml-btn"><i class="bx bx-list-ul"></i> {{ $def['label'] }} list</a>
         @if ($urls['edit'])

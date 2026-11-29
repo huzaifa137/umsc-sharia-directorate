@@ -1,0 +1,262 @@
+/* ==========================================================================
+   UMSC Directorate of Sharia: UI refresh (loaded LAST in layouts/header.blade.php)
+
+     1.  Missing icon fallbacks (bx-child, bx-balance, bx-gavel, bx-expand-vertical)
+     2.  Inputs never spill out of their card (delegations and every ap- form)
+     3.  One pagination design for the whole system
+     4.  Modal headers: #0A3320 with white text
+     5.  Avatars: centred initials, colour follows the initial (set by umsc-refresh.js)
+     6.  Coloured action icons
+     7.  Back to top button
+     8.  Approvals: card headers, monitor alerts, workflow cards
+     9.  Search palette: scope chips
+   ========================================================================== */
+
+body.umsc-app {
+    --rf-green: #0A3320;
+    --rf-green-2: #136a3b;
+    --rf-hair: #e4eae6;
+    --rf-wash: #f7faf8;
+}
+
+/* ---------- 1. icon fallbacks ----------
+   The bundled Boxicons build has no glyph for these names. Pointing them at glyphs that do exist fixes
+   every place that uses them (ward step, inheritance title, reports, fatwa icons stored in the database). */
+.bx-child:before { content: "\ed64"; }            /* happy face */
+.bx-balance:before { content: "\ec65"; }          /* briefcase */
+.bx-gavel:before { content: "\ed38"; }            /* document */
+.bx-expand-vertical:before { content: "\ecb6"; }  /* double chevron down */
+
+/* ---------- 2. inputs stay inside their card ---------- */
+body.umsc-app :where(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) { max-width: 100%; box-sizing: border-box; }
+body.umsc-app :where(.ap-card, .ap-card__body, .ap-field, .ap-two > *, .dz-card, .dz-side, .dz-pane) { min-width: 0; }
+body.umsc-app .ap-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+body.umsc-app .ap-form-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; }
+body.umsc-app .ap-two { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
+body.umsc-app .ap-select,
+body.umsc-app select.ap-select {
+    min-width: 0; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+    -webkit-appearance: none; appearance: none; padding-inline-end: 2.4rem; cursor: pointer;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230A3320' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right .85rem center; background-size: 14px;
+}
+[dir="rtl"] body.umsc-app .ap-select { background-position: left .85rem center; }
+body.umsc-app .ap-input[type="datetime-local"], body.umsc-app .ap-input[type="date"], body.umsc-app .ap-input[type="time"] { min-width: 0; padding-inline: .6rem; font-size: .86rem; }
+body.umsc-app .ap-input:hover, body.umsc-app .ap-select:hover, body.umsc-app .ap-textarea:hover { border-color: #aebbb3; }
+body.umsc-app .ap-field > label { display: flex; align-items: center; gap: 6px; }
+body.umsc-app .ap-field > label i { color: var(--rf-green-2); font-size: 1rem; }
+@media (max-width: 991px) { body.umsc-app .ap-two { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- 3. one pagination design (same as the activity log) ---------- */
+body.umsc-app .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin: 0; padding: 0; }
+body.umsc-app .page-item { margin: 0; }
+body.umsc-app .page-link {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px;
+    border: 1px solid var(--rf-hair); border-radius: 9px !important; background: #fff;
+    font-size: 13px; font-weight: 600; line-height: 1; color: #0d4429; text-decoration: none;
+    transition: background .15s, border-color .15s, color .15s, transform .12s, box-shadow .15s;
+}
+body.umsc-app .page-link:hover { background: #f3f8f4; border-color: var(--rf-green-2); color: #0d4429; transform: translateY(-1px); }
+body.umsc-app .page-link:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(19, 106, 59, .25); }
+body.umsc-app .page-item.active .page-link { background: var(--rf-green); border-color: var(--rf-green); color: #fff; box-shadow: 0 6px 14px -8px rgba(10, 51, 32, .8); transform: none; }
+body.umsc-app .page-item.disabled .page-link { opacity: .5; background: var(--rf-wash); color: #7a897f; pointer-events: none; transform: none; }
+/* safety net: if a page ever renders the Tailwind paginator again, its arrows can no longer blow up */
+body.umsc-app nav[role="navigation"] svg { width: 1.1rem; height: 1.1rem; }
+
+/* result range + page links, as a footer under any list or table */
+.rf-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-block-start: 18px; padding: 14px 22px; border: 1px solid var(--rf-hair); border-radius: 14px; background: #fff; }
+.rf-pager small { font-size: 12.5px; color: #66756c; }
+.rf-pager small b { color: #10231a; }
+body.umsc-app .rg-table__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+
+/* ---------- 4. modal headers ---------- */
+body.umsc-app .modal .modal-header,
+body.umsc-app .adm-modal .modal-header,
+body.umsc-app .modal-content > form > .modal-header {
+    background: var(--rf-green) !important; background-image: none !important; color: #fff !important;
+    border-bottom: 3px solid #c9a500 !important; border-radius: calc(var(--bs-modal-border-radius, .5rem) - 1px) calc(var(--bs-modal-border-radius, .5rem) - 1px) 0 0;
+}
+body.umsc-app .modal .modal-header :is(.modal-title, h1, h2, h3, h4, h5, h6, strong, label, i, .bx):not(.btn-close) { color: #fff !important; }
+body.umsc-app .modal .modal-header :is(p, small, span, .text-muted) { color: rgba(255, 255, 255, .78) !important; opacity: 1 !important; }
+body.umsc-app .modal .modal-header .modal-title i { display: inline-block !important; margin-inline-end: 6px; }
+body.umsc-app .modal .modal-header .btn-close {
+    background-color: transparent !important; filter: invert(1) grayscale(1) brightness(2) !important; opacity: .9 !important;
+    border-radius: 8px; padding: .55rem; box-shadow: none !important; transition: opacity .15s, transform .15s;
+}
+body.umsc-app .modal .modal-header .btn-close:hover { opacity: 1 !important; transform: rotate(90deg); }
+/* the in-page approval dialogs follow the same rule */
+body.umsc-app .ap-dialog__head { background: var(--rf-green); color: #fff; border-block-end: 3px solid #c9a500; border-radius: 12px 12px 0 0; }
+body.umsc-app .ap-dialog__title { color: #fff; }
+body.umsc-app .ap-dialog__sub { color: rgba(255, 255, 255, .78); }
+body.umsc-app .ap-dialog__x { color: #fff; }
+body.umsc-app .ap-dialog__x:hover { background: rgba(255, 255, 255, .16); }
+.ap-dialog .ap-dialog__head { background: #0A3320; color: #fff; }
+
+/* ---------- 5. avatars: centred, coloured by initial ---------- */
+/* Root cause of the off-centre initials: `.adm-person span { display:block; ... }` is more specific than
+   `.adm-avatar { display:grid }`, so the letters fell to the top-left. These selectors are one step stronger. */
+body.umsc-app .adm-avatar,
+body.umsc-app .adm-person > .adm-avatar,
+body.umsc-app .adm-links .adm-avatar,
+body.umsc-app .al-av,
+body.umsc-app .ap-avatar {
+    display: inline-flex !important; align-items: center; justify-content: center; flex: none;
+    width: 38px; height: 38px; padding: 0; border-radius: 50%; overflow: hidden;
+    font: 700 .78rem/1 var(--sans, "IBM Plex Sans", sans-serif); letter-spacing: .02em; text-align: center; text-transform: uppercase;
+    white-space: nowrap; text-overflow: clip;
+    background-color: var(--av-bg, #e7f3ec); color: var(--av-fg, #0a3320); border: 0; /* background-color only: the profile photo avatar keeps its background-image */
+    box-shadow: inset 0 0 0 1px rgba(10, 51, 32, .06);
+}
+body.umsc-app .ap-avatar { width: 24px; height: 24px; font-size: .66rem; }
+body.umsc-app .al-av { width: 34px; height: 34px; font-size: 12px; }
+body.umsc-app .al-av.is-system { background-color: var(--rf-wash); color: #66756c; border: 1px dashed #bcc8c0; }
+body.umsc-app .adm-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body.umsc-app .adm-avatar--lg { width: 64px; height: 64px; font-size: 1.35rem; border-radius: 16px; }
+body.umsc-app .adm-avatar.has-photo { background-color: #e7f3ec; }
+
+/* ---------- 6. coloured action icons ---------- */
+body.umsc-app :is(.adm-icon-btn, .dropdown-item, .ml-menu__item, .table td .btn, .al-link, .al-toggle) i { transition: color .12s, transform .12s; }
+body.umsc-app :is(.adm-icon-btn, .dropdown-item) :is(.bx-show-alt, .bx-show, .bx-low-vision, .bx-search-alt, .bx-folder-open, .bx-link-external) { color: #2563eb; }
+body.umsc-app :is(.adm-icon-btn, .dropdown-item) :is(.bx-hide) { color: #7c3aed; }
+body.umsc-app :is(.adm-icon-btn, .dropdown-item) :is(.bx-edit-alt, .bx-edit, .bx-pencil, .bx-rename) { color: #d97706; }
+body.umsc-app :is(.adm-icon-btn, .dropdown-item) :is(.bx-copy, .bx-copy-alt, .bx-clipboard) { color: #0d9488; }
+body.umsc-app :is(.adm-icon-btn, .dropdown-item) :is(.bx-trash, .bx-trash-alt, .bx-x-circle, .bx-block, .bx-no-entry, .bx-x) { color: #dc2626; }
+body.umsc-app :is(.adm-icon-btn, .dropdown-item) :is(.bx-play-circle, .bx-check-circle, .bx-check, .bx-user-check, .bx-power-off) { color: #16a34a; }
+body.umsc-app :is(.adm-icon-btn, .dropdown-item) :is(.bx-pause-circle, .bx-time, .bx-history, .bx-lock-alt, .bx-lock) { color: #d97706; }
+body.umsc-app :is(.adm-icon-btn, .dropdown-item) :is(.bx-key, .bx-reset, .bx-refresh, .bx-revision, .bx-shield-quarter) { color: #7c3aed; }
+body.umsc-app :is(.adm-icon-btn, .dropdown-item) :is(.bx-download, .bx-export, .bx-cloud-download, .bx-file) { color: #ea580c; }
+body.umsc-app :is(.adm-icon-btn, .dropdown-item) :is(.bx-printer, .bx-dots-vertical-rounded, .bx-dots-horizontal-rounded) { color: #475569; }
+body.umsc-app .adm-icon-btn { background: rgba(15, 36, 27, .035); }
+body.umsc-app .adm-icon-btn:hover { background: color-mix(in srgb, currentColor 12%, #fff); transform: translateY(-1px); }
+body.umsc-app .adm-icon-btn:hover i { transform: scale(1.12); }
+body.umsc-app .dropdown-item:hover i { transform: scale(1.12); }
+body.umsc-app .dropdown-item.is-danger:hover { background: #fdecea; color: #b42318; }
+body.umsc-app .adm-actions, body.umsc-app td.adm-actions > div { white-space: nowrap; }
+/* activity log + approvals: small buttons get tinted icons too */
+body.umsc-app .al-link i, body.umsc-app .al-toggle i { color: var(--rf-green-2); }
+body.umsc-app .ap-btn--bad i { color: #dc2626; }
+body.umsc-app .ap-btn--warn i { color: #d97706; }
+body.umsc-app .ap-btn--ok i { color: inherit; }
+body.umsc-app .dz-reason .ap-btn i { color: #dc2626; }
+
+/* ---------- 7. back to top ---------- */
+.umsc-btt {
+    --p: 0;
+    position: fixed; inset-inline-end: 22px; inset-block-end: 24px; z-index: 1040;
+    width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    display: grid; place-items: center; color: #fff;
+    background: conic-gradient(#c9a500 calc(var(--p) * 1%), rgba(10, 51, 32, .18) 0);
+    box-shadow: 0 12px 26px -10px rgba(6, 43, 26, .75), 0 2px 6px rgba(6, 43, 26, .25);
+    opacity: 0; visibility: hidden; transform: translateY(18px) scale(.8);
+    transition: opacity .25s, transform .25s cubic-bezier(.2, .9, .3, 1.3), visibility .25s, box-shadow .2s;
+}
+.umsc-btt::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: linear-gradient(145deg, #0d4429, #0A3320); }
+.umsc-btt i { position: relative; font-size: 26px; line-height: 1; transition: transform .2s; }
+.umsc-btt.is-on { opacity: 1; visibility: visible; transform: none; }
+.umsc-btt:hover { box-shadow: 0 16px 30px -10px rgba(6, 43, 26, .9), 0 0 0 4px rgba(201, 165, 0, .25); }
+.umsc-btt:hover i { transform: translateY(-3px); }
+.umsc-btt:active { transform: scale(.94); }
+.umsc-btt:focus-visible { outline: 3px solid #e6c93a; outline-offset: 3px; }
+.umsc-btt.is-on.is-bounce { animation: umsc-btt-pop .5s ease; }
+@keyframes umsc-btt-pop { 40% { transform: translateY(-6px) scale(1.08); } }
+@media (max-width: 575px) { .umsc-btt { width: 44px; height: 44px; inset-inline-end: 14px; inset-block-end: 16px; } }
+@media (prefers-reduced-motion: reduce) { .umsc-btt, .umsc-btt i { transition: none; } .umsc-btt.is-on.is-bounce { animation: none; } }
+@media print { .umsc-btt { display: none !important; } }
+
+/* ---------- 8. approvals polish ---------- */
+body.umsc-app .ap-card { overflow: hidden; }
+body.umsc-app .ap-card__head { background: linear-gradient(180deg, #f6faf7, #fff); }
+body.umsc-app .ap-card__title { display: flex; align-items: center; gap: 10px; }
+body.umsc-app .ap-card__title > i {
+    display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; font-size: 1.1rem;
+    color: var(--c, #136a3b); background: color-mix(in srgb, var(--c, #136a3b) 13%, #fff);
+}
+body.umsc-app .ap-card__head--bad { background: linear-gradient(135deg, #fdecea, #fff8f6); border-block-end-color: #f0c4be; }
+body.umsc-app .ap-card__head--warn { background: linear-gradient(135deg, #fdf3d4, #fffdf4); border-block-end-color: #ecd68a; }
+body.umsc-app .ap-card__head--info { background: linear-gradient(135deg, #e3eff5, #f6fafc); border-block-end-color: #c4dce8; }
+body.umsc-app .ap-card__head--ok { background: linear-gradient(135deg, #e7f3ec, #f8fcf9); border-block-end-color: #c5e0cf; }
+/* "Needs attention": solid banner header */
+body.umsc-app .ap-card__head--alert {
+    background: linear-gradient(120deg, #7f1d1d 0%, #b42318 55%, #d97706 130%); color: #fff; border: 0;
+    position: relative; overflow: hidden;
+}
+body.umsc-app .ap-card__head--alert .ap-card__title { color: #fff; }
+body.umsc-app .ap-card__head--alert .ap-card__title > i { color: #fff; background: rgba(255, 255, 255, .18); animation: rf-ring 2.4s ease-in-out infinite; }
+body.umsc-app .ap-card__head--alert .ap-muted, body.umsc-app .ap-card__head--alert .ap-small { color: rgba(255, 255, 255, .85); }
+@keyframes rf-ring { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .35); } 50% { box-shadow: 0 0 0 7px rgba(255, 255, 255, 0); } }
+@media (prefers-reduced-motion: reduce) { body.umsc-app .ap-card__head--alert .ap-card__title > i { animation: none; } }
+
+/* monitor tiles: a coloured header strip + tinted body, so the risky ones stand out */
+body.umsc-app .ap-tile { border-radius: 12px; padding-block-start: 22px; transition: transform .15s, box-shadow .15s; }
+body.umsc-app .ap-tile:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -18px rgba(10, 51, 32, .5); }
+body.umsc-app .ap-tile::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; height: 5px; background: var(--t, #136a3b); }
+body.umsc-app .ap-tile { --t: #136a3b; }
+body.umsc-app .ap-tile--info { --t: #1f6283; background: linear-gradient(180deg, #e3eff5, #fff 75%); border-color: #c4dce8; }
+body.umsc-app .ap-tile--bad { --t: #b42318; background: linear-gradient(180deg, #fdecea, #fff 75%); border-color: #f0c4be; }
+body.umsc-app .ap-tile--warn { --t: #d97706; background: linear-gradient(180deg, #fdf3d4, #fff 75%); border-color: #ecd68a; }
+body.umsc-app .ap-tile--high { --t: #7c3aed; background: linear-gradient(180deg, #f1e9fd, #fff 75%); border-color: #d9c8f5; }
+body.umsc-app .ap-tile--high .ap-tile__value { color: #6d28d9; }
+body.umsc-app .ap-tile--ok { --t: #136a3b; background: linear-gradient(180deg, #e7f3ec, #fff 75%); border-color: #c5e0cf; }
+body.umsc-app .ap-tile--idle { --t: #55635b; background: linear-gradient(180deg, #eceff0, #fff 75%); }
+body.umsc-app .ap-tile i.bg { opacity: .16; color: var(--t); }
+body.umsc-app .ap-tile--bad .ap-tile__label { color: #b42318; }
+body.umsc-app .ap-tile--warn .ap-tile__label { color: #a45a04; }
+body.umsc-app .ap-tile--high .ap-tile__label { color: #6d28d9; }
+body.umsc-app .ap-tile--ok .ap-tile__label { color: #136a3b; }
+body.umsc-app .ap-tile--info .ap-tile__label { color: #1f6283; }
+
+/* inbox rows: coloured edge for the urgent ones */
+body.umsc-app .ap-row.is-overdue { background: linear-gradient(90deg, #fdecea, #fff 40%); box-shadow: inset 4px 0 0 #b42318; }
+body.umsc-app .ap-row.is-urgent { background: linear-gradient(90deg, #f1e9fd, #fff 40%); box-shadow: inset 4px 0 0 #7c3aed; }
+[dir="rtl"] body.umsc-app .ap-row.is-overdue, [dir="rtl"] body.umsc-app .ap-row.is-urgent { background-image: none; }
+
+/* workflow cards: module colour (--mod) drives the whole card */
+body.umsc-app .dz-cards { gap: 18px; }
+body.umsc-app .dz-card {
+    --mod: #136a3b; position: relative; overflow: hidden; padding: 0; gap: 0; border-radius: 14px; border-color: var(--rf-hair);
+    box-shadow: 0 1px 2px rgba(15, 36, 27, .04), 0 10px 24px -20px rgba(10, 51, 32, .5);
+    transition: transform .18s, box-shadow .18s, border-color .18s;
+}
+body.umsc-app .dz-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--mod) 45%, #fff); box-shadow: 0 18px 34px -20px color-mix(in srgb, var(--mod) 70%, #000); }
+body.umsc-app .dz-card::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; height: 5px; background: linear-gradient(90deg, var(--mod), color-mix(in srgb, var(--mod) 40%, #fff)); }
+body.umsc-app .dz-card__head { padding: 22px 20px 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--mod) 9%, #fff), #fff); }
+body.umsc-app .dz-card__icon {
+    width: 48px; height: 48px; border-radius: 14px; font-size: 1.5rem; color: #fff;
+    background: linear-gradient(145deg, var(--mod), color-mix(in srgb, var(--mod) 70%, #000));
+    box-shadow: 0 10px 18px -10px var(--mod);
+}
+body.umsc-app .dz-card__name { color: #10231a; }
+body.umsc-app .dz-card__meta { margin-block-start: 2px; }
+body.umsc-app .dz-mini { padding: 4px 20px 18px; gap: 6px; counter-reset: dzs; }
+body.umsc-app .dz-mini span {
+    counter-increment: dzs; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 5px; border-radius: 99px;
+    background: color-mix(in srgb, var(--mod) 10%, #fff); color: color-mix(in srgb, var(--mod) 55%, #000); border: 1px solid color-mix(in srgb, var(--mod) 22%, #fff);
+}
+body.umsc-app .dz-mini span::before {
+    content: counter(dzs); display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+    font: 700 .64rem/1 var(--sans); color: #fff; background: var(--mod);
+}
+body.umsc-app .dz-mini i { color: var(--mod); opacity: .55; }
+body.umsc-app .dz-card__foot { padding: 14px 20px; border-block-start: 1px solid var(--rf-hair); background: var(--rf-wash); }
+body.umsc-app .dz-card > p { padding: 0 20px 20px; }
+body.umsc-app .dz-card .ap-btn--ok { background: var(--mod); border-color: var(--mod); }
+body.umsc-app .dz-card .ap-btn--ok:hover { background: color-mix(in srgb, var(--mod) 78%, #000); border-color: color-mix(in srgb, var(--mod) 78%, #000); }
+body.umsc-app .dz-card .dz-switch input:checked + i { background: var(--mod); }
+
+/* reasons: three coloured columns */
+body.umsc-app .dz-reasons > div { padding: 14px 16px 16px; border: 1px solid var(--rf-hair); border-radius: 12px; background: #fff; }
+body.umsc-app .dz-reasons > div[data-reasons="return"] { --c: #d97706; background: linear-gradient(180deg, #fffaec, #fff 60px); }
+body.umsc-app .dz-reasons > div[data-reasons="reject"] { --c: #b42318; background: linear-gradient(180deg, #fff3f1, #fff 60px); }
+body.umsc-app .dz-reasons > div[data-reasons="cancel"] { --c: #55635b; background: linear-gradient(180deg, #f1f3f2, #fff 60px); }
+body.umsc-app .dz-reasons h3 { display: flex; align-items: center; gap: 8px; color: var(--c) !important; }
+body.umsc-app .dz-reasons h3 i { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; font-size: .95rem; color: #fff; background: var(--c); }
+body.umsc-app .dz-reason { transition: background .12s; border-radius: 6px; padding-inline: 6px; }
+body.umsc-app .dz-reason:hover { background: rgba(15, 36, 27, .04); }
+body.umsc-app .dz-reason::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); flex: none; }
+
+/* ---------- 9. search palette scope chips ---------- */
+body.umsc-app .s-pal-scopes .s-chip { transition: background .15s, color .15s, border-color .15s, transform .1s; }
+body.umsc-app .s-pal-scopes .s-chip.is-on { background: var(--rf-green); border-color: var(--rf-green); color: #fff; }
+body.umsc-app .s-pal-scopes .s-chip:active { transform: scale(.96); }
+body.umsc-app .s-pal-note { padding: 6px 16px 2px; font-size: .75rem; color: #66756c; }

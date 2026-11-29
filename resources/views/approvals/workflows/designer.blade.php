@@ -5,7 +5,7 @@
 
 <div class="container-xxl flex-grow-1 container-p-y ap dz" id="dz">
     <x-ui.hero :title="$moduleLabel . ' approval chain'" lede="Drag steps to reorder. Click a step to edit who approves it, how long they have, and when it applies."
-        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => route('approvals.inbox'), 'Workflows' => route('approvals.workflows.index'), $moduleLabel => null]" icon="bx-git-branch" color="#136a3b" />
+        :crumbs="['Dashboard' => route('user.dashboard'), 'Approvals' => route('approvals.inbox'), 'Workflows' => route('approvals.workflows.index'), $moduleLabel => null]" icon="bx-git-branch" color="#136a3b" />
 
     <div class="dz-bar" role="toolbar" aria-label="Workflow actions">
         <div class="dz-bar__state" id="dz-state" aria-live="polite"></div>

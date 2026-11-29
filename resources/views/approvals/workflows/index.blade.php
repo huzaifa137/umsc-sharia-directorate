@@ -3,13 +3,21 @@
 @section('content')
 <link rel="stylesheet" href="{{ asset('css/umsc-approvals.css') }}">
 
+@php
+    $modColor = ['nikah' => '#136a3b', 'divorce' => '#a8870a', 'inheritance' => '#2f7fa3', 'guardianship' => '#8a5a9e', 'convert' => '#d9722b', 'consultancy' => '#5d6b62'];
+    $wfStats = [
+        ['label' => 'Chains in use', 'value' => collect($cards)->where('exists', true)->where('active', true)->count(), 'icon' => 'bx-git-branch', 'tone' => 'green'],
+        ['label' => 'Unpublished drafts', 'value' => collect($cards)->where('has_draft', true)->count(), 'icon' => 'bx-edit-alt', 'tone' => 'amber'],
+        ['label' => 'Cases in progress', 'value' => collect($cards)->sum('in_flight'), 'icon' => 'bx-hourglass', 'tone' => 'all'],
+    ];
+@endphp
 <div class="container-xxl flex-grow-1 container-p-y ap dz">
     <x-ui.hero title="Approval workflows" lede="Decide who approves what, in which order, for every service. Changes are versioned and never disturb a case already in progress."
-        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => route('approvals.inbox'), 'Workflows' => null]" icon="bx-git-branch" color="#136a3b" />
+        :crumbs="['Dashboard' => route('user.dashboard'), 'Approvals' => route('approvals.inbox'), 'Workflows' => null]" icon="bx-git-branch" color="#136a3b" :stats="$wfStats" />
 
     <div class="dz-cards">
         @foreach ($cards as $c)
-            <article class="dz-card">
+            <article class="dz-card" style="--mod: {{ $modColor[$c['module']] ?? '#136a3b' }}">
                 <div class="dz-card__head">
                     <span class="dz-card__icon"><i class="bx {{ $c['icon'] }}"></i></span>
                     <div style="flex:1;min-width:0">
@@ -45,11 +53,11 @@
     </div>
 
     <section class="ap-card" style="margin-block-start:24px">
-        <header class="ap-card__head"><div><h2 class="ap-card__title">Reasons</h2><p class="ap-muted ap-small" style="margin:2px 0 0">What officers pick from when they send back, reject or cancel. Old decisions keep their original wording.</p></div></header>
+        <header class="ap-card__head"><div><h2 class="ap-card__title"><i class="bx bx-message-rounded-detail" style="--c:#7c3aed"></i>Reasons</h2><p class="ap-muted ap-small" style="margin:2px 0 0">What officers pick from when they send back, reject or cancel. Old decisions keep their original wording.</p></div></header>
         <div class="ap-card__body dz-reasons">
-            @foreach (['return' => 'Send back', 'reject' => 'Reject', 'cancel' => 'Cancel'] as $type => $label)
+            @foreach (['return' => ['Send back', 'bx-undo'], 'reject' => ['Reject', 'bx-x-circle'], 'cancel' => ['Cancel', 'bx-block']] as $type => [$label, $reasonIcon])
                 <div data-reasons="{{ $type }}">
-                    <h3 style="font:600 .8rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ap-muted);margin:0 0 6px">{{ $label }}</h3>
+                    <h3 style="font:600 .8rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ap-muted);margin:0 0 6px"><i class="bx {{ $reasonIcon }}"></i>{{ $label }}</h3>
                     @foreach ($reasons[$type] ?? [] as $r)
                         <div class="dz-reason {{ $r->is_active ? '' : 'is-off' }}" data-id="{{ $r->id }}">
                             <span>{{ $r->label }}@if ($r->requires_comment) <small class="ap-muted">· note required</small>@endif</span>

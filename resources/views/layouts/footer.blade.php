@@ -47,6 +47,18 @@
 <script src="{{ asset('js/umsc-app.js') }}"></script>
 <script src="{{ asset('js/umsc-ui.js') }}"></script>
 
+{{-- Laravel flash messages and validation errors become SweetAlert toasts (umsc-ui.js reads data-ui-flash) --}}
+@foreach (['success' => 'success', 'status' => 'success', 'error' => 'error', 'warning' => 'warning', 'info' => 'info', 'message' => 'info'] as $flashKey => $flashTone)
+    @if (is_string(session($flashKey)) && session($flashKey) !== '')
+        <div data-ui-flash="{{ $flashTone }}" hidden>{{ session($flashKey) }}</div>
+    @endif
+@endforeach
+@if (isset($errors) && $errors->any())
+    <div data-ui-flash="error" hidden>{{ $errors->first() }}</div>
+@endif
+
+<script src="{{ asset('js/umsc-refresh.js') }}?v={{ @filemtime(public_path('js/umsc-refresh.js')) }}"></script>
+
 @stack('scripts')
 
 </body>

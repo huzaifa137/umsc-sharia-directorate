@@ -39,12 +39,7 @@
 
 <div class="container-xxl flex-grow-1 container-p-y rec" style="--mod: #5d6b62" id="rec" data-reference="{{ $c->application_id }}">
 
-    @if (session('success') || session('error'))
-        <div class="alert alert-{{ session('success') ? 'success' : 'danger' }} mb-4" role="alert">{{ session('success') ?? session('error') }}</div>
-    @endif
-    @if ($errors->any())
-        <div class="alert alert-danger mb-4" role="alert">{{ $errors->first() }}</div>
-    @endif
+    {{-- Success, error and validation messages now appear as toasts (layouts/footer.blade.php). --}}
 
     @if ($c->status === 'rejected')
         <div class="alert alert-danger mb-4" role="alert"><strong>Rejected.</strong> {{ $c->rejection_reason ?: 'No reason was recorded.' }}</div>
