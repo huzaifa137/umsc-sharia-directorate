@@ -8,7 +8,7 @@
 
 
 php artisan db:seed --class=DemoDataSeeder
-php artisan approvals:install --inactive
+php artisan approvals:install --activate --backfill
 
 
 <script type="text/javascript"></script>

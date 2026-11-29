@@ -138,14 +138,11 @@ class ApprovalHttpTest extends TestCase
         $this->as('khadhi')->get('/approvals')->assertOk()->assertSee('covering for');
     }
 
-    public function test_legacy_status_endpoint_is_bridged(): void
+    public function test_legacy_status_endpoint_is_gone(): void
     {
-        $url = "/applications/{$this->rec->id}/update-status";
-        $this->as('director')->postJson($url, ['status' => 'approved'])->assertStatus(403)->assertJsonStructure(['message', 'redirect']);
-        $this->assertSame('submitted', $this->rec->fresh()->status);
-
-        $this->as('sheikh')->postJson($url, ['status' => 'approved'])->assertOk()->assertJson(['success' => true]);
-        $this->assertSame('District Khadhi verification', $this->req()->fresh()->currentStep->name);
+        // The old Pending / Approved / Rejected buttons were removed: decisions only go through the chain.
+        $status = $this->as('director')->postJson("/applications/{$this->rec->id}/update-status", ['status' => 'approved'])->getStatusCode();
+        $this->assertContains($status, [404, 405]);
         $this->assertSame('submitted', $this->rec->fresh()->status);
     }
 }

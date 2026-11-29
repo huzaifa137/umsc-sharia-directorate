@@ -590,45 +590,8 @@
                                             style="background: {{ $bg }}; color: {{ $color }}; border: 1px solid {{ $color }}30;">
                                             {{ $application->status === 'submitted' ? 'Pending' : ucfirst($application->status) }}
                                         </span>
-
-
-                                    <td class="pe-4 text-end">
-                                        <div class="btn-group shadow-sm action-group" role="group"
-                                            style="border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0;">
-
-                                            <!-- View -->
-                                            <button type="button" class="btn btn-white btn-sm px-2 border-end view-application"
-                                                data-id="{{ $application->id }}" title="View Details">
-                                                <i class="bx bx-show-alt fs-5" style="color:#2563eb;"></i>
-                                            </button>
-
-                                            <!-- Edit -->
-                                            <button type="button" class="btn btn-white btn-sm px-2 border-end edit-application"
-                                                data-id="{{ $application->id }}" title="Edit Entry">
-                                                <i class="bx bx-edit-alt fs-5" style="color:#16a34a;"></i>
-                                            </button>
-
-                                            <!-- Download -->
-                                            <a href="#" class="btn btn-white btn-sm px-2 border-end"
-                                                title="Download Application">
-                                                <i class="bx bx-download fs-5" style="color:#ff5e00;"></i>
-                                            </a>
-
-                                            <!-- Update Status -->
-                                            <button type="button" class="btn btn-white btn-sm px-2 border-end update-status"
-                                                data-id="{{ $application->id }}" title="Update Status">
-                                                <i class="bx bx-refresh fs-5" style="color:#8b5cf6;"></i>
-                                            </button>
-
-                                            <!-- Delete -->
-                                            <button type="button"
-                                                class="btn btn-white btn-sm px-2 border-end delete-application"
-                                                data-id="{{ $application->id }}" title="Delete Application">
-                                                <i class="bx bx-trash-alt fs-5" style="color:#dc2626;"></i>
-                                            </button>
-
-                                        </div>
                                     </td>
+                                    @include('layouts.views.nikah-actions')
                                 </tr>
                             @empty
                                 <tr>
@@ -644,37 +607,6 @@
                     <div class="mt-4 me-4">
                         {{-- {{ $applications->links('pagination::bootstrap-5') }} --}}
                     </div>
-
-                    <!-- Update Status Modal -->
-                    <div class="modal fade" id="updateStatusModal" tabindex="-1" aria-labelledby="updateStatusModalLabel"
-                        aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-scrollable">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title text-white" id="updateStatusModalLabel">Update Application
-                                        Status</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                        aria-label="Close"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <p>Current Status: <strong id="currentStatusText"></strong></p>
-                                    <div class="d-flex gap-2">
-                                        <button type="button" class="btn btn-warning status-option" data-status="pending">
-                                            <i class="bx bx-time me-1"></i> Pending
-                                        </button>
-                                        <button type="button" class="btn btn-success status-option" data-status="approved">
-                                            <i class="bx bx-check-circle me-1"></i> Approved
-                                        </button>
-                                        <button type="button" class="btn btn-danger status-option" data-status="rejected">
-                                            <i class="bx bx-x-circle me-1"></i> Terminate
-                                        </button>
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
 
                     <div class="modal fade" id="editApplicationModal" tabindex="-1">
                         <div class="modal-dialog modal-xl modal-dialog-scrollable">
@@ -2084,89 +2016,6 @@
     @include('layouts.views.nikah-delete')
 
 
-    <script>
-        $(document).ready(function () {
-            let selectedApplicationId;
-
-            // Open modal on "Update Status" click
-            $('.update-status').on('click', function () {
-                selectedApplicationId = $(this).data('id'); // store application id
-                let currentStatus = $(this).closest('tr').find('span.badge').text().trim();
-                $('#currentStatusText').text(currentStatus);
-                $('#updateStatusModal').modal('show');
-            });
-
-            // Click on a status option
-            $('.status-option').on('click', function () {
-                let newStatus = $(this).data('status');
-                let statusLabel = newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
-
-                // SweetAlert confirmation
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: `Change status to "${statusLabel}"?`,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Yes, update it!',
-                    cancelButtonText: 'Cancel',
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Make AJAX call to update status
-                        $.ajax({
-                            url: '/applications/' + selectedApplicationId +
-                                '/update-status', // create route in web.php
-                            method: 'POST',
-                            data: {
-                                _token: '{{ csrf_token() }}',
-                                status: newStatus
-                            },
-                            success: function (response) {
-                                // Close modal
-                                $('#updateStatusModal').modal('hide');
-
-                                // Update badge in table
-                                let badge = $('tr').find(
-                                    `[data-id='${selectedApplicationId}']`).closest(
-                                        'tr').find('span.badge');
-                                let colors = {
-                                    'approved': ['#05956815', '#059568'],
-                                    'pending': ['#FFF7E6', '#FF9F43'],
-                                    'submitted': ['#FFF7E6', '#FF9F43'],
-                                    'rejected': ['#FFE5E5', '#EA5455']
-                                };
-                                let bg = colors[newStatus][0] ?? '#E7F3FF';
-                                let color = colors[newStatus][1] ?? '#0D6EFD';
-                                badge.text(statusLabel);
-                                badge.css({
-                                    'background': bg,
-                                    'color': color,
-                                    'border': `1px solid ${color}30`
-                                });
-
-                                // Show success alert and reload after user clicks OK
-                                Swal.fire(
-                                    'Updated!',
-                                    'Application status has been updated.',
-                                    'success'
-                                ).then(() => {
-                                    // Reload the page
-                                    location.reload();
-                                });
-                            },
-
-                            error: function (err) {
-                                Swal.fire(
-                                    'Error!',
-                                    'Failed to update status.',
-                                    'error'
-                                );
-                            }
-                        });
-                    }
-                });
-            });
-        });
-    </script>
     <script src="{{ asset('js/umsc-nikah-edit.js') }}?v={{ @filemtime(public_path('js/umsc-nikah-edit.js')) }}"></script>
     <link rel="stylesheet" href="{{ asset('css/umsc-nikah-preview.css') }}?v={{ @filemtime(public_path('css/umsc-nikah-preview.css')) }}">
     <script src="{{ asset('js/umsc-nikah-preview.js') }}?v={{ @filemtime(public_path('js/umsc-nikah-preview.js')) }}"></script>

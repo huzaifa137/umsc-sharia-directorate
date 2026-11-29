@@ -46,7 +46,6 @@ class RecordController extends Controller
         $isPending = $statusKey === $pendingKey;
         $isDone = in_array($statusKey, $def['status']['done'], true);
 
-        $canDecide = AccessControl::can("{$module}.approve");
         $canCertificate = $isDone && AccessControl::can('certificates.view') && !empty($def['certificate']);
         $canEdit = !empty($def['edit']) && AccessControl::can("{$module}.edit");
 
@@ -94,17 +93,8 @@ class RecordController extends Controller
                 'options' => $options,
                 'pending' => $isPending,
                 'done' => $isDone,
-                'offer' => collect($def['status']['offer'] ?? array_keys($options))
-                    ->reject(fn ($k) => $k === $statusKey)
-                    ->map(fn ($k) => [
-                        'value' => $k,
-                        'label' => $options[$k] ?? Str::headline($k),
-                        'tone' => in_array($k, $def['status']['done'], true) ? 'ok' : ($k === 'rejected' ? 'bad' : 'idle'),
-                    ])->values()->all(),
-                'endpoint' => url(str_replace('{id}', (string) $record->id, $def['status']['url'])),
             ],
             'can' => [
-                'decide' => $canDecide,
                 'certificate' => $canCertificate,
                 'edit' => $canEdit,
             ],

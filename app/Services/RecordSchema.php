@@ -82,7 +82,6 @@ class RecordSchema
             'dashboard' => 'nikah-dashboard',
             'certificate' => 'nikah',
             'status' => [
-                'url' => '/applications/{id}/update-status',
                 'options' => ['submitted' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'],
                 'done' => ['approved'],
             ],
@@ -156,7 +155,6 @@ class RecordSchema
             'certificate' => 'divorce',
             'edit' => 'divorce/{id}/edit',
             'status' => [
-                'url' => '/divorce-status-update/{id}',
                 'options' => ['submitted' => 'Pending', 'accomplished' => 'Accomplished', 'rejected' => 'Rejected'],
                 'done' => ['accomplished'],
             ],
@@ -235,7 +233,6 @@ class RecordSchema
             'edit' => 'inheritance/{id}/edit',
             'with' => ['properties', 'heirs', 'members', 'verification'],
             'status' => [
-                'url' => '/inheritance-status-update/{id}',
                 'options' => ['submitted' => 'Pending', 'accomplished' => 'Accomplished', 'rejected' => 'Rejected'],
                 'done' => ['accomplished'],
             ],
@@ -357,7 +354,6 @@ class RecordSchema
             'dashboard' => 'guardianship-dashboard',
             'certificate' => 'guardianship',
             'status' => [
-                'url' => '/guardianship-status-update/{id}',
                 'options' => ['submitted' => 'Pending', 'accomplished' => 'Approved', 'rejected' => 'Rejected'],
                 'done' => ['accomplished', 'active'],
             ],
@@ -473,7 +469,6 @@ class RecordSchema
             'certificate' => 'convert',
             'edit' => 'convert/{id}/edit',
             'status' => [
-                'url' => '/convert-status-update/{id}',
                 'options' => ['submitted' => 'Pending', 'accomplished' => 'Certified', 'rejected' => 'Rejected'],
                 'done' => ['accomplished'],
             ],

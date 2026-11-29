@@ -621,24 +621,6 @@ class ConsultancyController extends Controller
         return redirect()->route('consultancy.show', $consultancy->id)->with($ok ? 'success' : 'error', $message);
     }
 
-    /** Change status from the lists (JSON, used by the shared Change-Status modal). */
-    public function updateStatusJson(Request $request, $id): JsonResponse
-    {
-        $request->validate([
-            'status' => 'required|in:submitted,pending,under_review,reviewed,approved,rejected,accomplished',
-            'reason' => 'nullable|string|max:500',
-        ]);
-
-        $consultancy = $this->scoped($id);
-        $new = $request->input('status') === 'pending' ? 'submitted' : (string) $request->input('status');
-        [$ok, $message, $code] = $this->applyStatus($consultancy, $new, (string) $request->input('reason'));
-
-        return response()->json(
-            ['success' => $ok, 'message' => $message, 'status' => $consultancy->status],
-            $ok ? 200 : $code
-        );
-    }
-
     /**
      * The single place where a status changes, so the record page and the lists behave identically.
      *

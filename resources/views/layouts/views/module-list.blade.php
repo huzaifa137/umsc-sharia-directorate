@@ -2,9 +2,9 @@
     Shared application list for Nikah, Divorce, Inheritance, Converts, Guardianship and Consultancy ("status applications" pages).
     Needs: $module ('nikah'|'divorce'|'inheritance'|'convert'|'guardianship'|'consultancy'), $applications (paginator), $statusId (100 all, 0 pending,
            10 completed, -10 rejected), $counts (all/pending/done/rejected) and $q (search text).
-    The page that includes it must also include that module's *-actions-modals, shared-status-modal and
+    The page that includes it must also include that module's *-actions-modals and
     case-modal-styles partials: the row buttons below keep the classes those scripts listen for
-    (view-application, edit-application, update-status-btn, download-certificate, delete-application).
+    (view-application, edit-application, download-certificate, delete-application).
 --}}
 @php
     $cfg = [
@@ -156,6 +156,12 @@
                     </tr>
                 </thead>
                 <tbody>
+@php
+                        // Where each pending case stands in the approval chain (one query for the whole page).
+                        if ($module !== 'consultancy') {
+                            try { $applications->getCollection()->loadMissing('approvalRequest.currentStep'); } catch (\Throwable $e) { report($e); }
+                        }
+                    @endphp
                     @forelse ($applications as $application)
                         @php
                             $initial = fn ($t) => mb_strtoupper(mb_substr(trim((string) $t), 0, 1)) ?: '?';
@@ -266,7 +272,12 @@
                                 </div>
                             </td>
 
-                            <td><span class="ml-pill {{ $pill[0] }}">{{ $pill[1] }}</span></td>
+                            <td>
+                                <span class="ml-pill {{ $pill[0] }}">{{ $pill[1] }}</span>
+                                @if ($pill[0] === 's-pending' && $module !== 'consultancy' && ($stage = $application->approvalRequest?->currentStep?->name))
+                                    <small class="ml-stage" title="Current approval step"><i class="bx bx-git-branch"></i>{{ $stage }}</small>
+                                @endif
+                            </td>
 
                             <td>@include('layouts.views.list-actions')</td>
                         </tr>

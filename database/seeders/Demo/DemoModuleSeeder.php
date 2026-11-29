@@ -90,6 +90,7 @@ abstract class DemoModuleSeeder extends Seeder
         }
 
         foreach (array_chunk($ids, 500) as $chunk) {
+            $this->purgeApprovals($chunk);
             foreach ($this->childTables as $child => $foreignKey) {
                 if (Schema::hasTable($child)) {
                     DB::table($child)->whereIn($foreignKey, $chunk)->delete();
@@ -116,6 +117,27 @@ abstract class DemoModuleSeeder extends Seeder
         }
 
         return count($ids);
+    }
+
+    /** Removes the approval cases (steps and trail included) of the records that are about to be deleted. */
+    private function purgeApprovals(array $ids): void
+    {
+        $modules = app(\App\Services\Approvals\ModuleRegistry::class);
+
+        if (! $modules->has($this->module) || ! Schema::hasTable('approval_requests')) {
+            return;
+        }
+
+        $requestIds = DB::table('approval_requests')
+            ->where('approvable_type', $modules->get($this->module)['model'])
+            ->whereIn('approvable_id', $ids)
+            ->pluck('id')->all();
+
+        foreach (array_chunk($requestIds, 500) as $chunk) {
+            DB::table('approval_actions')->whereIn('request_id', $chunk)->delete();
+            DB::table('approval_request_steps')->whereIn('request_id', $chunk)->delete();
+            DB::table('approval_requests')->whereIn('id', $chunk)->delete();
+        }
     }
 
     // ----------------------------------------------------------------- insert

@@ -44,62 +44,6 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
     var print = root.querySelector('[data-rec-print]');
     if (print) print.addEventListener('click', function () { window.print(); });
 
-    /* ---- Status decision --------------------------------------------------------- */
-    var buttons = root.querySelectorAll('[data-rec-status]');
-    function lock(on) {
-        buttons.forEach(function (b) { b.disabled = on; });
-    }
-    buttons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var value = btn.dataset.recStatus;
-            var label = btn.dataset.label || value;
-            var danger = btn.classList.contains('rec-decide__btn--bad');
-
-            var ask = (window.UMSC && UMSC.confirm)
-                ? UMSC.confirm({
-                    title: 'Mark this record as ' + label.toLowerCase() + '?',
-                    text: UMSC_T('The change is recorded in the history of this record.'),
-                    confirmText: 'Mark as ' + label.toLowerCase(),
-                    cancelText: 'Cancel',
-                    danger: danger
-                })
-                : Promise.resolve(window.confirm('Mark this record as ' + label + '?'));
-
-            ask.then(function (ok) {
-                if (!ok) return;
-                lock(true);
-                fetch(root.dataset.endpoint, {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrf,
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: JSON.stringify({ status: value })
-                }).then(function (res) {
-                    return res.text().then(function (txt) {
-                        var data = {};
-                        try { data = JSON.parse(txt); } catch (err) { /* non-JSON: treat as failure below */ }
-                        return { ok: res.ok && data.success !== false, data: data };
-                    });
-                }).then(function (r) {
-                    if (r.ok) {
-                        toast('success', UMSC_T('Status updated'));
-                        window.setTimeout(function () { window.location.reload(); }, 600);
-                    } else {
-                        lock(false);
-                        toast('error', (r.data && r.data.message) || 'The status could not be changed.');
-                    }
-                }).catch(function () {
-                    lock(false);
-                    toast('error', UMSC_T('Network problem. Nothing was changed.'));
-                });
-            });
-        });
-    });
-
     /* ---- Section index follows the reader ------------------------------------------ */
     var links = Array.prototype.slice.call(root.querySelectorAll('[data-rec-nav]'));
     if (links.length && 'IntersectionObserver' in window) {

@@ -20,7 +20,6 @@
 <div class="container-xxl flex-grow-1 container-p-y rec"
      style="--mod: {{ $meta['color'] }}"
      id="rec"
-     data-endpoint="{{ $status['endpoint'] }}"
      data-reference="{{ $case['reference'] }}">
 
     <x-ui.hero :title="$title" :icon="$meta['icon']" :color="$meta['color']"
@@ -156,25 +155,6 @@
 
             @if ($approval)
                 @include('approvals.partials.panel', ['case' => $approval, 'showChain' => true, 'showTrail' => 4, 'showLink' => true])
-            @elseif ($can['decide'])
-                <section class="rec-panel">
-                    <h2 class="rec-panel__title">Decision</h2>
-                    @if ($status['pending'])
-                        <p class="rec-panel__text">
-                            This record is waiting for a decision{{ $case['waiting'] !== null && $case['waiting'] > 0 ? ', lodged ' . $case['waiting'] . ' ' . \Illuminate\Support\Str::plural('day', $case['waiting']) . ' ago' : '' }}.
-                        </p>
-                    @else
-                        <p class="rec-panel__text">Current status: <strong>{{ $status['label'] }}</strong>. You can change it if a decision needs correcting.</p>
-                    @endif
-                    <div class="rec-decide">
-                        @foreach ($status['offer'] as $o)
-                            <button type="button" class="rec-decide__btn rec-decide__btn--{{ $o['tone'] }}"
-                                    data-rec-status="{{ $o['value'] }}" data-label="{{ $o['label'] }}">
-                                {{ $o['label'] }}
-                            </button>
-                        @endforeach
-                    </div>
-                </section>
             @endif
 
             <section class="rec-panel">

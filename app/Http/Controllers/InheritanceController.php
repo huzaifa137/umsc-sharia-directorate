@@ -895,66 +895,6 @@ class InheritanceController extends Controller
     }
 
     /**
-     * Director decision: submitted -> accomplished (finalised) or rejected (reason required).
-     * Finalising is refused while the record is not ready to be relied on (see readinessProblems).
-     */
-    public function updateStatus(Request $request, $id): JsonResponse
-    {
-        $request->validate([
-            'status' => 'required|in:submitted,pending,accomplished,rejected',
-            'reason' => 'nullable|string|max:500',
-        ]);
-
-        $new = $request->status === 'pending' ? 'submitted' : $request->status;
-
-        if ($new === 'rejected' && strlen(trim((string) $request->reason)) < 5) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Please give a reason for rejecting this application (at least 5 characters).',
-            ], 422);
-        }
-
-        $application = AccessControl::scopeApplications(InheritanceApplication::with(['heirs', 'properties', 'members']))->findOrFail($id);
-        $old = $application->status;
-
-        // Under an approval workflow? Then this click is a chain action (or a pointer to the case page).
-        if ($bridged = \App\Services\Approvals\ApprovalBridge::handle('inheritance', $application, $new, $request->reason)) {
-            return $bridged;
-        }
-
-        if ($old !== $new) {
-            if ($new === 'accomplished' && ($problems = $this->readinessProblems($application))) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'This estate cannot be finalised yet: ' . implode(' ', $problems),
-                ], 422);
-            }
-
-            $application->forceFill([
-                'status' => $new,
-                'reviewed_by' => AccessControl::user()?->id,
-                'approved_at' => $new === 'accomplished' ? now() : null,
-                'rejected_at' => $new === 'rejected' ? now() : null,
-                'rejection_reason' => $new === 'rejected' ? trim((string) $request->reason) : null,
-            ])->save();
-
-            SearchIndex::where('module', 'inheritance')->where('reference_id', $application->id)->update(['status' => $new]);
-
-            Helper::auditTrail(
-                'inheritance.status_changed',
-                'inheritance',
-                (int) $application->id,
-                'success',
-                ['application_id' => $application->application_id, 'status' => $old],
-                ['status' => $new],
-                $new === 'rejected' ? 'Rejected. Reason: ' . trim((string) $request->reason) : null
-            );
-        }
-
-        return response()->json(['success' => true, 'status' => $application->status]);
-    }
-
-    /**
      * What stands between this record and being finalised. A finalised estate is relied on by banks,
      * land offices and courts, so an incomplete or contested record must not slip through.
      *

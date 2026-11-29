@@ -8,14 +8,21 @@ A dynamic, versioned, fully traceable approval chain for every service
 
     git apply approval-engine.patch
     php artisan migrate
-    php artisan approvals:install --inactive    # permissions + standard chains, switched OFF
-    # review each chain in  Approvals > Workflows, then switch it ON
-    php artisan approvals:backfill              # bring already-pending records into the chain
+    php artisan approvals:install --activate --backfill
+
+`--activate` switches the chains ON (also the ones an earlier `--inactive` install left OFF), `--backfill` brings every
+existing record into its chain: pending records start at the first step, records that were already approved or rejected
+become closed cases (nothing is re-decided; an administrator can still reopen them).
+Use `php artisan approvals:install --inactive` instead if you want to review each chain in Approvals > Workflows first.
+
+The old Pending / Approved / Rejected buttons and the "Update Status" dialog no longer exist: a record is decided only
+through its approval chain (record page, Approvals inbox, or the case page).
+
+Demo data: `php artisan db:seed --class=DemoDataSeeder` switches the chains on first, then puts every seeded record into
+its chain. `php artisan db:seed --class=ApprovalSeeder` does just the switching-on.
 
 Make sure the Laravel scheduler runs (`* * * * * php artisan schedule:run`): it
 escalates overdue steps hourly and verifies every trail nightly.
-
-Run `approvals:install` without `--inactive` to switch the chains on immediately.
 
 ## What officers see
 * **Approvals** (sidebar, live badge): Awaiting me / Sent back / Lodged by me / I decided / All in my area.
@@ -50,7 +57,7 @@ Acting on a case still requires the service's own `<module>.approve` permission.
 ## Adding another module
 1. Add it to `ModuleRegistry::MODULES`.
 2. Add `use HasApprovalWorkflow;` to its model.
-3. Call `ApprovalBridge::handle()` at the top of its status endpoint, and add the `officer_*` columns if missing.
+3. Add the `officer_*` columns if missing.
 4. `php artisan approvals:install`.
 
 ## Tests

@@ -101,6 +101,80 @@ class ApprovalEngine
         return $this->submit($record);
     }
 
+    /**
+     * Bring a record that was ALREADY decided (approved or rejected before the chain existed, or loaded by a
+     * seeder) into the approval system as a closed case. Nothing is re-decided and the record is not touched:
+     * the case simply exists, shows its outcome, and can be reopened by an administrator like any other.
+     */
+    public function adopt(Model $record): ?ApprovalRequest
+    {
+        $module = $this->modules->moduleOf($record);
+
+        if (!$module || ($existing = $this->requestFor($record))) {
+            return $existing ?? null;
+        }
+
+        $workflow = $this->workflowFor($module);
+        $status = strtolower((string) $record->status);
+        $outcome = $this->modules->isDone($module, $record) || $status === 'active' ? 'approved' : ($status === 'rejected' ? 'rejected' : null);
+
+        if (!$workflow || !$outcome) {
+            return null;
+        }
+
+        $version = $workflow->currentVersion;
+        $submitter = $record->created_by ? User::with('role')->find($record->created_by) : null;
+        $settings = $version->allSettings();
+        $decidedAt = $outcome === 'approved' ? ($record->approved_at ?? null) : ($record->rejected_at ?? null);
+        $decidedAt = $decidedAt ? Carbon::parse($decidedAt) : now();
+        $note = 'Decided before the approval chain was switched on.';
+
+        return DB::transaction(function () use ($record, $module, $workflow, $version, $submitter, $settings, $outcome, $decidedAt, $note) {
+            $request = ApprovalRequest::create([
+                'reference' => 'TMP-' . Str::random(18),
+                'workflow_id' => $workflow->id,
+                'version_id' => $version->id,
+                'module' => $module,
+                'approvable_type' => $record::class,
+                'approvable_id' => $record->getKey(),
+                'subject_reference' => $record->application_id ?? null,
+                'subject_title' => mb_substr($this->modules->title($module, $record), 0, 250),
+                'status' => $outcome,
+                'priority' => 'normal',
+                'cycle' => 1,
+                'requested_by' => $submitter?->id,
+                'officer_region' => $record->officer_region ?? null,
+                'officer_district' => $record->officer_district ?? null,
+                'officer_county' => $record->officer_county ?? null,
+                'resubmit_mode' => $settings['resubmit_mode'],
+                'allow_requester_cancel' => (bool) $settings['allow_requester_cancel'],
+                'allow_self_approval' => (bool) $settings['allow_self_approval'],
+                'separation_of_duties' => (bool) $settings['separation_of_duties'],
+                'submitted_at' => $record->created_at ?? $decidedAt,
+                'completed_at' => $decidedAt,
+                'completed_by' => $record->reviewed_by ?? null,
+                'outcome_reason' => $outcome === 'rejected' ? ($record->rejection_reason ?? null) : null,
+            ]);
+            $request->update(['reference' => sprintf('APR-%s-%06d', now()->format('Y'), $request->id)]);
+
+            $this->log($request, 'submitted', $submitter, ['to_status' => 'in_progress', 'comment' => $note, 'meta' => ['imported' => true]]);
+
+            foreach ($this->buildChain($record, $version, $submitter) as $row) {
+                $request->steps()->create(array_merge($row, [
+                    'status' => 'skipped',
+                    'skip_reason' => 'Decided before the approval chain was switched on',
+                    'completed_at' => $decidedAt,
+                ]));
+            }
+
+            $this->log($request, $outcome === 'approved' ? 'completed' : 'rejected', null, [
+                'from_status' => 'in_progress', 'to_status' => $outcome, 'comment' => $note, 'meta' => ['imported' => true],
+            ]);
+
+            return $request->fresh(['steps']);
+        });
+    }
+
     /* ==================================================================
      * Submit
      * ================================================================== */

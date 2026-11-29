@@ -485,56 +485,6 @@ class MasterController extends Controller
         );
     }
 
-    public function updateNikkahApplicationStatus(Request $request, $id)
-    {
-        $request->validate([
-            'status' => 'required|in:submitted,pending,approved,rejected',
-            'reason' => 'nullable|string|max:500',
-        ]);
-
-        // "Pending" is stored as 'submitted' everywhere else (lists, dashboard, counts).
-        $new = $request->status === 'pending' ? 'submitted' : $request->status;
-
-        if ($new === 'rejected' && strlen(trim((string) $request->reason)) < 5) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Please give a reason for rejecting this application (at least 5 characters).',
-            ], 422);
-        }
-
-        $application = AccessControl::scopeApplications(NikkahApplication::query())->findOrFail($id);
-        $old = $application->status;
-
-        // Under an approval workflow? Then this click is a chain action (or a pointer to the case page).
-        if ($bridged = \App\Services\Approvals\ApprovalBridge::handle('nikah', $application, $new, $request->reason)) {
-            return $bridged;
-        }
-
-        if ($old !== $new) {
-            $application->status = $new;
-            $application->reviewed_by = AccessControl::user()?->id;
-            // Keep the decision dates honest: only the current decision is dated.
-            $application->approved_at = $new === 'approved' ? now() : null;
-            $application->rejected_at = $new === 'rejected' ? now() : null;
-            $application->rejection_reason = $new === 'rejected' ? trim((string) $request->reason) : null;
-            $application->save();
-
-            SearchIndex::where('module', 'nikah')->where('reference_id', $application->id)->update(['status' => $new]);
-
-            Helper::auditTrail(
-                'nikah.status_changed',
-                'nikah',
-                (int) $application->id,
-                'success',
-                ['application_id' => $application->application_id, 'status' => $old],
-                ['status' => $new],
-                $new === 'rejected' ? 'Rejected. Reason: ' . trim((string) $request->reason) : null
-            );
-        }
-
-        return response()->json(['success' => true, 'status' => $application->status]);
-    }
-
     public function convertDashboard()
     {
         $dash = ModuleDashboardData::build('convert', request('period'));

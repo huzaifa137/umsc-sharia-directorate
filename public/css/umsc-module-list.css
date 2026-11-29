@@ -230,3 +230,24 @@
     .ml-stat, .ml-act, .ml-btn { transition: none; }
 }
 @media print { .ml-hero, .ml-bar, .ml-global, .ml-acts, .ml-foot { display: none !important; } }
+
+/* ---------- row actions v2: primary "Open" + quick icons + a labelled "more" menu ---------- */
+.ml-acts { gap: 6px; white-space: nowrap; }
+.ml-act.ml-act--primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; padding: 0 13px; font-size: 13px; font-weight: 700; color: #fff; background: #136a3b; border-color: #136a3b; }
+.ml-act.ml-act--primary i { font-size: 17px; }
+.ml-act.ml-act--primary:hover { color: #fff; background: #0d4a2c; border-color: #0d4a2c; }
+.ml-act--more { --c: #475569; }
+.ml-act[aria-expanded="true"] { background: #eef2f0; border-color: #d5ddd8; color: #14241b; }
+.ml-act:focus-visible, .ml-menu__item:focus-visible { outline: 2px solid #136a3b; outline-offset: 2px; }
+.ml-menu { position: relative; display: inline-block; }
+.ml-menu__list { position: fixed; z-index: 1080; min-width: 232px; padding: 6px; text-align: start; background: #fff; border: 1px solid #e1e6e3; border-radius: 12px; box-shadow: 0 18px 48px rgba(10, 30, 20, .18); }
+.ml-menu__list[hidden] { display: none; }
+.ml-menu__item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: none; font-size: 13.5px; font-weight: 600; line-height: 1.2; color: #14241b; text-align: start; text-decoration: none; cursor: pointer; }
+.ml-menu__item i { font-size: 18px; color: var(--c, #66756c); }
+.ml-menu__item:hover, .ml-menu__item:focus { background: #f3f6f4; color: #14241b; outline: none; }
+.ml-menu__item--danger, .ml-menu__item--danger i { color: #b42318; }
+.ml-menu__item--danger:hover, .ml-menu__item--danger:focus { background: #fdecea; color: #b42318; }
+.ml-menu__sep { height: 1px; margin: 6px 4px; background: #e1e6e3; }
+@media (max-width: 575px) { .ml-act.ml-act--primary span { display: none; } .ml-act.ml-act--primary { width: 34px; padding: 0; } }
+.ml-stage { display: flex; align-items: center; gap: 4px; margin-top: 5px; font-size: 12px; font-weight: 600; color: #66756c; }
+.ml-stage i { font-size: 14px; color: #7c3aed; }

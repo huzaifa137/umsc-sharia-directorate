@@ -93,7 +93,8 @@ document.addEventListener('DOMContentLoaded', function () {
         else { err.textContent = data.message || Object.values(data.errors || {})[0]?.[0] || 'Could not save.'; err.hidden = false; }
     });
     document.querySelectorAll('[data-revoke]').forEach(b => b.addEventListener('click', async () => {
-        if (!confirm('End this delegation now?')) return;
+        const sure = await UMSC.confirm({ title: 'End this delegation?', text: 'Approvals will stop going to your delegate straight away and come back to you.', confirmText: 'End delegation', danger: true });
+        if (!sure) return;
         const { ok, data } = await post(b.dataset.revoke);
         if (ok) done(data.message); else window.apToast?.(data.message || 'Could not end it.', true);
     }));

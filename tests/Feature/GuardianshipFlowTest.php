@@ -115,13 +115,13 @@ class GuardianshipFlowTest extends TestCase
         $this->assertStringContainsString('Updated reasons', $app->fresh()->motivation);
         $this->assertNotNull($app->fresh()->ward_photo_path);
 
-        // Approve, reject needs reason
-        $this->assertSame(422, $d->postJson("/guardianship-status-update/{$id}", ['status' => 'rejected'])->getStatusCode());
-        $this->assertTrue($d->postJson("/guardianship-status-update/{$id}", ['status' => 'accomplished'])->json('success'));
+        // Decisions now go through the approval chain; the module rules they apply are exercised here directly.
+        $modules = app(\App\Services\Approvals\ModuleRegistry::class);
+        $modules->applyApproved('guardianship', $app->fresh(), null);
         $this->assertNotNull($app->fresh()->approved_at);
-        $this->assertTrue($d->postJson("/guardianship-status-update/{$id}", ['status' => 'rejected', 'reason' => 'Documents do not match'])->json('success'));
+        $modules->applyRejected('guardianship', $app->fresh(), null, 'Documents do not match');
         $this->assertSame('Documents do not match', $app->fresh()->rejection_reason);
-        $d->postJson("/guardianship-status-update/{$id}", ['status' => 'accomplished']);
+        $modules->applyApproved('guardianship', $app->fresh(), null);
 
         $this->withExceptionHandling();
 
@@ -191,7 +191,7 @@ class GuardianshipFlowTest extends TestCase
         $this->assertNull(GuardianshipApplication::find($id)->expiry_date);
 
         // A fixed period starts the day it is approved.
-        $d->postJson("/guardianship-status-update/{$id}", ['status' => 'accomplished']);
+        app(\App\Services\Approvals\ModuleRegistry::class)->applyApproved('guardianship', GuardianshipApplication::find($id), null);
         $this->assertSame(now()->addMonths(24)->format('Y-m-d'), GuardianshipApplication::find($id)->expiry_date->format('Y-m-d'));
         $this->assertSame(200, $d->get("/guardianship/{$id}/edit")->getStatusCode());
         $this->assertSame(200, $d->get('/guardianship-status-applications/10')->getStatusCode());

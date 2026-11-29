@@ -85,9 +85,11 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
         sel = at; mark(); renderChain(); renderStepForm(); tab('step'); $('#f-name')?.select();
     }
     function move(i, d) { const j = i + d; if (j < 0 || j >= steps.length) return; [steps[i], steps[j]] = [steps[j], steps[i]]; sel = j; mark(); renderChain(); renderStepForm(); }
-    function remove(i) {
+    async function remove(i) {
         if (steps.length === 1) return toast('A chain needs at least one step.', true);
-        if (!confirm('Remove "' + steps[i].name + '"?')) return;
+        const sure = await UMSC.confirm({ title: 'Remove this step?', text: '"' + steps[i].name + '" is taken out of the chain. Nothing changes for cases until you publish.', confirmText: 'Remove step', danger: true });
+        if (!sure) return;
+        if (!steps[i]) return;
         steps.splice(i, 1); sel = Math.min(sel, steps.length - 1); mark(); renderChain(); renderStepForm();
     }
 
@@ -251,7 +253,8 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
     }
     $('#dz-save').addEventListener('click', () => save());
     $('#dz-discard').addEventListener('click', async () => {
-        if (!confirm(UMSC_T('Discard this draft and go back to the live version?'))) return;
+        const sure = await UMSC.confirm({ title: UMSC_T('Discard this draft?'), text: UMSC_T('Your unpublished changes are lost and the live version stays as it is.'), confirmText: UMSC_T('Discard draft'), danger: true });
+        if (!sure) return;
         const { ok } = await call(U.discard); if (ok) { dirty = false; try { sessionStorage.setItem('ap-toast', 'Draft discarded.'); } catch (e) {} location.reload(); }
     });
 

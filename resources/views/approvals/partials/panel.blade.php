@@ -5,7 +5,7 @@
     $closed = in_array($case['status'], ['approved', 'rejected', 'cancelled'], true);
     $lastReturn = collect($case['trail'])->firstWhere('action', 'returned');
 @endphp
-<div class="ap" data-ap-case>
+<div class="ap" data-ap-case id="approval">
     <script type="application/json">{!! json_encode($lite, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>
 
     <section class="ap-panel" aria-labelledby="ap-panel-title">

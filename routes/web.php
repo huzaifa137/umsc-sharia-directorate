@@ -116,7 +116,6 @@ Route::controller(MasterController::class)->group(function () {
         Route::delete('/nikah/{id}', 'deleteNikahApplication')->middleware('permission:nikah.delete');
 
         Route::post('/nikah/{id}/update', 'updateNikahApplication')->middleware('permission:nikah.edit');
-        Route::post('/applications/{id}/update-status', 'updateNikkahApplicationStatus')->middleware('permission:nikah.approve');
         Route::post('/save-submitted-nikkah-application', 'saveNikahApplication')->name('nikkah.save')->middleware('permission:nikah.create');
 
 
@@ -136,7 +135,6 @@ Route::controller(MasterController::class)->group(function () {
 
         Route::post('/save-submitted-divorce-application', [DivorceController::class, 'store'])->name('save.divorce.application')->middleware('permission:divorce.create');
         Route::post('/divorce/{id}/save', [DivorceController::class, 'update'])->whereNumber('id')->name('divorce.update')->middleware('permission:divorce.edit');
-        Route::post('/divorce-status-update/{id}', [DivorceController::class, 'updateStatus'])->name('divorce.status.update')->middleware('permission:divorce.approve');
 
         Route::get('divorce/{id}/details', 'showDivorceInformation')->middleware('permission:divorce.view');
 
@@ -155,7 +153,6 @@ Route::controller(MasterController::class)->group(function () {
         Route::post('/inheritance/calculate', [InheritanceController::class, 'calculate'])->name('inheritance.calculate')->middleware('permission:inheritance.view');
 
         Route::post('/save-inheritance-application', [InheritanceController::class, 'store'])->name('save.inheritance.application')->middleware('permission:inheritance.create');
-        Route::post('/inheritance-status-update/{id}', [InheritanceController::class, 'updateStatus'])->name('inheritance.status.update')->middleware('permission:inheritance.approve');
 
         Route::get('/inheritance/{id}/edit', [InheritanceController::class, 'edit'])->whereNumber('id')->name('inheritance.edit.applications')->middleware('permission:inheritance.edit');
         Route::post('/inheritance/{id}/save', [InheritanceController::class, 'update'])->whereNumber('id')->name('inheritance.update')->middleware('permission:inheritance.edit');
@@ -174,7 +171,6 @@ Route::controller(MasterController::class)->group(function () {
         Route::get('/guardianship/check-duplicate', [GuardianshipController::class, 'checkDuplicate'])->name('guardianship.check-duplicate')->middleware('permission:guardianship.create');
 
         Route::post('/save-guardianship-application', [GuardianshipController::class, 'store'])->name('save.guardianship.application')->middleware('permission:guardianship.create');
-        Route::post('/guardianship-status-update/{id}', [GuardianshipController::class, 'updateStatus'])->name('guardianship.status.update')->middleware('permission:guardianship.approve');
 
         Route::get('/guardianship/{id}/edit', [GuardianshipController::class, 'edit'])->whereNumber('id')->name('guardianship.edit.applications')->middleware('permission:guardianship.edit');
         Route::post('/guardianship/{id}/save', [GuardianshipController::class, 'update'])->whereNumber('id')->name('guardianship.update')->middleware('permission:guardianship.edit');
@@ -191,14 +187,12 @@ Route::controller(MasterController::class)->group(function () {
         Route::get('/convert/{id}/edit', [ConvertController::class, 'edit'])->whereNumber('id')->name('convert.edit.applications')->middleware('permission:convert.edit');
         Route::post('/convert/{id}/save', [ConvertController::class, 'update'])->whereNumber('id')->name('convert.update')->middleware('permission:convert.edit');
         Route::get('/convert/{id}/details', [ConvertController::class, 'details'])->whereNumber('id')->name('convert.details')->middleware('permission:convert.view');
-        Route::post('/convert-status-update/{id}', [ConvertController::class, 'updateStatus'])->whereNumber('id')->name('convert.status.update')->middleware('permission:convert.approve');
         // "Delete" = recycle bin (reason required); the bin itself is further down with the other services' bins.
         Route::delete('/convert/{id}', [ConvertController::class, 'destroy'])->whereNumber('id')->name('convert.destroy')->middleware('permission:convert.delete');
 
         // Consultancy list and list-side status change (the rest of its routes are in the consultancy group further down)
 
         Route::get('/consultancy-status-applications/{statusId}', 'consultancyStatusApplications')->name('consultancy.status.applications')->middleware('permission:consultancy.view');
-        Route::post('/consultancy-status-update/{id}', [ConsultancyController::class, 'updateStatusJson'])->whereNumber('id')->name('consultancy.status.update')->middleware('permission:consultancy.review');
 
         // Users Routes
 

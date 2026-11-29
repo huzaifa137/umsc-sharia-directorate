@@ -4,7 +4,9 @@
    Arabic (RTL) flips by itself. Uses the tokens from umsc-ui.css.
    ========================================================================== */
 
-.ap, .dz {
+.ap, .dz, .ap-dialog {
+    /* .ap-dialog is listed because a <dialog> opened with showModal() sits outside .ap / .dz in the DOM:
+       without the tokens here its buttons lost their green fill and showed white text on a white card. */
     --ap-ok: var(--ok, #136a3b);     --ap-ok-bg: var(--ok-bg, #e7f3ec);
     --ap-warn: var(--warn, #8a6100); --ap-warn-bg: var(--warn-bg, #faf1d6);
     --ap-bad: var(--bad, #a8322a);   --ap-bad-bg: var(--bad-bg, #fbe9e7);
@@ -40,8 +42,9 @@
 .ap-btn:active { transform: translateY(1px); }
 .ap-btn i { font-size: 1.1rem; }
 .ap-btn[disabled] { opacity: .55; cursor: not-allowed; }
-.ap-btn--ok { background: var(--ap-green); border-color: var(--ap-green); color: #fff; }
-.ap-btn--ok:hover { background: var(--green-800, #0d4a2c); border-color: var(--green-800, #0d4a2c); color: #fff; }
+.ap-btn--ok { background: var(--ap-green, #136a3b); border-color: var(--ap-green, #136a3b); color: #fff; }
+.ap-btn--ok:hover, .ap-btn--ok:focus-visible { background: var(--green-800, #0d4a2c); border-color: var(--green-800, #0d4a2c); color: #fff; }
+.ap-btn--ok[disabled] { background: var(--ap-green, #136a3b); border-color: var(--ap-green, #136a3b); color: #fff; }
 .ap-btn--warn { color: var(--ap-warn); border-color: #e4d08f; background: #fffdf4; }
 .ap-btn--warn:hover { background: var(--ap-warn-bg); border-color: var(--ap-warn); color: var(--ap-warn); }
 .ap-btn--bad { color: var(--ap-bad); border-color: #e3bdb8; }

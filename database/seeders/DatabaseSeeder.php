@@ -40,5 +40,8 @@ class DatabaseSeeder extends Seeder
                 'must_change_password' => true,
             ]
         );
+
+        // The approval chain is how records are decided: switch it on for every service.
+        $this->call(ApprovalSeeder::class);
     }
 }

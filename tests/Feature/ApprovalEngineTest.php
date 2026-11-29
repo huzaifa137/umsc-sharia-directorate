@@ -92,6 +92,28 @@ class ApprovalEngineTest extends TestCase
         $this->assertTrue($this->engine->verifyChain($req)['valid']);
     }
 
+    public function test_decided_records_are_adopted_as_closed_cases(): void
+    {
+        $by = $this->u['imaam'];
+        $rec = NikkahApplication::create([
+            'application_id' => 'NK-' . uniqid(), 'status' => 'approved', 'approved_at' => now()->subDays(3),
+            'groom_given_name' => 'A', 'groom_surname' => 'B', 'bride_given_name' => 'C', 'bride_surname' => 'D',
+            'created_by' => $by->id, 'officer_region' => $by->region, 'officer_district' => $by->district, 'officer_county' => $by->county,
+        ]);
+        $this->assertNull($this->engine->requestFor($rec));
+
+        $req = $this->engine->adopt($rec->fresh());
+
+        $this->assertSame('approved', $req->status);
+        $this->assertSame('approved', $rec->fresh()->status);
+        $this->assertSame($req->id, $this->engine->adopt($rec->fresh())->id);
+        $this->assertTrue($this->engine->verifyChain($req)['valid']);
+
+        $req = $this->engine->reopen($req, $this->u['director'], 'Corrected after a complaint from the family');
+        $this->assertSame('in_progress', $req->status);
+        $this->assertSame('submitted', $rec->fresh()->status);
+    }
+
     public function test_wrong_jurisdiction_and_wrong_role_are_refused(): void
     {
         $req = $this->request($this->record());
