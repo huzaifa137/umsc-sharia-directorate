@@ -43,6 +43,29 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
     fitBody();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBody);
 
+
+    // Certificate of Marriage: long names and a long statement shrink a little instead of overflowing.
+    function fitNikah() {
+        var scale = sheet.offsetWidth / 1491;
+        [].forEach.call(sheet.querySelectorAll('[data-fit-width]'), function (el) {
+            var limit = parseFloat(el.getAttribute('data-fit-width')) * scale;
+            el.style.fontSize = '';
+            var base = parseFloat(window.getComputedStyle(el).fontSize), f = 1;
+            var widest = function () { return Math.max.apply(null, [].map.call(el.children, function (c) { return c.offsetWidth; }).concat([0])); };
+            while (widest() > limit && f > 0.55) { f -= 0.03; el.style.fontSize = (base * f) + 'px'; }
+        });
+        var st = sheet.querySelector('.nk-statement');
+        if (st) {
+            st.style.fontSize = '';
+            var sb = parseFloat(window.getComputedStyle(st).fontSize), sf = 1;
+            while (st.scrollHeight - st.clientHeight > 1 && sf > 0.62) { sf -= 0.03; st.style.fontSize = (sb * sf) + 'px'; }
+        }
+    }
+    if (sheet.classList.contains('certificate--nikah')) {
+        fitNikah();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNikah);
+    }
+
     // QR code for the public verification page
     var qr = document.getElementById('qr');
     if (qr && window.QRCode) {
