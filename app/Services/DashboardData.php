@@ -67,7 +67,7 @@ class DashboardData
         'consultancy' => [
             'model' => ConsultancyApplication::class, 'label' => 'Consultancy', 'icon' => 'bx-conversation',
             'pending' => ['submitted', 'under_review', 'reviewed'], 'done' => ['approved', 'accomplished'], 'rejected' => ['rejected'],
-            'dashboard' => 'consultancy/dashboard', 'create' => 'consultancy/create', 'list' => 'consultancy',
+            'dashboard' => 'consultancy/dashboard', 'create' => 'consultancy/create', 'list' => 'consultancy-status-applications/100',
             'color' => '#5d6b62',
         ],
     ];

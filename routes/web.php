@@ -9,6 +9,7 @@ use App\Http\Controllers\FatwaAdminController;
 use App\Http\Controllers\BulkImportController;
 
 use App\Http\Controllers\ConsultancyController;
+use App\Http\Controllers\ConsultancyRecycleBinController;
 use App\Http\Controllers\RecordController;
 use App\Http\Controllers\NikahRecycleBinController;
 use App\Http\Controllers\DivorceController;
@@ -213,6 +214,11 @@ Route::controller(MasterController::class)->group(function () {
         // "Delete" = recycle bin (reason required); the bin itself is further down with the other services' bins.
         Route::delete('/convert/{id}', [ConvertController::class, 'destroy'])->whereNumber('id')->name('convert.destroy')->middleware('permission:convert.delete');
 
+        // Consultancy list and list-side status change (the rest of its routes are in the consultancy group further down)
+
+        Route::get('/consultancy-status-applications/{statusId}', 'consultancyStatusApplications')->name('consultancy.status.applications')->middleware('permission:consultancy.view');
+        Route::post('/consultancy-status-update/{id}', [ConsultancyController::class, 'updateStatusJson'])->whereNumber('id')->name('consultancy.status.update')->middleware('permission:consultancy.review');
+
         // Users Routes
 
         Route::get('users-dashboard', 'usersDashboard')->name('users.dashboard')->middleware('permission:users.view');
@@ -341,7 +347,7 @@ Route::middleware(['AdminAuth'])->group(function () {
         ->name('records.show');
 });
 
-// One recycle bin for Nikah, Divorce, Inheritance, Converts and Guardianship: the officer switches category on the page.
+// One recycle bin for Nikah, Divorce, Inheritance, Converts, Guardianship and Consultancy: the officer switches category on the page.
 // Which categories appear depends on their <service>.delete permissions (checked in the controller).
 Route::middleware(['AdminAuth'])->group(function () {
     Route::get('/recycle-bin', [\App\Http\Controllers\RecycleBinController::class, 'index'])->name('recycle-bin');
@@ -406,20 +412,35 @@ Route::get('/test1', function () {
 });
 
 
-// Consultancy Routes - make sure all these exist
+// Consultancy Routes (same shape as Guardianship: wizard form, quick-view JSON, review / sign workflow, recycle bin)
 Route::prefix('consultancy')->middleware(['AdminAuth', 'permission:consultancy.view'])->group(function () {
     Route::get('/', [ConsultancyController::class, 'index'])->name('consultancy.index');
     Route::get('/dashboard', [ConsultancyController::class, 'dashboard'])->name('consultancy.dashboard');
     Route::get('/create', [ConsultancyController::class, 'create'])->name('consultancy.create')->middleware('permission:consultancy.create');
+    Route::get('/check-duplicate', [ConsultancyController::class, 'checkDuplicate'])->name('consultancy.check-duplicate')->middleware('permission:consultancy.create');
     Route::post('/', [ConsultancyController::class, 'store'])->name('consultancy.store')->middleware('permission:consultancy.create');
-    Route::get('/{consultancy}', [ConsultancyController::class, 'show'])->name('consultancy.show');
-    Route::get('/{consultancy}/edit', [ConsultancyController::class, 'edit'])->name('consultancy.edit')->middleware('permission:consultancy.edit');
-    Route::put('/{consultancy}', [ConsultancyController::class, 'update'])->name('consultancy.update')->middleware('permission:consultancy.edit');
-    Route::delete('/{consultancy}', [ConsultancyController::class, 'destroy'])->name('consultancy.destroy')->middleware('permission:consultancy.delete');
-    Route::post('/{consultancy}/review', [ConsultancyController::class, 'review'])->name('consultancy.review')->middleware('permission:consultancy.review');
-    Route::post('/{consultancy}/sign', [ConsultancyController::class, 'sign'])->name('consultancy.sign')->middleware('permission:consultancy.sign');
-    Route::post('/{consultancy}/reject', [ConsultancyController::class, 'reject'])->name('consultancy.reject')->middleware('permission:consultancy.review');
-    Route::post('/{consultancy}/status', [ConsultancyController::class, 'updateStatus'])->name('consultancy.status')->middleware('permission:consultancy.review');
-    Route::get('/{consultancy}/print', [ConsultancyController::class, 'printCertificate'])->name('consultancy.print');
-    Route::get('/{consultancy}/data', [ConsultancyController::class, 'getData'])->name('consultancy.data');
+
+    Route::get('/{id}', [ConsultancyController::class, 'show'])->whereNumber('id')->name('consultancy.show');
+    Route::get('/{id}/edit', [ConsultancyController::class, 'edit'])->whereNumber('id')->name('consultancy.edit')->middleware('permission:consultancy.edit');
+    Route::post('/{id}/save', [ConsultancyController::class, 'update'])->whereNumber('id')->name('consultancy.update')->middleware('permission:consultancy.edit');
+    Route::get('/{id}/details', [ConsultancyController::class, 'details'])->whereNumber('id')->name('consultancy.details');
+    Route::get('/{id}/print', [ConsultancyController::class, 'printCertificate'])->whereNumber('id')->name('consultancy.print');
+
+    // "Delete" = recycle bin (reason required); the bin itself is the shared one (see /recycle-bin).
+    Route::delete('/{id}', [ConsultancyController::class, 'destroy'])->whereNumber('id')->name('consultancy.destroy')->middleware('permission:consultancy.delete');
+
+    Route::post('/{id}/review', [ConsultancyController::class, 'review'])->whereNumber('id')->name('consultancy.review')->middleware('permission:consultancy.review');
+    Route::post('/{id}/sign', [ConsultancyController::class, 'sign'])->whereNumber('id')->name('consultancy.sign')->middleware('permission:consultancy.sign');
+    Route::post('/{id}/reject', [ConsultancyController::class, 'reject'])->whereNumber('id')->name('consultancy.reject')->middleware('permission:consultancy.review');
+    Route::post('/{id}/status', [ConsultancyController::class, 'updateStatus'])->whereNumber('id')->name('consultancy.status')->middleware('permission:consultancy.review');
+});
+
+// Consultancy recycle bin: delete is reversible for 30 days, purge is permanent (Director only).
+Route::middleware(['AdminAuth'])->group(function () {
+    Route::get('/consultancy-recycle-bin', fn () => redirect()->route('recycle-bin', ['category' => 'consultancy']))
+        ->middleware('permission:consultancy.delete')->name('consultancy.recycle-bin');
+    Route::post('/consultancy/{id}/restore', [ConsultancyRecycleBinController::class, 'restore'])
+        ->whereNumber('id')->middleware('permission:consultancy.delete')->name('consultancy.restore');
+    Route::delete('/consultancy/{id}/purge', [ConsultancyRecycleBinController::class, 'purge'])
+        ->whereNumber('id')->middleware('permission:consultancy.delete')->name('consultancy.purge');
 });

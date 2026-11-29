@@ -32,6 +32,16 @@ class RolesAndPermissionsSeeder extends Seeder
             $permissions[] = ['name' => "Delete {$label} Applications", 'slug' => "{$slug}.delete", 'module' => $label, 'action' => 'delete'];
         }
 
+        // Consultancy has its own workflow (review, then the Director signs), so it does not use the generic five.
+        $permissions = array_merge($permissions, [
+            ['name' => 'View Consultancy Requests', 'slug' => 'consultancy.view', 'module' => 'Consultancy', 'action' => 'view'],
+            ['name' => 'Register New Consultation', 'slug' => 'consultancy.create', 'module' => 'Consultancy', 'action' => 'create'],
+            ['name' => 'Edit Consultancy Requests', 'slug' => 'consultancy.edit', 'module' => 'Consultancy', 'action' => 'edit'],
+            ['name' => 'Review Consultancy and Write Guidance', 'slug' => 'consultancy.review', 'module' => 'Consultancy', 'action' => 'review'],
+            ['name' => 'Sign Consultancy Guidance', 'slug' => 'consultancy.sign', 'module' => 'Consultancy', 'action' => 'sign'],
+            ['name' => 'Delete Consultancy Requests', 'slug' => 'consultancy.delete', 'module' => 'Consultancy', 'action' => 'delete'],
+        ]);
+
         $permissions = array_merge($permissions, [
             ['name' => 'View User Accounts', 'slug' => 'users.view', 'module' => 'User Management', 'action' => 'view'],
             ['name' => 'Create User Accounts', 'slug' => 'users.create', 'module' => 'User Management', 'action' => 'create'],
@@ -98,6 +108,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $imaamPermissions = collect($caseModuleSlugs)
             ->flatMap(fn ($m) => ["{$m}.view", "{$m}.create", "{$m}.edit"])
+            ->merge(['consultancy.view', 'consultancy.create', 'consultancy.edit'])
             ->merge(['chat.view', 'chat.create'])
             ->all();
 
@@ -120,6 +131,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $countySheikhPermissions = collect($caseModuleSlugs)
             ->flatMap(fn ($m) => ["{$m}.view", "{$m}.create", "{$m}.edit", "{$m}.approve"])
+            ->merge(['consultancy.view', 'consultancy.create', 'consultancy.edit', 'consultancy.review'])
             ->merge(['users.view', 'chat.view', 'chat.create'])
             ->all();
 
@@ -145,6 +157,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $districtKhadhiPermissions = collect($caseModuleSlugs)
             ->flatMap(fn ($m) => ["{$m}.view", "{$m}.create", "{$m}.edit", "{$m}.approve", "{$m}.delete"])
+            ->merge(['consultancy.view', 'consultancy.create', 'consultancy.edit', 'consultancy.review', 'consultancy.delete'])
             ->merge([
                 'users.view', 'users.create', 'users.edit', 'users.suspend', 'users.ban',
                 'activity_logs.view', 'chat.view', 'chat.create',
@@ -173,6 +186,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $regionalAssistantPermissions = collect($caseModuleSlugs)
             ->flatMap(fn ($m) => ["{$m}.view", "{$m}.create", "{$m}.edit", "{$m}.approve", "{$m}.delete"])
+            ->merge(['consultancy.view', 'consultancy.create', 'consultancy.edit', 'consultancy.review', 'consultancy.delete'])
             ->merge([
                 'users.view', 'users.create', 'users.edit', 'users.suspend', 'users.ban',
                 'activity_logs.view', 'chat.view', 'chat.create',

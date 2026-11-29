@@ -43,7 +43,7 @@ class ReportController extends Controller
                 'icon' => $meta['icon'],
                 'total' => array_sum($byStatus),
                 'month' => (int) end($trend),
-                'pending' => (int) (($byStatus['submitted'] ?? 0) + ($byStatus['pending'] ?? 0)),
+                'pending' => (int) (($byStatus['submitted'] ?? 0) + ($byStatus['pending'] ?? 0) + ($byStatus['under_review'] ?? 0) + ($byStatus['reviewed'] ?? 0)),
                 'statuses' => collect($byStatus)->map(fn ($n, $status) => [
                     'label' => $definition['statusOptions'][$status] ?? ucfirst((string) $status),
                     'status' => $status,

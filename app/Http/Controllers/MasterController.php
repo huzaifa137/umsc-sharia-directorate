@@ -17,6 +17,7 @@ use App\Http\Controllers\Helper;
 use Webpatser\Countries\Countries;
 use App\Models\NikkahApplication;
 use App\Models\ConvertApplication;
+use App\Models\ConsultancyApplication;
 use App\Models\GuardianshipApplication;
 use App\Models\InheritanceApplication;
 use Illuminate\Support\Facades\Session;
@@ -580,10 +581,10 @@ class MasterController extends Controller
      *   $searchable  columns the ?q= box looks in (every word typed must match at least one of them)
      * Everything is limited to the officer's own area by AccessControl::scopeApplications().
      */
-    private function moduleApplicationList(Request $request, int $statusId, string $model, string $module, string|array $doneStatus, array $searchable)
+    private function moduleApplicationList(Request $request, int $statusId, string $model, string $module, string|array $doneStatus, array $searchable, array $pendingStatuses = ['submitted'])
     {
         $done = (array) $doneStatus;
-        $stored = [0 => ['submitted'], 10 => $done, -10 => ['rejected']];
+        $stored = [0 => $pendingStatuses, 10 => $done, -10 => ['rejected']];
         abort_unless($statusId === 100 || isset($stored[$statusId]), 404);
 
         $base = AccessControl::scopeApplications($model::query());
@@ -596,7 +597,7 @@ class MasterController extends Controller
 
         $counts = [
             'all' => (int) $byStatus->sum(),
-            'pending' => (int) ($byStatus['submitted'] ?? 0),
+            'pending' => (int) collect($pendingStatuses)->sum(fn ($st) => (int) ($byStatus[$st] ?? 0)),
             'done' => (int) collect($done)->sum(fn ($s) => (int) ($byStatus[$s] ?? 0)),
             'rejected' => (int) ($byStatus['rejected'] ?? 0),
         ];
@@ -624,6 +625,20 @@ class MasterController extends Controller
         $folder = $module === 'convert' ? 'converts' : $module;
 
         return view($folder . '.status-applications', compact('applications', 'statusId', 'counts', 'q', 'module'));
+    }
+
+    /** Consultancy: "pending" covers every open stage (submitted, under review, reviewed); "done" is approved or completed. */
+    public function consultancyStatusApplications(Request $request, $statusId)
+    {
+        return $this->moduleApplicationList(
+            $request,
+            (int) $statusId,
+            ConsultancyApplication::class,
+            'consultancy',
+            ['approved', 'accomplished'],
+            ['application_id', 'applicant_name', 'applicant_phone', 'applicant_email', 'subject', 'on_behalf_name', 'applicant_district', 'mosque_name'],
+            ConsultancyApplication::OPEN_STATUSES
+        );
     }
 
     public function guardianshipStatusApplications(Request $request, $statusId)

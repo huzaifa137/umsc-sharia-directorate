@@ -1,7 +1,7 @@
 {{--
-    Registry dashboard shared by Nikah, Divorce, Inheritance, Converts and Guardianship.
+    Registry dashboard shared by Nikah, Divorce, Inheritance, Converts, Guardianship and Consultancy.
     Needs $dash = App\Services\ModuleDashboardData::build($module, request('period')), so every number
-    stays role-scoped exactly as before. One green & gold design for all four, each hero with its own Islamic motif.
+    stays role-scoped exactly as before. One green & gold design for all six, each hero with its own Islamic motif.
 
     Page order: hero -> registration journey -> action required -> figures ribbon
                 -> 12-column grid (each row stretches to one height) -> latest records.
@@ -51,6 +51,13 @@
             'first' => 'Filed', 'create' => 'New application', 'feed' => 'Latest applications',
             'activity' => 'Case activity', 'activity_sub' => 'Applications filed and guardians approved',
             'insights' => 'The wards and their guardians', 'empty' => 'No applications yet. Filed guardianship cases will appear here.',
+        ],
+        'consultancy' => [
+            'accent' => '#136a3b', 'icon' => 'bx-conversation', 'title' => 'Consultancy Registry',
+            'eyebrow' => 'Directorate of Sharia', 'eyebrow2' => 'Guidance & Opinions',
+            'first' => 'Requested', 'create' => 'New consultation', 'feed' => 'Latest requests',
+            'activity' => 'Request activity', 'activity_sub' => 'Requests lodged and guidance issued',
+            'insights' => 'What people ask, and who asks', 'empty' => 'No requests yet. Consultation requests will appear here.',
         ],
     ][$m];
 
@@ -115,6 +122,10 @@
         $rl = $k['religions'] ?? null;
         $cells[] = ['lb' => 'Former backgrounds', 'icon' => 'bx-world', 'value' => $rl['value'] ?? 0, 'dec' => 0, 'suffix' => null, 'sub' => $rl['sub'] ?? 'Distinct backgrounds', 'delta' => null];
         $cells[] = $longest;
+    } elseif ($m === 'consultancy') {
+        $sg = $k['signed'] ?? null; $ug = $k['urgent'] ?? null;
+        $cells[] = ['lb' => 'Signed guidance', 'icon' => 'bx-edit', 'value' => $sg['value'] ?? 0, 'dec' => 0, 'suffix' => null, 'sub' => $sg['sub'] ?? '', 'delta' => null];
+        $cells[] = ['lb' => 'Urgent and open', 'icon' => 'bx-alarm-exclamation', 'value' => $ug['value'] ?? 0, 'dec' => 0, 'suffix' => null, 'sub' => $ug['sub'] ?? '', 'delta' => null];
     } else {
         $cells[] = ['lb' => 'Approval rate', 'icon' => 'bx-trending-up', 'value' => $d['approval'], 'dec' => 0, 'suffix' => '%', 'sub' => 'Of decided records', 'delta' => null];
         $cells[] = $longest;
@@ -155,6 +166,18 @@
                     <path d="M190 78L196 92L211 93L200 103L203 118L190 110L177 118L180 103L169 93L184 92Z" />
                     <path class="thin" d="M160 8V22M160 178V192M68 100H82M238 100H252M95 35L105 45M215 155L225 165M225 35L215 45M105 155L95 165" />
                     <circle class="solid" cx="160" cy="100" r="3.2" />
+                </g>
+            </svg>
+        @elseif ($m === 'consultancy')
+            {{-- Consultancy: an open book under a ring of light, guidance sought and given --}}
+            <svg class="rg-hero__art" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+                <g transform="translate(160 100) scale(.9) translate(-160 -100)">
+                    <circle class="thin dash" cx="160" cy="100" r="92" />
+                    <path d="M160 62C140 48 108 46 82 54V146C108 138 140 140 160 154C180 140 212 138 238 146V54C212 46 180 48 160 62Z" />
+                    <path class="thin" d="M160 62V154" />
+                    <path class="thin" d="M98 76C116 72 134 74 148 82M98 94C116 90 134 92 148 100M98 112C116 108 134 110 148 118M172 82C186 74 204 72 222 76M172 100C186 92 204 90 222 94M172 118C186 110 204 108 222 112" />
+                    <path class="thin" d="M160 10V26M126 20L134 32M194 20L186 32" />
+                    <circle class="solid" cx="160" cy="40" r="3.4" />
                 </g>
             </svg>
         @elseif ($m === 'guardianship')

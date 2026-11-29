@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ConsultancyApplication;
 use App\Models\ConvertApplication;
 use App\Models\DivorceApplication;
 use App\Models\GuardianshipApplication;
@@ -25,6 +26,7 @@ class ReportDefinitions
             'inheritance' => 'Inheritance',
             'guardianship' => 'Guardianship',
             'convert' => 'Converts',
+            'consultancy' => 'Consultancy',
         ];
     }
 
@@ -42,6 +44,8 @@ class ReportDefinitions
                 'search' => ['application_id', 'ward_name', 'guardian_name']],
             'convert' => ['color' => '#be185d', 'icon' => 'bx-refresh', 'dashboard' => 'convert-dashboard',
                 'search' => ['application_id', 'former_names', 'new_names']],
+            'consultancy' => ['color' => '#5d6b62', 'icon' => 'bx-conversation', 'dashboard' => 'consultancy/dashboard',
+                'search' => ['application_id', 'applicant_name', 'subject', 'applicant_phone']],
             default => ['color' => '#136a3b', 'icon' => 'bx-bar-chart-alt-2', 'dashboard' => 'user-dashboard', 'search' => ['application_id']],
         };
     }
@@ -168,6 +172,36 @@ class ReportDefinitions
                     'former_religion' => $a->former_religion ?? '-',
                     'district' => $a->officer_district ?? '-',
                     'status' => ucfirst($a->status ?? '-'),
+                    'date' => optional($a->created_at)->format('d M Y') ?? '-',
+                ],
+            ],
+
+            'consultancy' => [
+                'title' => 'Consultancy Requests Report',
+                'permission' => 'consultancy.view',
+                'model' => ConsultancyApplication::class,
+                'statusOptions' => [
+                    'submitted' => 'Submitted', 'under_review' => 'Under review', 'reviewed' => 'Reviewed',
+                    'approved' => 'Approved', 'accomplished' => 'Completed', 'rejected' => 'Rejected',
+                ],
+                'columns' => [
+                    ['key' => 'application_id', 'label' => 'Application ID', 'weight' => 1.2],
+                    ['key' => 'applicant', 'label' => 'Applicant', 'weight' => 1.3],
+                    ['key' => 'type', 'label' => 'Type', 'weight' => 1.1],
+                    ['key' => 'subject', 'label' => 'Subject', 'weight' => 1.8],
+                    ['key' => 'urgency', 'label' => 'Urgency', 'weight' => 0.8],
+                    ['key' => 'district', 'label' => 'District', 'weight' => 1.0],
+                    ['key' => 'status', 'label' => 'Status', 'weight' => 0.9],
+                    ['key' => 'date', 'label' => 'Date', 'weight' => 0.9],
+                ],
+                'map' => fn ($a) => [
+                    'application_id' => $a->application_id,
+                    'applicant' => $a->applicant_name ?? '-',
+                    'type' => $a->consultation_type_label ?: '-',
+                    'subject' => \Illuminate\Support\Str::limit((string) ($a->subject ?? ''), 80) ?: '-',
+                    'urgency' => ucfirst((string) ($a->urgency ?: 'normal')),
+                    'district' => $a->applicant_district ?: ($a->officer_district ?? '-'),
+                    'status' => $a->status_label ?: '-',
                     'date' => optional($a->created_at)->format('d M Y') ?? '-',
                 ],
             ],

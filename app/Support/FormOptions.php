@@ -456,4 +456,84 @@ class FormOptions
             'rejected' => 'Rejected',
         ];
     }
+
+    /* ---------------------------------------------------------------------
+     * Consultancy register
+     * Keys are what is stored; consultationTypes() matches the original ENUM,
+     * so existing records keep displaying correctly.
+     * ------------------------------------------------------------------- */
+
+    public static function consultationTypes(): array
+    {
+        return [
+            'business' => 'Business & Commerce',
+            'family' => 'Family Matters',
+            'financial' => 'Financial & Banking',
+            'property' => 'Property & Real Estate',
+            'employment' => 'Employment & Labour',
+            'educational' => 'Educational',
+            'health' => 'Health & Medical',
+            'social' => 'Social Issues',
+            'religious' => 'Religious Matters',
+            'other' => 'Other',
+        ];
+    }
+
+    /** Icon for each consultation type on the card picker and the lists. */
+    public static function consultationTypeIcons(): array
+    {
+        return [
+            'business' => 'bx-store', 'family' => 'bx-home-heart', 'financial' => 'bx-wallet', 'property' => 'bx-buildings',
+            'employment' => 'bx-briefcase', 'educational' => 'bx-book-open', 'health' => 'bx-plus-medical',
+            'social' => 'bx-group', 'religious' => 'bx-moon', 'other' => 'bx-dots-horizontal-rounded',
+        ];
+    }
+
+    public static function consultationCapacities(): array
+    {
+        return ['self' => 'For myself', 'on_behalf' => 'On behalf of someone else'];
+    }
+
+    public static function consultationModes(): array
+    {
+        return [
+            'in_person' => 'Meet in person',
+            'phone' => 'Telephone call',
+            'video' => 'Video call',
+            'written' => 'Written reply only',
+        ];
+    }
+
+    public static function consultationUrgencies(): array
+    {
+        return [
+            'normal' => 'Normal (a reply within two weeks)',
+            'urgent' => 'Urgent (within the next few days)',
+            'emergency' => 'Emergency (a decision is needed today)',
+        ];
+    }
+
+    public static function consultationReferrals(): array
+    {
+        return [
+            'self' => 'I came on my own',
+            'imam' => 'My Imam / masjid',
+            'family' => 'Family or a friend',
+            'court' => 'A court or Qadhi',
+            'office' => 'Another office or organisation',
+            'other' => 'Other',
+        ];
+    }
+
+    public static function consultancyStatusLabels(): array
+    {
+        return [
+            'submitted' => 'Submitted, awaiting review',
+            'under_review' => 'Under review',
+            'reviewed' => 'Reviewed, awaiting signature',
+            'approved' => 'Approved and signed',
+            'accomplished' => 'Completed',
+            'rejected' => 'Rejected',
+        ];
+    }
 }

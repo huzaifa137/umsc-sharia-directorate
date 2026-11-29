@@ -1,5 +1,5 @@
 {{-- Shared Change-Status modal (Director only).
-     Works for Divorce, Inheritance, Guardianship and Converts by reading
+     Works for Divorce, Inheritance, Guardianship, Converts and Consultancy by reading
      data-module and data-id from the button that was clicked. --}}
 
 <div class="modal fade" id="sharedUpdateStatusModal" tabindex="-1" aria-hidden="true">
@@ -54,6 +54,14 @@
             { value: 'accomplished', label: 'Certified',    color: '#059568' },
             { value: 'rejected',     label: 'Rejected',     color: '#dc2626' },
         ],
+        consultancy: [
+            { value: 'submitted',    label: 'Submitted',    color: '#b58900' },
+            { value: 'under_review', label: 'Under review', color: '#E65100' },
+            { value: 'reviewed',     label: 'Reviewed',     color: '#6A1B9A' },
+            { value: 'approved',     label: 'Approved',     color: '#059568' },
+            { value: 'accomplished', label: 'Completed',    color: '#37474F' },
+            { value: 'rejected',     label: 'Rejected',     color: '#dc2626' },
+        ],
         nikah: [
             { value: 'pending',  label: 'Pending',  color: '#b58900' },
             { value: 'approved', label: 'Approved', color: '#059568' },
@@ -65,6 +73,7 @@
         divorce:     '/divorce-status-update',
         inheritance: '/inheritance-status-update',
         guardianship:'/guardianship-status-update',
+        consultancy: '/consultancy-status-update',
         convert:     '/convert-status-update',
         nikah:       '/applications/{id}/update-status',
     };
@@ -86,7 +95,7 @@
         const current= btn.dataset.status ?? '';
 
         document.getElementById('sharedStatusAppId').textContent  = 'Application ID: ' + id;
-        document.getElementById('sharedCurrentStatus').textContent = current.charAt(0).toUpperCase() + current.slice(1);
+        document.getElementById('sharedCurrentStatus').textContent = (current.charAt(0).toUpperCase() + current.slice(1)).replace('_', ' ');
 
         const optContainer = document.getElementById('sharedStatusOptions');
         optContainer.innerHTML = '';
@@ -113,14 +122,14 @@
 
             Swal.fire({
                 title: 'Confirm Status Change',
-                text: `Set status to "${newStatus}"?`,
+                text: `Set status to "${newStatus.replace('_', ' ')}"?`,
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#00580f',
                 cancelButtonColor: '#6c757d',
                 confirmButtonText: 'Yes, update',
-                // Nikah, Divorce, Converts and Guardianship rejections need a reason (kept internally, never shown on the public check page).
-                ...((module === 'nikah' || module === 'divorce' || module === 'convert' || module === 'guardianship') && newStatus === 'rejected' ? {
+                // Nikah, Divorce, Converts, Guardianship and Consultancy rejections need a reason (kept internally, never shown on the public check page).
+                ...((module === 'nikah' || module === 'divorce' || module === 'convert' || module === 'guardianship' || module === 'consultancy') && newStatus === 'rejected' ? {
                     input: 'textarea',
                     inputLabel: 'Reason for rejecting this application',
                     inputAttributes: { maxlength: 500 },

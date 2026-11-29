@@ -1,0 +1,31 @@
+/* Consultancy form extras. Loaded after umsc-form-kit.css; everything is scoped under .uf.
+   Document upload chips, the consultation-type card picker and the duplicate / urgency notes. */
+
+/* ---------- Document upload (same look as the Inheritance and Guardianship forms) ---------- */
+.uf .uf-doc .form-control { padding: .45rem .6rem; }
+.uf .uf-doc-chip { display: flex; align-items: center; gap: .6rem; margin-top: .5rem; padding: .5rem .75rem; border: 1px solid #cfe3d7; background: #f4faf6; border-radius: 10px; }
+.uf .uf-doc-chip > i { font-size: 1.5rem; color: var(--uf-brand); }
+.uf .uf-doc-chip b { display: block; font-size: .85rem; word-break: break-all; }
+.uf .uf-doc-chip small { color: var(--uf-muted); }
+.uf .uf-doc-current { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .5rem; font-size: .84rem; }
+.uf .uf-doc-current > i { color: var(--uf-brand); font-size: 1.1rem; }
+.uf .uf-doc-current small { color: var(--uf-muted); flex-basis: 100%; }
+
+/* ---------- Consultation type picker ---------- */
+.uf .uf-csv { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+.uf .cs-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .6rem; }
+.uf .cs-type { display: flex; align-items: center; gap: .6rem; padding: .7rem .85rem; border: 1px solid #d5e2da; border-radius: 10px; background: #fff; text-align: left; font-size: .9rem; line-height: 1.25; cursor: pointer; transition: border-color .15s, background .15s, box-shadow .15s; }
+.uf .cs-type i { flex: 0 0 auto; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--uf-brand-bg); color: var(--uf-brand); font-size: 1.15rem; }
+.uf .cs-type:hover { border-color: var(--uf-brand); }
+.uf .cs-type.is-on { border-color: var(--uf-brand); background: var(--uf-brand-bg); box-shadow: 0 0 0 1px var(--uf-brand) inset; }
+.uf .cs-type.is-on i { background: var(--uf-brand); color: #fff; }
+.uf .cs-type:focus-visible { outline: 2px solid var(--uf-brand); outline-offset: 2px; }
+.uf .has-error .cs-types { outline: 1px solid #dc3545; outline-offset: 4px; border-radius: 10px; }
+
+/* ---------- Notes under the subject / urgency fields ---------- */
+.uf .cs-note { display: flex; gap: .7rem; align-items: flex-start; padding: .8rem 1rem; border-radius: 10px; border: 1px solid #cfe3d7; background: #f4faf6; font-size: .9rem; }
+.uf .cs-note > i { font-size: 1.35rem; color: var(--uf-brand); margin-top: .05rem; }
+.uf .cs-note.is-warn { border-color: #f0dca8; background: #fffaf0; } .uf .cs-note.is-warn > i { color: #b7791f; }
+.uf .cs-note.is-bad { border-color: #f1c0c0; background: #fff5f5; } .uf .cs-note.is-bad > i { color: #c53030; }
+.uf .cs-note b { display: block; }
+.uf .cs-note small { display: block; color: var(--uf-muted); }

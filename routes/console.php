@@ -22,3 +22,6 @@ Artisan::command('inspire', function () {
 
 // And the Guardianship recycle bin (photos and documents included).
 \Illuminate\Support\Facades\Schedule::command('guardianship:purge-trash')->dailyAt('02:40')->onOneServer();
+
+// And the Consultancy recycle bin (ID copies and attachments included).
+\Illuminate\Support\Facades\Schedule::command('consultancy:purge-trash')->dailyAt('02:50')->onOneServer();

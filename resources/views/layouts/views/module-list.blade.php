@@ -1,6 +1,6 @@
 {{--
-    Shared application list for Nikah, Divorce, Inheritance, Converts and Guardianship ("status applications" pages).
-    Needs: $module ('nikah'|'divorce'|'inheritance'|'convert'|'guardianship'), $applications (paginator), $statusId (100 all, 0 pending,
+    Shared application list for Nikah, Divorce, Inheritance, Converts, Guardianship and Consultancy ("status applications" pages).
+    Needs: $module ('nikah'|'divorce'|'inheritance'|'convert'|'guardianship'|'consultancy'), $applications (paginator), $statusId (100 all, 0 pending,
            10 completed, -10 rejected), $counts (all/pending/done/rejected) and $q (search text).
     The page that includes it must also include that module's *-actions-modals, shared-status-modal and
     case-modal-styles partials: the row buttons below keep the classes those scripts listen for
@@ -38,6 +38,12 @@
             'dash' => route('guardianship.dashboard'), 'create' => route('guardianship.application'), 'bin' => route('recycle-bin', ['category' => 'guardianship']),
             'noun' => 'guardianship', 'search' => 'Search by reference, ward, guardian or telephone',
         ],
+        'consultancy' => [
+            'label' => 'Consultation', 'icon' => 'bx-conversation', 'color' => '#5d6b62', 'done' => 'Approved',
+            'lede' => 'Requests for Islamic guidance, reviewed by the Sheikh and signed by the Director.',
+            'dash' => route('consultancy.dashboard'), 'create' => route('consultancy.create'), 'bin' => route('recycle-bin', ['category' => 'consultancy']),
+            'noun' => 'consultation', 'search' => 'Search by reference, applicant, subject or telephone', 'new' => 'New consultation',
+        ],
     ][$module];
 
     $views = [
@@ -74,7 +80,7 @@
                 <p class="ml-lede">{{ $viewLede }}</p>
                 <div class="ml-hero-actions">
                     @can_permission($module . '.create')
-                        <a href="{{ $cfg['create'] }}" class="ml-btn ml-btn--gold"><i class="bx bx-plus-circle"></i>New {{ $cfg['label'] }} application</a>
+                        <a href="{{ $cfg['create'] }}" class="ml-btn ml-btn--gold"><i class="bx bx-plus-circle"></i>{{ $cfg['new'] ?? 'New ' . $cfg['label'] . ' application' }}</a>
                     @endcan_permission
                     <a href="{{ $cfg['dash'] }}" class="ml-btn"><i class="bx bx-line-chart"></i>Dashboard</a>
                     @can_permission($module . '.delete')
@@ -119,7 +125,7 @@
                 <span class="ml-global-ico"><i class="bx bx-globe" aria-hidden="true"></i></span>
                 <span class="ml-global-tx">
                     <b>Search across every service</b>
-                    <small>Look up any Nikah, Divorce, Inheritance, Guardianship or Convert record from one place</small>
+                    <small>Look up any Nikah, Divorce, Inheritance, Guardianship, Convert or Consultation record from one place</small>
                 </span>
                 <i class="bx bx-chevron-down ml-global-chev" aria-hidden="true"></i>
             </summary>
@@ -142,7 +148,7 @@
                 <thead>
                     <tr>
                         <th>Reference</th>
-                        <th>{{ match ($module) { 'inheritance' => 'Deceased', 'divorce' => 'Husband & wife', 'convert' => 'Convert', 'guardianship' => 'Ward & guardian', default => 'Groom & bride' } }}</th>
+                        <th>{{ match ($module) { 'inheritance' => 'Deceased', 'divorce' => 'Husband & wife', 'convert' => 'Convert', 'guardianship' => 'Ward & guardian', 'consultancy' => 'Applicant & subject', default => 'Groom & bride' } }}</th>
                         <th>Key details</th>
                         <th>Submitted</th>
                         <th>Status</th>
@@ -164,6 +170,17 @@
                                 $facts = [
                                     ['bx-calendar-star', $fmt($application->conversion_date) ? 'Shahada ' . $fmt($application->conversion_date) : null, 'Shahada date not recorded'],
                                     ['bx-building-house', $application->mosque_name ?: $application->conversion_place, 'Masjid not recorded'],
+                                ];
+                            } elseif ($module === 'consultancy') {
+                                $a = trim((string) $application->applicant_name);
+                                $sub = ($application->consultation_type_label ?: 'Type not recorded')
+                                    . ($application->capacity === 'on_behalf' && $application->on_behalf_name ? ' · for ' . $application->on_behalf_name : '');
+                                $urgent = in_array($application->urgency, ['urgent', 'emergency'], true);
+                                $facts = [
+                                    ['bx-message-square-detail', $application->subject ? \Illuminate\Support\Str::limit((string) $application->subject, 60) : null, 'Subject not recorded'],
+                                    $urgent
+                                        ? ['bx-alarm-exclamation', ucfirst((string) $application->urgency), '']
+                                        : ['bx-map', $application->applicant_district ?: $application->mosque_name, 'Place not recorded'],
                                 ];
                             } elseif ($module === 'guardianship') {
                                 $a = trim((string) $application->ward_name);
@@ -202,9 +219,10 @@
                             $key = $application->status === 'submitted' ? 'pending' : $application->status;
                             $pill = match (true) {
                                 $key === 'pending' => ['s-pending', 'Pending'],
+                                $key === 'accomplished' && $module === 'consultancy' => ['s-done', 'Completed'],
                                 in_array($key, ['approved', 'accomplished', 'active'], true) => ['s-done', $cfg['done']],
                                 in_array($key, ['rejected', 'cancelled'], true) => ['s-rejected', ucfirst($key)],
-                                default => ['s-other', ucfirst($key)],
+                                default => ['s-other', ucfirst(str_replace('_', ' ', (string) $key))],
                             };
                         @endphp
                         <tr>
@@ -217,7 +235,7 @@
 
                             <td>
                                 <div class="ml-subject">
-                                    @if (in_array($module, ['inheritance', 'convert', 'guardianship'], true))
+                                    @if (in_array($module, ['inheritance', 'convert', 'guardianship', 'consultancy'], true))
                                         <span class="ml-avatars"><span class="ml-av solo">{{ $initial($a) }}</span></span>
                                         <div><span class="ml-name">{{ $a !== '' ? $a : 'Name not recorded' }}</span><span class="ml-sub">{{ $sub }}</span></div>
                                     @else

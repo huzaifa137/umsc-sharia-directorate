@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ConsultancyApplication;
 use App\Models\ConvertApplication;
 use App\Models\DivorceApplication;
 use App\Models\GuardianshipApplication;
@@ -9,6 +10,7 @@ use App\Models\InheritanceApplication;
 use App\Models\NikkahApplication;
 use App\Models\User;
 use App\Services\AccessControl;
+use App\Services\ConsultancyRecordEraser;
 use App\Services\ConvertRecordEraser;
 use App\Services\DivorceRecordEraser;
 use App\Services\GuardianshipRecordEraser;
@@ -19,7 +21,7 @@ use Illuminate\Http\Request;
 /**
  * One recycle bin for every service that supports soft delete.
  *
- * The officer switches category (Nikah, Divorce, Inheritance, Converts, Guardianship) on the page and
+ * The officer switches category (Nikah, Divorce, Inheritance, Converts, Guardianship, Consultancy) on the page and
  * the list changes; restore and permanent erase still go through each
  * service's own routes and eraser, so nothing about how records are removed
  * or protected has changed. Only categories the officer holds the
@@ -47,6 +49,10 @@ class RecycleBinController extends Controller
         'guardianship' => [
             'model' => GuardianshipApplication::class, 'eraser' => GuardianshipRecordEraser::class,
             'label' => 'Guardianship', 'icon' => 'bx-shield-quarter', 'color' => '#8a5a9e', 'subject' => 'Ward & guardian',
+        ],
+        'consultancy' => [
+            'model' => ConsultancyApplication::class, 'eraser' => ConsultancyRecordEraser::class,
+            'label' => 'Consultancy', 'icon' => 'bx-conversation', 'color' => '#5d6b62', 'subject' => 'Applicant & subject',
         ],
     ];
 
@@ -86,6 +92,7 @@ class RecycleBinController extends Controller
                 'inheritance' => ['application_id', 'deceased_name'],
                 'convert' => ['application_id', 'former_names', 'new_names'],
                 'guardianship' => ['application_id', 'ward_name', 'guardian_name'],
+                'consultancy' => ['application_id', 'applicant_name', 'subject', 'applicant_phone'],
                 default => ['application_id', 'groom_given_name', 'groom_surname', 'bride_given_name', 'bride_surname'],
             };
             $query->where(function ($w) use ($columns, $like) {
@@ -110,6 +117,9 @@ class RecycleBinController extends Controller
             } elseif ($category === 'convert') {
                 $subject = trim((string) ($a->new_names ?: $a->former_names)) ?: 'Name not recorded';
                 $detail = $a->new_names && $a->former_names ? 'Formerly ' . trim($a->former_names) : null;
+            } elseif ($category === 'consultancy') {
+                $subject = trim((string) $a->applicant_name) ?: 'Name not recorded';
+                $detail = $a->subject ? \Illuminate\Support\Str::limit((string) $a->subject, 70) : null;
             } elseif ($category === 'guardianship') {
                 $subject = trim((string) $a->ward_name) ?: 'Name not recorded';
                 $detail = $a->guardian_name ? 'Guardian: ' . $a->guardian_name : null;

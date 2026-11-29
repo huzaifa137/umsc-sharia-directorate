@@ -126,6 +126,7 @@
             @can_permission('inheritance.view')<button type="button" class="s-chip" data-scope="inheritance" data-shell="inheritance">Inheritance</button>@endcan_permission
             @can_permission('guardianship.view')<button type="button" class="s-chip" data-scope="guardianship" data-shell="guardianship">Guardianship</button>@endcan_permission
             @can_permission('convert.view')<button type="button" class="s-chip" data-scope="convert" data-shell="converts">Converts</button>@endcan_permission
+            @can_permission('consultancy.view')<button type="button" class="s-chip" data-scope="consultancy" data-shell="consultancy">Consultancy</button>@endcan_permission
         </div>
         <ul class="s-pal-list" id="shell-pal-list" role="listbox"></ul>
         <div class="s-pal-foot">

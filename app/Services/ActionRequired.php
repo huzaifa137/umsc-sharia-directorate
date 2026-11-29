@@ -53,7 +53,7 @@ class ActionRequired
         'consultancy' => [
             'model' => ConsultancyApplication::class, 'label' => 'Consultancy', 'icon' => 'bx-conversation',
             'pending' => ['submitted', 'under_review', 'reviewed'], 'permission' => 'consultancy.review', 'color' => '#5d6b62',
-            'list' => 'consultancy',
+            'list' => 'consultancy-status-applications/0',
         ],
     ];
 

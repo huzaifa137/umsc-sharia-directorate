@@ -4,9 +4,9 @@
         'nikah.view', 'divorce.view', 'inheritance.view', 'guardianship.view', 'convert.view', 'consultancy.view',
     ]);
     $showReports = \App\Services\AccessControl::canAny([
-        'nikah.view', 'divorce.view', 'inheritance.view', 'guardianship.view', 'convert.view',
+        'nikah.view', 'divorce.view', 'inheritance.view', 'guardianship.view', 'convert.view', 'consultancy.view',
     ]);
-    $showBin = \App\Services\AccessControl::canAny(['nikah.delete', 'divorce.delete', 'inheritance.delete', 'convert.delete', 'guardianship.delete']);
+    $showBin = \App\Services\AccessControl::canAny(['nikah.delete', 'divorce.delete', 'inheritance.delete', 'convert.delete', 'guardianship.delete', 'consultancy.delete']);
     $showRecords = $showReports || $showBin || \App\Services\AccessControl::canAny(['certificates.view', 'fatwa.view', 'bulk_import.view']);
     $showAdmin = \App\Services\AccessControl::canAny(['users.view', 'roles.view', 'activity_logs.view']);
     $showComms = \App\Services\AccessControl::can('chat.view');
@@ -235,16 +235,21 @@
                     <a href="{{ route('consultancy.dashboard') }}" class="menu-link"><div data-shell="dashboard">Dashboard</div></a>
                 </li>
                 @can_permission('consultancy.create')
-                <li class="menu-item {{ request()->routeIs('consultancy.create') ? 'active' : '' }}">
+                <li class="menu-item {{ request()->routeIs('consultancy.create', 'consultancy.edit') ? 'active' : '' }}">
                     <a href="{{ route('consultancy.create') }}" class="menu-link"><div data-shell="new_consultation">New Consultation</div></a>
                 </li>
                 @endcan_permission
-                <li class="menu-item {{ request()->routeIs('consultancy.index') ? 'active' : '' }}">
-                    <a href="{{ route('consultancy.index') }}" class="menu-link">
-                        <div data-shell="all_consultations">All Consultations</div>
+                <li class="menu-item {{ $onList('consultancy', false) ? 'active' : '' }}">
+                    <a href="{{ route('consultancy.status.applications', 100) }}" class="menu-link"><div data-shell="all_consultations">All Consultations</div></a>
+                </li>
+                @can_permission('consultancy.review')
+                <li class="menu-item {{ $onList('consultancy', true) ? 'active' : '' }}">
+                    <a href="{{ route('consultancy.status.applications', 0) }}" class="menu-link">
+                        <div data-shell="pending_review">Pending review</div>
                         {!! $arBadge('consultancy') !!}
                     </a>
                 </li>
+                @endcan_permission
             </ul>
         </li>
         @endcan_permission

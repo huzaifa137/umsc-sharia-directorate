@@ -410,8 +410,10 @@ class ModuleDashboardData
             ],
             default => [
                 (string) $r->applicant_name,
-                self::pretty((string) ($r->consultation_type ?? '')) ?: 'Consultation',
-                $r->applicant_address,
+                (self::pretty((string) ($r->consultation_type ?? '')) ?: 'Consultation')
+                    . ($r->subject ? ' · ' . self::pretty((string) $r->subject) : '')
+                    . (in_array($r->urgency, ['urgent', 'emergency'], true) ? ' · ' . ucfirst((string) $r->urgency) : ''),
+                $r->applicant_district ?: $r->applicant_address,
             ],
         };
 
@@ -436,15 +438,6 @@ class ModuleDashboardData
 
     public static function statusUrl(string $module, string $which): string
     {
-        if ($module === 'consultancy') {
-            return match ($which) {
-                'pending' => url('consultancy') . '?status=submitted',
-                'done' => url('consultancy') . '?status=approved',
-                'rejected' => url('consultancy') . '?status=rejected',
-                default => url('consultancy'),
-            };
-        }
-
         $id = match ($which) {
             'pending' => 0,
             'done' => 10,
@@ -534,12 +527,13 @@ class ModuleDashboardData
 
             default: // consultancy
                 $signed = (int) $cq()->whereNotNull('signed_at')->count();
+                $urgent = (int) self::base($def)->whereIn('status', $def['pending'])->whereIn('urgency', ['urgent', 'emergency'])->count();
 
                 return [
                     ['key' => 'signed', 'label' => 'Signed guidance', 'icon' => 'bx-edit', 'tone' => 'indigo',
                         'value' => $signed, 'sub' => 'Issued with a signature'],
-                    ['key' => 'overdue', 'label' => 'Overdue', 'icon' => 'bx-alarm-exclamation', 'tone' => 'red',
-                        'value' => self::overdueCount($def), 'sub' => 'Pending for ' . self::OVERDUE_DAYS . '+ days'],
+                    ['key' => 'urgent', 'label' => 'Urgent and open', 'icon' => 'bx-alarm-exclamation', 'tone' => 'red',
+                        'value' => $urgent, 'sub' => 'Marked urgent or an emergency'],
                 ];
         }
     }
@@ -617,8 +611,13 @@ class ModuleDashboardData
                 break;
 
             default: // consultancy
-                $add('Consultation type', $top('consultation_type', 8), 'donut', 6);
+                $add('Consultation type', $top('consultation_type', 8), 'donut', 4, 'What people ask about');
+                $add('Urgency', $top('urgency', 3), 'donut', 4, 'How quickly a reply is needed');
+                $add('How they want to be advised', $top('consultation_mode', 4), 'donut', 4);
+                $add('District', $top('applicant_district', 8), 'hbar', 6, 'Where applicants live');
+                $add('Referred by', $top('referral_source', 6), 'hbar', 6, 'How applicants found the Directorate');
                 $add('Applicant occupation', $top('applicant_occupation', 8), 'hbar', 6);
+                $add('Asking for', $top('capacity', 2), 'donut', 6, 'Themselves, or someone else');
                 break;
         }
 

@@ -35,6 +35,7 @@
                 <button type="button" class="ss-chip" data-scope="inheritance" style="--c:#2f7fa3"><i class="bx bx-pie-chart-alt"></i>Inheritance</button>
                 <button type="button" class="ss-chip" data-scope="guardianship" style="--c:#8a5a9e"><i class="bx bx-shield-quarter"></i>Guardianship</button>
                 <button type="button" class="ss-chip" data-scope="convert" style="--c:#d9722b"><i class="bx bx-user-plus"></i>Converts</button>
+                <button type="button" class="ss-chip" data-scope="consultancy" style="--c:#5d6b62"><i class="bx bx-conversation"></i>Consultation</button>
             </div>
             <button type="button" class="ss-filter" id="ssFilterBtn" aria-expanded="false" aria-controls="ssDates">
                 <i class="bx bx-slider-alt"></i>Date range<span class="ss-dot" id="ssDot" hidden></span>
@@ -67,7 +68,8 @@
             divorce:      { label: 'Divorce',      icon: 'bx-unlink',         color: '#a8870a', url: '/divorce/view/' },
             inheritance:  { label: 'Inheritance',  icon: 'bx-pie-chart-alt',  color: '#2f7fa3', url: '/inheritance/view/' },
             guardianship: { label: 'Guardianship', icon: 'bx-shield-quarter', color: '#8a5a9e', url: '/guardianship/view/' },
-            convert:      { label: 'Converts',     icon: 'bx-user-plus',      color: '#d9722b', url: '/records/convert/' }
+            convert:      { label: 'Converts',     icon: 'bx-user-plus',      color: '#d9722b', url: '/records/convert/' },
+            consultancy:  { label: 'Consultation', icon: 'bx-conversation',   color: '#5d6b62', url: '/consultancy/' }
         };
 
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

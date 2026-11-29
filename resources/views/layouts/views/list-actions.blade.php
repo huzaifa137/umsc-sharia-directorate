@@ -1,5 +1,5 @@
 {{--
-    Row buttons for the Nikah / Divorce / Inheritance / Converts application lists.
+    Row buttons for the Nikah / Divorce / Inheritance / Converts / Guardianship / Consultancy application lists.
     Needs $module and $application. The classes below are what the modal scripts listen for:
     view-application, edit-application (Nikah only, opens its edit modal; the others link to their wizard form),
     update-status-btn, download-certificate (Nikah only), delete-application.
@@ -7,7 +7,7 @@
 @php($isDirector = \App\Services\AccessControl::hasFullAccess())
 <div class="ml-acts" role="group" aria-label="Actions for application {{ $application->application_id }}">
 
-    <a href="{{ url('records/' . $module . '/' . $application->id) }}" class="ml-act ml-act--open" title="Open full record" aria-label="Open full record">
+    <a href="{{ $module === 'consultancy' ? route('consultancy.show', $application->id) : url('records/' . $module . '/' . $application->id) }}" class="ml-act ml-act--open" title="Open full record" aria-label="Open full record">
         <i class="bx bx-folder-open"></i>
     </a>
 
@@ -21,7 +21,7 @@
                 <i class="bx bx-edit-alt"></i>
             </button>
         @else
-            <a href="{{ route($module . '.edit.applications', $application->id) }}" class="ml-act ml-act--edit" title="Edit" aria-label="Edit">
+            <a href="{{ route($module === 'consultancy' ? 'consultancy.edit' : $module . '.edit.applications', $application->id) }}" class="ml-act ml-act--edit" title="Edit" aria-label="Edit">
                 <i class="bx bx-edit-alt"></i>
             </a>
         @endif
