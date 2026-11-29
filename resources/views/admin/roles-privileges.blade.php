@@ -204,7 +204,7 @@
 
                         <p id="systemRoleNotice" class="adm-hintbox d-none mb-3"><b>Built-in role.</b> Its name, scope and rank are fixed. You can still adjust its privileges below.</p>
 
-                        <div class="card">
+                        <div class="card adm-perm-card">
                             <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
                                 <div>
                                     <h3 class="h6 mb-0">Privileges</h3>

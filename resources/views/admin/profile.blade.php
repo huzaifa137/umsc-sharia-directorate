@@ -20,9 +20,17 @@
 
 <div class="container-xxl flex-grow-1 container-p-y prf">
 
-    <x-ui.page-header title="My profile"
-        subtitle="Your account, the area you work in, and your sign-in security."
-        :crumbs="['Dashboard' => url('/users/dashboard'), 'My profile' => null]" />
+    <x-ui.hero title="My profile" icon="bx-user-circle"
+        lede="Your account, the area you work in, and your sign-in security."
+        :crumbs="['Dashboard' => url('/users/dashboard'), 'My profile' => null]"
+        :stats="array_values(array_filter([
+            ($profile['available'] ?? false) ? ['label' => 'Role', 'value' => $profile['role'], 'icon' => 'bx-shield-quarter', 'tone' => 'all', 'on' => true] : null,
+            ($profile['available'] ?? false) ? ['label' => 'Account status', 'value' => $statusLabel, 'icon' => 'bx-check-shield', 'tone' => ['ok' => 'green', 'warn' => 'amber', 'bad' => 'red'][$statusTone] ?? 'all'] : null,
+            (($profile['actions_30'] ?? null) !== null) ? ['label' => 'Actions, last 30 days', 'value' => $profile['actions_30'], 'icon' => 'bx-pulse', 'tone' => 'all'] : null,
+        ]))">
+        <a href="#security" class="ml-btn ml-btn--gold"><i class="bx bx-key"></i>Change password</a>
+        <a href="{{ url('/users/dashboard') }}" class="ml-btn"><i class="bx bx-home"></i>Dashboard</a>
+    </x-ui.hero>
 
     @if (!($profile['available'] ?? false))
         <div class="card"><x-ui.empty-state icon="bx-user-x" title="Profile unavailable"

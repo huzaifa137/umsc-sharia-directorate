@@ -177,8 +177,14 @@ a.ui-stat:hover { background: #f8faf9; }
 /* ---------- 4e. Toolbar (search + filters above a table) ---------- */
 .ui-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: .9rem 1.2rem; border-bottom: 1px solid var(--line-soft); }
 .ui-toolbar .ui-grow { flex: 1 1 240px; }
-.ui-field { height: 40px; width: 100%; padding: 0 .85rem; border: 1.5px solid #cfd6d2; border-radius: 6px; background: #fff; font: 400 .9rem var(--sans); color: var(--ink); }
-.ui-field:focus { outline: none; border-color: var(--green-700); box-shadow: 0 0 0 3px rgba(23, 138, 74, .15); }
+/* .ui-field is used two ways: as a bare control in toolbars (input/select.ui-field) and as the
+   label + control wrapper in forms (div.ui-field). The control look must only reach real controls,
+   otherwise every form wrapper becomes a 40px bordered box and its input spills out of it. */
+input.ui-field, select.ui-field, textarea.ui-field { height: 40px; width: 100%; padding: 0 .85rem; border: 1.5px solid #cfd6d2; border-radius: 6px; background: #fff; font: 400 .9rem var(--sans); color: var(--ink); }
+input.ui-field:focus, select.ui-field:focus, textarea.ui-field:focus { outline: none; border-color: var(--green-700); box-shadow: 0 0 0 3px rgba(23, 138, 74, .15); }
+div.ui-field, section.ui-field, p.ui-field { display: flex; flex-direction: column; min-width: 0; height: auto; }
+.ui-field[hidden] { display: none; }
+.ui-field > .ui-hint, .ui-field > .ui-err, .ui-field > .invalid-feedback { margin: 6px 0 0; }
 
 /* ---------- 4f. Skeleton loaders ---------- */
 .ui-skel { position: relative; overflow: hidden; background: var(--paper-2); border-radius: 4px; min-height: 12px; }

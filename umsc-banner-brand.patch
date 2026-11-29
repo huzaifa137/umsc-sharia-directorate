@@ -1,0 +1,57 @@
+diff --git a/public/css/umsc-app.css b/public/css/umsc-app.css
+index 566f85a..5487528 100644
+--- a/public/css/umsc-app.css
++++ b/public/css/umsc-app.css
+@@ -69,7 +69,9 @@ .umsc-app .layout-menu .app-brand { padding: 0 !important; height: auto !importa
+ .s-brand { display: flex; align-items: center; gap: 12px; padding: 18px 18px 16px; position: relative; }
+ .s-brand-badge { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(230, 201, 58, .55); }
+ .s-brand-badge img { max-width: 30px; max-height: 34px; width: auto; height: auto; display: block; transform: translateY(-6%); }
+-.s-brand-text { min-width: 0; line-height: 1.15; padding-inline-end: 26px; }
++.s-brand-text { display: block; flex: 1 1 auto; min-width: 0; line-height: 1.15; padding-inline-end: 26px; text-align: start; text-decoration: none; color: inherit; border-radius: 6px; }
++.s-brand-text:hover strong { color: var(--gold-soft, #e6c93a); }
++.s-brand-text:focus-visible { outline: 2px solid var(--gold-soft, #e6c93a); outline-offset: 3px; }
+ .s-brand-text strong { display: block; font: 600 1rem/1.15 var(--serif); color: #fff; }
+ .s-brand-text span { display: block; margin-top: 4px; font: 500 .7rem/1.2 var(--sans); color: #8fb09d; letter-spacing: .03em; }
+ [dir="rtl"] .s-brand-text strong { font-family: var(--arabic); font-size: 1.15rem; }
+diff --git a/resources/views/admin/profile.blade.php b/resources/views/admin/profile.blade.php
+index 2cf1c9f..4221e6e 100644
+--- a/resources/views/admin/profile.blade.php
++++ b/resources/views/admin/profile.blade.php
+@@ -20,9 +20,17 @@
+ 
+ <div class="container-xxl flex-grow-1 container-p-y prf">
+ 
+-    <x-ui.page-header title="My profile"
+-        subtitle="Your account, the area you work in, and your sign-in security."
+-        :crumbs="['Dashboard' => url('/users/dashboard'), 'My profile' => null]" />
++    <x-ui.hero title="My profile" icon="bx-user-circle"
++        lede="Your account, the area you work in, and your sign-in security."
++        :crumbs="['Dashboard' => url('/users/dashboard'), 'My profile' => null]"
++        :stats="array_values(array_filter([
++            ($profile['available'] ?? false) ? ['label' => 'Role', 'value' => $profile['role'], 'icon' => 'bx-shield-quarter', 'tone' => 'all', 'on' => true] : null,
++            ($profile['available'] ?? false) ? ['label' => 'Account status', 'value' => $statusLabel, 'icon' => 'bx-check-shield', 'tone' => ['ok' => 'green', 'warn' => 'amber', 'bad' => 'red'][$statusTone] ?? 'all'] : null,
++            (($profile['actions_30'] ?? null) !== null) ? ['label' => 'Actions, last 30 days', 'value' => $profile['actions_30'], 'icon' => 'bx-pulse', 'tone' => 'all'] : null,
++        ]))">
++        <a href="#security" class="ml-btn ml-btn--gold"><i class="bx bx-key"></i>Change password</a>
++        <a href="{{ url('/users/dashboard') }}" class="ml-btn"><i class="bx bx-home"></i>Dashboard</a>
++    </x-ui.hero>
+ 
+     @if (!($profile['available'] ?? false))
+         <div class="card"><x-ui.empty-state icon="bx-user-x" title="Profile unavailable"
+diff --git a/resources/views/layouts/side-bar-menu.blade.php b/resources/views/layouts/side-bar-menu.blade.php
+index 08bebbc..fee5a9a 100644
+--- a/resources/views/layouts/side-bar-menu.blade.php
++++ b/resources/views/layouts/side-bar-menu.blade.php
+@@ -27,10 +27,10 @@
+             <a href="{{ route('user.dashboard') }}" class="s-brand-badge" aria-label="Directorate of Sharia, dashboard">
+                 <img src="{{ asset('asset/images/logo.png') }}" alt="">
+             </a>
+-            <div class="s-brand-text">
++            <a href="{{ route('user.dashboard') }}" class="s-brand-text" aria-label="Directorate of Sharia, dashboard">
+                 <strong data-shell="brand_name">Directorate of Sharia</strong>
+                 <span data-shell="brand_sub">Uganda Muslim Supreme Council</span>
+-            </div>
++            </a>
+             <a href="javascript:void(0);" class="layout-menu-toggle menu-link s-brand-toggle" aria-label="Toggle menu">
+                 <i class="bx menu-toggle-icon fs-4 d-none d-xl-block align-middle"></i>
+                 <i class="bx bx-x bx-sm d-xl-none d-block align-middle"></i>

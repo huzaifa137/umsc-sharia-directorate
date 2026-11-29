@@ -27,10 +27,10 @@
             <a href="{{ route('user.dashboard') }}" class="s-brand-badge" aria-label="Directorate of Sharia, dashboard">
                 <img src="{{ asset('asset/images/logo.png') }}" alt="">
             </a>
-            <div class="s-brand-text">
+            <a href="{{ route('user.dashboard') }}" class="s-brand-text" aria-label="Directorate of Sharia, dashboard">
                 <strong data-shell="brand_name">Directorate of Sharia</strong>
                 <span data-shell="brand_sub">Uganda Muslim Supreme Council</span>
-            </div>
+            </a>
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link s-brand-toggle" aria-label="Toggle menu">
                 <i class="bx menu-toggle-icon fs-4 d-none d-xl-block align-middle"></i>
                 <i class="bx bx-x bx-sm d-xl-none d-block align-middle"></i>

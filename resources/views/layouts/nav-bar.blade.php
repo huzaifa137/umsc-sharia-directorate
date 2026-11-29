@@ -92,11 +92,11 @@
                             <i class="bx bx-user"></i><span>{{ __('ui.my_profile') }}</span>
                         </a>
                     </li>
-                    <li>
+                    <!-- <li>
                         <a class="dropdown-item" href="{{ url('/') }}" target="_blank" rel="noopener">
                             <i class="bx bx-link-external"></i><span data-shell="public_site">Public website</span>
                         </a>
-                    </li>
+                    </li> -->
                     <li><div class="dropdown-divider"></div></li>
                     <li>
                         <a class="dropdown-item" href="javascript:void(0);" id="logout-btn">
