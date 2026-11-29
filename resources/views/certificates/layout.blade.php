@@ -4,6 +4,7 @@
 @php
     $orientation = $orientation ?? 'landscape';
     $portrait = $orientation === 'portrait';
+    $frameImage = $frameImage ?? null;   // optional artwork background; when null the drawn SVG frame is used
     $certNo = $record->application_id ?? ('UMSC-' . strtoupper($certType) . '-' . $record->id);
     $downloadFilename = $downloadFilename ?? ($certNo . '.pdf');
 @endphp
@@ -25,13 +26,13 @@
     <div class="cert-stage">
         <div class="cert-box">
             <div class="cert-fit">
-                <article class="certificate {{ $portrait ? 'certificate--portrait' : '' }}"
+                <article class="certificate {{ $portrait ? 'certificate--portrait' : '' }} {{ $frameImage ? 'certificate--art' : '' }}"
                     data-orientation="{{ $orientation }}" data-filename="{{ $downloadFilename }}">
 
-                    @include('certificates.partials.frame', ['orientation' => $orientation])
+                    @include('certificates.partials.frame', ['orientation' => $orientation, 'frameImage' => $frameImage])
 
                     <div class="cert-inner">
-                        @include('certificates.partials.header', ['certNo' => $certNo])
+                        @include('certificates.partials.header', ['certNo' => $certNo, 'frameImage' => $frameImage])
 
                         <div class="cert-body">
                             @yield('body')

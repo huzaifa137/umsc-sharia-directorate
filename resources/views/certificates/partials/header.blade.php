@@ -9,7 +9,12 @@
     </div>
 
     <div class="cert-heading">
-        <div class="cert-bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        @if (!empty($frameImage))
+            {{-- The artwork already carries the Bismillah; keep its space clear so the title sits below it. --}}
+            <div class="cert-bismillah cert-bismillah--art" aria-hidden="true"></div>
+        @else
+            <div class="cert-bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        @endif
         <h1 class="cert-title {{ mb_strlen($titleEn) > 30 ? 'cert-title--long' : '' }}">{{ $titleEn }}</h1>
         <div class="cert-title-ar" lang="ar" dir="rtl">{{ $titleAr }}</div>
     </div>

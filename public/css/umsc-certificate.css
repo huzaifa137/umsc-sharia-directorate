@@ -255,3 +255,10 @@ html.is-viewer .cert-fit { box-shadow: 0 16px 40px -18px rgba(10, 51, 32, .55); 
 .cert-verse__en { font-size: calc(9.4pt * var(--fit)); }
 .cert-section p { font-size: calc(10.4pt * var(--fit)); }
 .cert-refs { font-size: calc(9.6pt * var(--fit)); }
+
+/* ---------- Artwork background (Nikah) ----------
+   The artwork is stretched to the sheet and carries its own Bismillah, so the
+   heading starts below it and the content is kept inside its inner gold line. */
+.cert-frame--art { object-fit: fill; }
+.certificate--art .cert-inner { inset: 19mm 30mm 20mm; }
+.certificate--art .cert-bismillah--art { height: 34mm; }

@@ -3,6 +3,8 @@
 @php
     $record = $application;
     $certType = 'nikah';
+    // Artwork background (the gold-and-green border with the Bismillah and the mosque), used in place of the plain drawn frame.
+    $frameImage = 'assets/certificates/gold-border-landscape.png';
     $titleEn = 'Certificate of Marriage';
     $titleAr = 'شهادة زواج';
     $groom = trim(($application->groom_given_name ?? '') . ' ' . ($application->groom_surname ?? ''));
