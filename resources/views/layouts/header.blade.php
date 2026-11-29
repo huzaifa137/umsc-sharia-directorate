@@ -69,6 +69,8 @@
     <link rel="stylesheet" href="{{ asset('css/umsc-tables.css') }}?v={{ @filemtime(public_path('css/umsc-tables.css')) }}">
     <!-- UI refresh: one pagination, modal heads, avatars, action icons, inputs, back-to-top (loaded after everything else) -->
     <link rel="stylesheet" href="{{ asset('css/umsc-refresh.css') }}?v={{ @filemtime(public_path('css/umsc-refresh.css')) }}">
+    <!-- Bottom navigation for phones/tablets + lifts bottom-pinned form bars and toasts above it (loaded last) -->
+    <link rel="stylesheet" href="{{ asset('css/umsc-bottom-nav.css') }}?v={{ @filemtime(public_path('css/umsc-bottom-nav.css')) }}">
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
@@ -111,6 +113,6 @@
     @stack('styles')
 </head>
 
-<body class="umsc-app">
+<body class="umsc-app{{ request()->boolean('embed') ? '' : ' has-bottom-nav' }}">
     @include('layouts.page-loader')
     <a href="#main-content" class="s-skip">Skip to content</a>

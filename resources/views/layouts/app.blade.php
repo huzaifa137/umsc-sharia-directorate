@@ -40,6 +40,11 @@
     <div class="drag-target"></div>
 </div>
 
+@unless ($embed)
+    {{-- Phones/tablets: quick-access bottom bar (hidden from xl up by CSS). --}}
+    @include('layouts.bottom-nav')
+@endunless
+
 @include('layouts.footer')
 @unless ($embed)
     @include('layouts.views.credentials-warning-modal')
