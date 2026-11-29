@@ -59,6 +59,7 @@
 
 <script src="{{ asset('js/umsc-refresh.js') }}?v={{ @filemtime(public_path('js/umsc-refresh.js')) }}"></script>
 <script src="{{ asset('js/umsc-bottom-nav.js') }}?v={{ @filemtime(public_path('js/umsc-bottom-nav.js')) }}"></script>
+<script src="{{ asset('js/umsc-print.js') }}?v={{ @filemtime(public_path('js/umsc-print.js')) }}"></script>
 
 @stack('scripts')
 

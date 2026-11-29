@@ -1,0 +1,115 @@
+/* UMSC print reports: styles for the sheet that public/js/umsc-print.js builds at print time.
+   On screen the sheet does not exist visually; on paper it is the only thing printed. */
+
+#umsc-print-sheet { display: none; }
+
+@media print {
+    html, body.umsc-printing { background: #fff !important; height: auto !important; overflow: visible !important; }
+    body.umsc-printing > *:not(#umsc-print-sheet) { display: none !important; }
+
+    #umsc-print-sheet {
+        display: block; color: #14241b; background: #fff;
+        font: 400 9.5pt/1.45 "IBM Plex Sans", Roboto, "Segoe UI", Arial, sans-serif;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    #umsc-print-sheet * { box-sizing: border-box; }
+
+    /* ---------- letterhead ---------- */
+    .pt-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .pt-brand { display: flex; align-items: center; gap: 12px; }
+    .pt-brand img { width: 46px; height: 46px; object-fit: contain; }
+    .pt-brand strong { display: block; font: 700 13pt/1.2 "Source Serif 4", Georgia, serif; color: #0a3320; }
+    .pt-brand span { display: block; font-size: 8.5pt; color: #5d6b62; letter-spacing: .04em; text-transform: uppercase; }
+    .pt-doc { text-align: end; }
+    .pt-doc span { display: block; font-size: 7.5pt; letter-spacing: .14em; text-transform: uppercase; color: #8a7400; font-weight: 700; }
+    .pt-doc b { font-size: 10pt; color: #0a3320; }
+    .pt-rule { height: 3px; margin: 8px 0 12px; background: linear-gradient(90deg, #0a3320 0 70%, #c9a500 70% 100%); }
+
+    .pt-title { margin: 0 0 8px; font: 700 19pt/1.15 "Source Serif 4", Georgia, serif; color: #0a3320; letter-spacing: -.01em; }
+    .pt-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; margin: 0 0 14px; padding: 0; border: 1px solid #dfe6e1; border-radius: 4px; overflow: hidden; background: #f6f9f7; }
+    .pt-meta > div { padding: 6px 10px; border-inline-end: 1px solid #dfe6e1; }
+    .pt-meta > div:last-child { border-inline-end: 0; }
+    .pt-meta dt { font-size: 7pt; letter-spacing: .1em; text-transform: uppercase; color: #66756c; font-weight: 700; }
+    .pt-meta dd { margin: 1px 0 0; font-weight: 600; font-size: 9pt; overflow-wrap: anywhere; }
+
+    /* ---------- headings and text ---------- */
+    .pt-h { break-after: avoid; page-break-after: avoid; margin: 0; }
+    .pt-h2 { margin: 16px 0 8px; padding-bottom: 4px; font: 700 12.5pt/1.25 "Source Serif 4", Georgia, serif; color: #0a3320; border-bottom: 1.5px solid #c9a500; }
+    .pt-h3 { margin: 12px 0 5px; font: 700 10.5pt/1.3 "IBM Plex Sans", Roboto, Arial, sans-serif; color: #12261b; }
+    .pt-p { margin: 0 0 6px; }
+    .pt-sub { margin-top: -3px; color: #66756c; font-size: 8.5pt; break-before: avoid; }
+    .pt-empty { margin: 4px 0 10px; padding: 8px 10px; border: 1px dashed #c8d2cc; border-radius: 4px; color: #66756c; text-align: center; }
+
+    /* ---------- KPI tiles ---------- */
+    .pt-tiles { display: grid; gap: 8px; margin: 4px 0 10px; }
+    .pt-n1 { grid-template-columns: 1fr; } .pt-n2 { grid-template-columns: repeat(2, 1fr); }
+    .pt-n3 { grid-template-columns: repeat(3, 1fr); } .pt-n4 { grid-template-columns: repeat(4, 1fr); }
+    .pt-tile { break-inside: avoid; padding: 7px 10px 8px; border: 1px solid #dfe6e1; border-inline-start: 3px solid #0a3320; border-radius: 4px; background: #fbfcfb; min-width: 0; }
+    .pt-tile:nth-child(4n+2) { border-inline-start-color: #c9a500; }
+    .pt-tile:nth-child(4n+3) { border-inline-start-color: #2f7fa3; }
+    .pt-tile:nth-child(4n) { border-inline-start-color: #8a5a9e; }
+    .pt-tl { display: block; font-size: 7.5pt; letter-spacing: .07em; text-transform: uppercase; color: #5d6b62; font-weight: 700; overflow-wrap: anywhere; }
+    .pt-tv { display: block; margin-top: 1px; font: 700 17pt/1.15 "Source Serif 4", Georgia, serif; color: #0a3320; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .pt-tv small { margin-inline-start: 3px; font: 600 8.5pt "IBM Plex Sans", Arial, sans-serif; color: #5d6b62; }
+    .pt-tn { display: block; margin-top: 1px; font-size: 7.5pt; color: #66756c; }
+    .pt-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 8px; }
+    .pt-chips span { padding: 2px 9px; border: 1px solid #cfe0d4; border-radius: 99px; background: #eef5f0; color: #0a3320; font-size: 8.5pt; font-weight: 600; }
+
+    /* ---------- key / value ---------- */
+    .pt-kv { display: grid; grid-template-columns: 1fr 1fr; margin: 4px 0 10px; border: 1px solid #dfe6e1; border-radius: 4px; overflow: hidden; }
+    .pt-kv1 { grid-template-columns: 1fr; }
+    .pt-kv > div { display: grid; grid-template-columns: 38% 1fr; gap: 8px; padding: 5px 10px; border-bottom: 1px solid #edf1ee; break-inside: avoid; }
+    .pt-kv:not(.pt-kv1) > div:nth-child(odd) { border-inline-end: 1px solid #edf1ee; }
+    .pt-kv dt { color: #66756c; font-weight: 600; font-size: 8.5pt; }
+    .pt-kv dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+    /* ---------- tables ---------- */
+    .pt-tablewrap { margin: 4px 0 12px; }
+    .pt-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 9pt; border: 1px solid #dfe6e1; border-radius: 5px; overflow: hidden; }
+    .pt-table thead { display: table-header-group; }
+    .pt-table tfoot { display: table-footer-group; }
+    .pt-table th {
+        padding: 6px 8px; background: #0a3320 !important; color: #fff !important; text-align: start; vertical-align: bottom;
+        font: 700 7.5pt/1.25 "IBM Plex Sans", Roboto, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+    }
+    .pt-table td { padding: 5px 8px; vertical-align: top; border-top: 1px solid #edf1ee; overflow-wrap: anywhere; }
+    .pt-table thead + tbody tr:first-child td { border-top: 0; }
+    .pt-table tbody tr:nth-child(even) td { background: #f6f9f7 !important; }
+    .pt-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .pt-table .num { text-align: end; font-variant-numeric: tabular-nums; }
+    .pt-table .nw { white-space: nowrap; }
+    .pt-table tfoot td { background: #eef5f0 !important; font-weight: 700; border-top: 1.5px solid #0a3320; }
+    .pt-plain { border: 0; border-radius: 0; }
+    .pt-plain td { padding: 4px 6px; }
+    .pt-plain .pt-first { font-weight: 600; }
+    .pt-tnote { margin: 3px 2px 0; font-size: 7.5pt; color: #66756c; }
+
+    /* denser type as tables get wider */
+    .pt-cols-8 .pt-table, .pt-cols-9 .pt-table { font-size: 8.5pt; }
+    .pt-cols-10 .pt-table, .pt-cols-11 .pt-table, .pt-cols-12 .pt-table { font-size: 7.8pt; }
+    .pt-cols-10 .pt-table th, .pt-cols-11 .pt-table th, .pt-cols-12 .pt-table th { font-size: 6.8pt; padding: 5px 5px; }
+    .pt-cols-10 .pt-table td, .pt-cols-11 .pt-table td, .pt-cols-12 .pt-table td { padding: 4px 5px; }
+
+    /* ---------- lists ---------- */
+    .pt-list { margin: 2px 0 10px; padding: 0; list-style: none; border: 1px solid #dfe6e1; border-radius: 5px; overflow: hidden; }
+    .pt-list li { display: flex; justify-content: space-between; gap: 14px; padding: 5px 10px; border-top: 1px solid #edf1ee; break-inside: avoid; }
+    .pt-list li:first-child { border-top: 0; }
+    .pt-list li:nth-child(even) { background: #f6f9f7; }
+    .pt-list em { font-style: normal; color: #66756c; font-size: 8.5pt; text-align: end; }
+
+    /* ---------- charts ---------- */
+    .pt-chart { margin: 4px 0 12px; padding: 8px 10px; border: 1px solid #dfe6e1; border-radius: 5px; break-inside: avoid; page-break-inside: avoid; }
+    .pt-chart > svg, .pt-chart > img { display: block; width: 100%; height: auto; max-height: 78mm; margin: 0 auto; }
+    .pt-chart text { font-family: "IBM Plex Sans", Arial, sans-serif; }
+    .pt-chart figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 4px; font-size: 8pt; color: #3d4d44; }
+    .pt-chart figcaption i { display: inline-block; width: 8px; height: 8px; margin-inline-end: 5px; border-radius: 2px; }
+    .pt-mini { margin: 8px 0 0; }
+    .pt-mini .pt-table { font-size: 8pt; }
+    .pt-mini .pt-table th, .pt-mini .pt-table td { padding: 3px 6px; }
+    .pt-mini .pt-table td:first-child { font-weight: 600; }
+
+    /* ---------- footer on every page: page-margin boxes (the left text is added by umsc-print.js) ---------- */
+    @page { @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt "IBM Plex Sans", Arial, sans-serif; color: #66756c; } }
+
+    a { color: inherit !important; text-decoration: none !important; }
+}

@@ -71,6 +71,8 @@
     <link rel="stylesheet" href="{{ asset('css/umsc-refresh.css') }}?v={{ @filemtime(public_path('css/umsc-refresh.css')) }}">
     <!-- Bottom navigation for phones/tablets + lifts bottom-pinned form bars and toasts above it (loaded last) -->
     <link rel="stylesheet" href="{{ asset('css/umsc-bottom-nav.css') }}?v={{ @filemtime(public_path('css/umsc-bottom-nav.css')) }}">
+    <!-- Print reports: the sheet built by umsc-print.js (letterhead, KPI tiles, aligned tables); only applies when printing -->
+    <link rel="stylesheet" href="{{ asset('css/umsc-print.css') }}?v={{ @filemtime(public_path('css/umsc-print.css')) }}" media="print">
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
