@@ -66,6 +66,22 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNikah);
     }
 
+    // Certificate of Inheritance: a long name or value shrinks a little instead of overflowing its place.
+    function fitInheritance() {
+        var scale = sheet.offsetWidth / 1536;
+        [].forEach.call(sheet.querySelectorAll('[data-fit-width]'), function (el) {
+            var limit = parseFloat(el.getAttribute('data-fit-width')) * scale;
+            el.style.fontSize = '';
+            var base = parseFloat(window.getComputedStyle(el).fontSize), f = 1;
+            var widest = function () { return Math.max.apply(null, [].map.call(el.children, function (c) { return c.offsetWidth; }).concat([0])); };
+            while (widest() > limit && f > 0.5) { f -= 0.03; el.style.fontSize = (base * f) + 'px'; }
+        });
+    }
+    if (sheet.classList.contains('certificate--inheritance')) {
+        fitInheritance();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitInheritance);
+    }
+
     // QR code for the public verification page
     var qr = document.getElementById('qr');
     if (qr && window.QRCode) {

@@ -1,0 +1,67 @@
+/* ==========================================================================
+   UMSC Directorate of Sharia: Certificate of Inheritance
+   Reproduces the approved design. Every measurement is written in design
+   units (--u): 1 unit = 1 pixel of the 1536 x 1086 artwork, which is exactly
+   1/1536 of the A4 landscape sheet width. The toolbar, loader and print rules
+   come from umsc-certificate.css.
+   ========================================================================== */
+.certificate--inheritance{
+  --u: calc(297mm / 1536);
+  --in-green:#0a4a22; --in-green-deep:#0a3d1c; --in-ink:#141a16; --in-gold:#b8892a; --in-gold-line:#c29a33; --in-paper:#fdfbf7;
+  --in-serif:'Source Serif 4','Noto Serif','Times New Roman',Georgia,serif;
+  --in-display:'Noto Serif','Source Serif 4','Times New Roman',Georgia,serif;
+  background:var(--in-paper); color:var(--in-ink); font-family:var(--in-serif); line-height:1;
+}
+.certificate--inheritance *{ box-sizing:border-box; margin:0; padding:0; }
+.certificate--inheritance .in-art{ position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:fill; z-index:2; pointer-events:none; }
+.certificate--inheritance .in-watermark{ position:absolute; inset:0; z-index:0; opacity:.2; pointer-events:none;
+  -webkit-mask-image:radial-gradient(ellipse 52% 46% at 50% 40%, #000 0, transparent 100%); mask-image:radial-gradient(ellipse 52% 46% at 50% 40%, #000 0, transparent 100%);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%23c9b97a' stroke-width='1' stroke-opacity='.45'%3E%3Cpath d='M60 6 L72 28 L96 24 L92 48 L114 60 L92 72 L96 96 L72 92 L60 114 L48 92 L24 96 L28 72 L6 60 L28 48 L24 24 L48 28 Z'/%3E%3Ccircle cx='60' cy='60' r='16'/%3E%3Cpath d='M0 0 L12 12 M120 0 L108 12 M0 120 L12 108 M120 120 L108 108'/%3E%3C/svg%3E");
+  background-size:calc(var(--u) * 120) calc(var(--u) * 120); }
+
+/* ---- header ---- */
+.certificate--inheritance .in-certno{position:absolute;z-index:3;top:calc(var(--u) * 60);right:calc(var(--u) * 87);text-align:right;white-space:nowrap}
+.certificate--inheritance .in-certno__label{font:400 calc(var(--u) * 18.3)/calc(var(--u) * 24) var(--in-serif);color:var(--in-ink)}
+.certificate--inheritance .in-certno__value{margin-top:calc(var(--u) * 5);font:700 calc(var(--u) * 20.2)/calc(var(--u) * 26) var(--in-serif);color:var(--in-ink)}
+.certificate--inheritance .in-org{position:absolute;z-index:3;left:calc(var(--u) * 298);top:calc(var(--u) * 89);font:700 calc(var(--u) * 24.7)/calc(var(--u) * 30) var(--in-display);color:var(--in-green);white-space:nowrap}
+.certificate--inheritance .in-org span{display:block}
+.certificate--inheritance .in-dir{position:absolute;z-index:3;left:calc(var(--u) * 298);top:calc(var(--u) * 149);font:italic 400 calc(var(--u) * 20.2)/calc(var(--u) * 26) var(--in-serif);color:var(--in-ink);white-space:nowrap}
+.certificate--inheritance .in-title{position:absolute;z-index:3;left:calc(var(--u) * 280);top:calc(var(--u) * 189);width:calc(var(--u) * 996);height:calc(var(--u) * 97);display:flex;align-items:center;justify-content:center;font:700 calc(var(--u) * 50.7)/1 var(--in-display);color:#fff;letter-spacing:0;white-space:nowrap;padding-top:calc(var(--u) * 2);padding-left:calc(var(--u) * 0);text-transform:uppercase}
+
+/* ---- statement ---- */
+.certificate--inheritance .in-statement{position:absolute;z-index:3;left:calc(var(--u) * 140);top:calc(var(--u) * 320);width:calc(var(--u) * 1264);text-align:center;font:italic 400 calc(var(--u) * 26.4)/calc(var(--u) * 35.5) var(--in-serif);color:var(--in-ink);white-space:nowrap}
+
+/* ---- deceased ---- */
+.certificate--inheritance .in-pill-bg{position:absolute;z-index:3;left:calc(var(--u) * 585);top:calc(var(--u) * 448);width:calc(var(--u) * 367);height:calc(var(--u) * 44);display:block;overflow:visible}
+.certificate--inheritance .in-pill{position:absolute;z-index:3;left:calc(var(--u) * 585);top:calc(var(--u) * 448);width:calc(var(--u) * 367);height:calc(var(--u) * 44);display:flex;align-items:center;justify-content:center;font:700 calc(var(--u) * 26.3)/1 var(--in-display);color:#fff;white-space:nowrap;padding-bottom:calc(var(--u) * 2)}
+.certificate--inheritance .in-name{position:absolute;z-index:3;left:calc(var(--u) * 475);top:calc(var(--u) * 492);width:calc(var(--u) * 600);height:calc(var(--u) * 60);display:flex;align-items:center;justify-content:center;font:700 calc(var(--u) * 60.1)/calc(var(--u) * 60) var(--in-display);color:var(--in-green-deep);white-space:nowrap}
+.certificate--inheritance .in-name span, .certificate--inheritance .in-val span, .certificate--inheritance .in-passed span, .certificate--inheritance .in-place strong span{display:block;width:max-content}
+.certificate--inheritance .in-passed{position:absolute;z-index:3;left:calc(var(--u) * 388);top:calc(var(--u) * 562);width:calc(var(--u) * 760);height:calc(var(--u) * 34);display:flex;align-items:center;justify-content:center;font:italic 400 calc(var(--u) * 23.1)/calc(var(--u) * 34) var(--in-serif);color:var(--in-ink);white-space:nowrap}
+.certificate--inheritance .in-passed b{font-style:normal;font-weight:700;font-family:var(--in-display);font-size:1.29em}
+
+/* ---- estate ledger ---- */
+.certificate--inheritance .in-table{position:absolute;z-index:1;top:calc(var(--u) * 611);height:calc(var(--u) * 150);display:flex;flex-direction:column;border:calc(var(--u) * 1.6) solid #b89139;border-radius:calc(var(--u) * 7);overflow:hidden;background:#f5f3e5}
+.certificate--inheritance .in-table--l{left:calc(var(--u) * 117);width:calc(var(--u) * 638);--lw:294}
+.certificate--inheritance .in-table--r{left:calc(var(--u) * 777);width:calc(var(--u) * 648);--lw:338}
+.certificate--inheritance .in-row{flex:1 1 0;display:flex;min-height:0}
+.certificate--inheritance .in-row + .in-row{border-top:calc(var(--u) * 1.8) solid #d8c58a}
+.certificate--inheritance .in-lbl{flex:none;width:calc(var(--u) * var(--lw) - var(--u) * 1.6);display:flex;align-items:center;padding-left:calc(var(--u) * 82);background:#0a401b;color:#fff;font:400 calc(var(--u) * 21.9)/1 var(--in-serif);white-space:nowrap}
+.certificate--inheritance .in-val{flex:1 1 auto;min-width:0;display:flex;align-items:center;padding-left:calc(var(--u) * 33);background:#f5f3e5;color:#0b0f0c;font:700 calc(var(--u) * 24.5)/1 var(--in-display);white-space:nowrap}
+
+/* ---- epigraph ---- */
+.certificate--inheritance .in-quote{position:absolute;z-index:3;left:calc(var(--u) * 266);top:calc(var(--u) * 795);width:calc(var(--u) * 1000);text-align:center;font:italic 400 calc(var(--u) * 24.6)/calc(var(--u) * 32) var(--in-serif);color:var(--in-ink);white-space:nowrap}
+.certificate--inheritance .in-surah{position:absolute;z-index:3;left:calc(var(--u) * 568);top:calc(var(--u) * 880);width:calc(var(--u) * 400);text-align:center;font:400 calc(var(--u) * 21.2)/calc(var(--u) * 24) var(--in-serif);color:var(--in-ink);white-space:nowrap}
+
+/* ---- footer ---- */
+.certificate--inheritance .in-sign{position:absolute;z-index:3;left:calc(var(--u) * 97);top:calc(var(--u) * 963);width:calc(var(--u) * 400);text-align:center;white-space:nowrap}
+.certificate--inheritance .in-sign__name{font:700 calc(var(--u) * 22.8)/calc(var(--u) * 30) var(--in-serif);color:var(--in-ink)}
+.certificate--inheritance .in-sign__role{margin-top:calc(var(--u) * -2);font:400 calc(var(--u) * 15.9)/calc(var(--u) * 24) var(--in-serif);color:var(--in-ink)}
+.certificate--inheritance .in-date{position:absolute;z-index:3;left:calc(var(--u) * 599);top:calc(var(--u) * 954);width:calc(var(--u) * 300);text-align:center;white-space:nowrap}
+.certificate--inheritance .in-date small{display:block;font:400 calc(var(--u) * 16.8)/calc(var(--u) * 22) var(--in-serif);color:var(--in-ink)}
+.certificate--inheritance .in-date strong{display:block;margin-top:calc(var(--u) * 1);font:700 calc(var(--u) * 20.5)/calc(var(--u) * 28) var(--in-serif);color:var(--in-green-deep)}
+.certificate--inheritance .in-place{position:absolute;z-index:3;left:calc(var(--u) * 975);top:calc(var(--u) * 954);width:calc(var(--u) * 200);white-space:nowrap}
+.certificate--inheritance .in-place small{display:block;font:400 calc(var(--u) * 16.3)/calc(var(--u) * 22) var(--in-serif);color:var(--in-ink)}
+.certificate--inheritance .in-place strong{display:block;margin-top:calc(var(--u) * 3);font:700 calc(var(--u) * 22.4)/calc(var(--u) * 28) var(--in-serif);color:var(--in-green-deep)}
+.certificate--inheritance .in-qr{position:absolute;z-index:3;left:calc(var(--u) * 1290);top:calc(var(--u) * 886);width:calc(var(--u) * 121);height:calc(var(--u) * 117);background:#fff;border:calc(var(--u) * 2) solid #1d2a22;border-radius:calc(var(--u) * 8);padding:calc(var(--u) * 8);display:flex;align-items:center;justify-content:center}
+.certificate--inheritance .in-qr canvas, .certificate--inheritance .in-qr img{width:100% !important;height:auto !important;aspect-ratio:1 / 1;display:block}
+.certificate--inheritance .in-scan{position:absolute;z-index:3;left:calc(var(--u) * 1222);top:calc(var(--u) * 1011);width:calc(var(--u) * 220);text-align:center;font:400 calc(var(--u) * 13.6)/calc(var(--u) * 22) var(--in-serif);color:var(--in-ink);white-space:nowrap}

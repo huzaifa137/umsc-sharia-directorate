@@ -10,6 +10,10 @@
     {{-- Certificate of Marriage: the approved artwork layout (design-unit positioning). --}}
     <link rel="stylesheet" href="{{ asset('css/umsc-certificate-nikah.css') }}">
 @endif
+@if (!empty($inheritance))
+    {{-- Certificate of Inheritance: the approved artwork layout (design-unit positioning). --}}
+    <link rel="stylesheet" href="{{ asset('css/umsc-certificate-inheritance.css') }}">
+@endif
 <style>
     @page { size: A4 {{ ($orientation ?? 'landscape') === 'portrait' ? 'portrait' : 'landscape' }}; margin: 0; }
 </style>
