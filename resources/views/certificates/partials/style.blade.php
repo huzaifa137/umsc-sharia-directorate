@@ -5,10 +5,10 @@
 <link
     href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif:wght@600;700&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500;1,8..60,600&display=swap"
     rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/umsc-certificate.css') }}">
+<link rel="stylesheet" href="{{ asset('css/umsc-certificate.css') }}?v={{ @filemtime(public_path('css/umsc-certificate.css')) }}">
 @if (!empty($nikah))
     {{-- Certificate of Marriage: the approved artwork layout (design-unit positioning). --}}
-    <link rel="stylesheet" href="{{ asset('css/umsc-certificate-nikah.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/umsc-certificate-nikah.css') }}?v={{ @filemtime(public_path('css/umsc-certificate-nikah.css')) }}">
 @endif
 @if (!empty($inheritance))
     {{-- Certificate of Inheritance: the approved artwork layout (design-unit positioning). --}}

@@ -1,15 +1,20 @@
-{{-- Certificate of Marriage (Nikah).
-     Standalone sheet: it reproduces the approved design exactly (green and gold
-     artwork border, emblem, ribbon title, photographs, statement, signature
-     block and QR), so it does not use the generic certificates.layout.
-     Every element is positioned in "design units" (1491 x 1055, the size of the
-     approved artwork) by public/css/umsc-certificate-nikah.css. The toolbar,
-     QR code, print and PDF behaviour are shared with the other certificates
-     (public/js/umsc-certificate.js). --}}
+{{-- Certificate of Nikah.
+     Standalone sheet reproducing the approved "Elegant Green and Gold" design:
+     swept green and gold border, emblem, ribbon title, framed photographs,
+     ampersand, blessing, signature block and QR. It does not use the generic
+     certificates.layout. Every element is positioned in design units
+     (1536 x 1086, an A4 landscape sheet) by public/css/umsc-certificate-nikah.css.
+     The toolbar, QR code, print and PDF behaviour are shared with the other
+     certificates (public/js/umsc-certificate.js). --}}
 @php
+    // Cache-busting: the browser must never serve an older copy of the certificate artwork, stylesheet or script.
+    $v = function (string $path) {
+        $file = public_path($path);
+        return asset($path) . '?v=' . (is_file($file) ? filemtime($file) : time());
+    };
     $record = $application;
     $certType = 'nikah';
-    $titleEn = 'Certificate of Marriage';
+    $titleEn = 'Certificate of Nikah';
     $orientation = 'landscape';
 
     $certNo = $record->application_id ?? ('UMSC-NIKAH-' . $record->id);
@@ -24,16 +29,8 @@
     $groomLines = array_values(array_filter([$up($groomGiven), $up($groomSur)], 'strlen'));
     $brideLines = array_values(array_filter([$up($brideGiven), $up($brideSur)], 'strlen'));
 
-    $w1 = $up(trim(($application->witness1_given_name ?? '') . ' ' . ($application->witness1_surname ?? '')));
-    $w2 = $up(trim(($application->witness2_given_name ?? '') . ' ' . ($application->witness2_surname ?? '')));
-    $witnesses = array_values(array_filter([$w1, $w2], 'strlen'));
-
-    $masjid = $up($application->masjid_name ?? 'UMSC Headquarters');
-    $imam = trim((string) ($application->imam_name ?? ''));
-
     $issuedOn = \App\Services\CertificateVerifier::issuedOn($record);
     $verifyUrl = \App\Services\CertificateVerifier::url($certType, $record->id);
-    $verifyCode = \App\Services\CertificateVerifier::code($certType, $record->id);
     $place = $record->officer_district ?? 'Uganda';
 @endphp
 <!DOCTYPE html>
@@ -56,45 +53,25 @@
             <div class="cert-fit">
                 <article class="certificate certificate--nikah" data-orientation="landscape" data-filename="{{ $downloadFilename }}">
 
-                    <img class="nk-frame" src="{{ asset('assets/certificates/nikah-frame-landscape.png') }}" alt="" aria-hidden="true">
                     <div class="nk-watermark" aria-hidden="true"></div>
+                    <img class="nk-frame" src="{{ $v('assets/certificates/nikah-frame-landscape.png') }}" alt="" aria-hidden="true">
 
                     {{-- Header --}}
-                    <div class="nk-bismillah" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</div>
+                    <div class="nk-bismillah" lang="ar" dir="rtl"><span class="nk-fit" data-target-width="300">بسم الله الرحمن الرحيم</span></div>
 
-                    <div class="nk-certno">
-                        <div class="nk-certno__label">Certificate no.</div>
-                        <div class="nk-certno__value">{{ $certNo }}</div>
-                    </div>
+                    <img class="nk-emblem" src="{{ $v('assets/certificates/nikah-emblem.png') }}" alt="UMSC emblem">
 
-                    <img class="nk-emblem" src="{{ asset('assets/certificates/nikah-emblem.png') }}" alt="UMSC emblem">
-
-                    <div class="nk-org">Uganda Muslim Supreme Council</div>
+                    <div class="nk-org"><span class="nk-fit" data-target-width="684">UGANDA MUSLIM SUPREME COUNCIL</span></div>
                     <div class="nk-dir">
-                        <span>Directorate of Sharia</span><i aria-hidden="true"></i><span class="ar" lang="ar" dir="rtl">مديرية الشريعة</span>
+                        <span class="en nk-fit" data-target-width="310">DIRECTORATE OF SHARIA</span><i aria-hidden="true"></i><span class="ar nk-fit" lang="ar" dir="rtl" data-target-width="158">مديرية الشريعة</span>
                     </div>
 
                     {{-- Ribbon title --}}
-                    <svg class="nk-ribbon" viewBox="0 0 992 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-                        <defs>
-                            <linearGradient id="nkRibGold" x1="0" y1="0" x2="1" y2="0">
-                                <stop offset="0" stop-color="#a97b10" />
-                                <stop offset=".5" stop-color="#d9b13d" />
-                                <stop offset="1" stop-color="#a97b10" />
-                            </linearGradient>
-                        </defs>
-                        <path d="M32 2 H960 C960 15 970 21 981 28 C987 32 990 35 990 38 C990 41 987 44 981 48 C970 55 960 61 960 74 H32 C32 61 22 55 11 48 C5 44 2 41 2 38 C2 35 5 32 11 28 C22 21 32 15 32 2 Z" fill="none" stroke="url(#nkRibGold)" stroke-width="3.2" />
-                        <path d="M38 8.5 H954 C955 19 962 25 972 31 C978 34.5 981 36.5 981 38 C981 39.5 978 41.5 972 45 C962 51 955 57 954 67.5 H38 C37 57 30 51 20 45 C14 41.5 11 39.5 11 38 C11 36.5 14 34.5 20 31 C30 25 37 19 38 8.5 Z" fill="#0b4a22" stroke="#fdf8e6" stroke-width="2" />
-                    </svg>
-                    <h1 class="nk-title">{{ $titleEn }}</h1>
+                    <img class="nk-ribbon" src="{{ $v('assets/certificates/nikah-ribbon.png') }}" alt="" aria-hidden="true">
+                    <h1 class="nk-title"><span class="nk-fit" data-target-width="777">{{ $titleEn }}</span></h1>
+                    <img class="nk-divider" src="{{ $v('assets/certificates/nikah-divider.png') }}" alt="" aria-hidden="true">
 
-                    <div class="nk-title-ar-wrap">
-                        <i class="nk-rule nk-rule--l"></i>
-                        <div class="nk-title-ar" lang="ar" dir="rtl">شهادة زواج</div>
-                        <i class="nk-rule nk-rule--r"></i>
-                    </div>
-
-                    <p class="nk-certify">This is to certify that the marriage (Nikah) between</p>
+                    <p class="nk-certify">This is to certify that the marriage (Nikah) has been solemnised<br>in accordance with the Islamic Sharia.</p>
 
                     {{-- Parties --}}
                     <div class="nk-photo nk-photo--l {{ $application->groom_photo_path ? '' : 'is-empty' }}">
@@ -108,67 +85,37 @@
                         @endif
                     </div>
 
-                    <div class="nk-party nk-party--l">
-                        <div class="nk-pill">The Groom</div>
-                        <div class="nk-name" data-fit-width="236">
-                            @foreach ($groomLines as $line)<span>{{ $line }}</span>@endforeach
-                        </div>
+                    <div class="nk-pill nk-pill--l"><span class="nk-fit" data-target-width="131">The Groom</span></div>
+                    <div class="nk-pill nk-pill--r"><span class="nk-fit" data-target-width="116">The Bride</span></div>
+
+                    <div class="nk-name nk-name--l" data-fit-width="250">
+                        @foreach ($groomLines as $line)<span>{{ $line }}</span>@endforeach
                     </div>
-                    <div class="nk-vrule nk-vrule--1"></div>
-                    <div class="nk-amp" aria-hidden="true">
-                        <svg viewBox="0 0 108.9 104.1" xmlns="http://www.w3.org/2000/svg" focusable="false">@include('certificates.partials.nikah-ampersand')</svg>
-                    </div>
-                    <div class="nk-vrule nk-vrule--2"></div>
-                    <div class="nk-party nk-party--r">
-                        <div class="nk-pill">The Bride</div>
-                        <div class="nk-name" data-fit-width="236">
-                            @foreach ($brideLines as $line)<span>{{ $line }}</span>@endforeach
-                        </div>
+                    <div class="nk-name nk-name--r" data-fit-width="250">
+                        @foreach ($brideLines as $line)<span>{{ $line }}</span>@endforeach
                     </div>
 
-                    {{-- Statement --}}
-                    <p class="nk-statement" data-fit-lines="3">
-                        was solemnised in accordance with Islamic Sharia at <b>{{ $masjid }}</b>@if ($imam !== ''), officiated by <strong>{{ $imam }}</strong>@endif,
-                        @if (count($witnesses))
-                            in the presence of
-                            @foreach ($witnesses as $i => $wname)<b>{{ $wname }}</b>@if ($i < count($witnesses) - 2), @elseif ($i === count($witnesses) - 2) and @endif @endforeach,
-                            and has
-                        @else
-                            and has
-                        @endif
-                        been entered in the register of the Directorate of Sharia of the Uganda Muslim Supreme Council.
-                    </p>
+                    <i class="nk-rule nk-rule--l" aria-hidden="true"></i>
+                    <img class="nk-amp" src="{{ $v('assets/certificates/nikah-ampersand.png') }}" alt="&amp;">
+                    <i class="nk-rule nk-rule--r" aria-hidden="true"></i>
 
-                    <div class="nk-dua-wrap">
-                        <i class="nk-rule nk-rule--dl"></i>
-                        <div class="nk-dua-ar" lang="ar" dir="rtl">بارك الله لكما وبارك عليكما وجمع بيتكما في خير</div>
-                        <i class="nk-rule nk-rule--dr"></i>
-                    </div>
-                    <p class="nk-dua-en">May Allah bless you both, shower His blessings upon you, and unite you in goodness.</p>
+                    {{-- Blessing --}}
+                    <p class="nk-dua">May Allah bless you both, shower His blessings upon you,<br>and unite you in goodness.</p>
 
                     {{-- Footer --}}
-                    <div class="nk-hline"></div>
+                    <i class="nk-sign__line" aria-hidden="true"></i>
+                    <div class="nk-sign__name">Prof. Dr. Ziyad S. Lubanga</div>
+                    <div class="nk-sign__role">Director of Sharia, Uganda Muslim Supreme Council</div>
 
-                    <div class="nk-sign">
-                        <div class="nk-sign__line"></div>
-                        <div class="nk-sign__name">Prof. Dr. Ziyad S. Lubanga</div>
-                        <div class="nk-sign__role">Director of Sharia, Uganda Muslim Supreme Council</div>
-                        <div class="nk-sign__ar" lang="ar" dir="rtl">مدير الشريعة</div>
-                    </div>
+                    <i class="nk-vdiv nk-vdiv--1" aria-hidden="true"></i>
+                    <div class="nk-issue__l1">Date of Issue</div>
+                    <div class="nk-issue__v1">{{ $issuedOn->format('j F Y') }}</div>
+                    <div class="nk-issue__l2">Place of Issue</div>
+                    <div class="nk-issue__v2">{{ $place }}</div>
+                    <i class="nk-vdiv nk-vdiv--2" aria-hidden="true"></i>
 
-                    <div class="nk-vdiv nk-vdiv--1"></div>
-                    <div class="nk-issue">
-                        <small>Date of issue</small>
-                        <strong>{{ $issuedOn->format('j F Y') }}</strong>
-                        <small class="nk-issue__gap">Place of issue</small>
-                        <strong>{{ $place }}</strong>
-                    </div>
-                    <div class="nk-vdiv nk-vdiv--2"></div>
-
-                    <div class="nk-verify">
-                        <small>Scan to check this certificate</small>
-                        <div class="nk-verify__code">{{ $verifyCode }}</div>
-                    </div>
+                    <i class="nk-verify__line" aria-hidden="true"></i>
+                    <div class="nk-verify__text">Scan to verify this certificate</div>
                     <div class="nk-qr" id="qr" data-url="{{ $verifyUrl }}"></div>
 
                 </article>
@@ -176,7 +123,7 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/umsc-certificate.js') }}"></script>
+    <script src="{{ $v('js/umsc-certificate.js') }}"></script>
 </body>
 
 </html>

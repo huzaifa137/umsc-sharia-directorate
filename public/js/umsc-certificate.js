@@ -44,9 +44,18 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBody);
 
 
-    // Certificate of Marriage: long names and a long statement shrink a little instead of overflowing.
+    // Certificate of Nikah (design width 1536): headings and Arabic are fitted to the artwork width, and long names shrink a little instead of overflowing.
     function fitNikah() {
-        var scale = sheet.offsetWidth / 1491;
+        var scale = sheet.offsetWidth / 1536;
+        [].forEach.call(sheet.querySelectorAll('[data-target-width]'), function (el) {
+            var holder = el.parentNode;
+            el.style.fontSize = '';
+            holder.style.fontSize = '';
+            var base = parseFloat(window.getComputedStyle(el).fontSize);
+            var want = parseFloat(el.getAttribute('data-target-width')) * scale;
+            var have = el.offsetWidth;
+            if (have > 0 && want > 0) el.style.fontSize = (base * want / have) + 'px';
+        });
         [].forEach.call(sheet.querySelectorAll('[data-fit-width]'), function (el) {
             var limit = parseFloat(el.getAttribute('data-fit-width')) * scale;
             el.style.fontSize = '';
@@ -54,12 +63,6 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
             var widest = function () { return Math.max.apply(null, [].map.call(el.children, function (c) { return c.offsetWidth; }).concat([0])); };
             while (widest() > limit && f > 0.55) { f -= 0.03; el.style.fontSize = (base * f) + 'px'; }
         });
-        var st = sheet.querySelector('.nk-statement');
-        if (st) {
-            st.style.fontSize = '';
-            var sb = parseFloat(window.getComputedStyle(st).fontSize), sf = 1;
-            while (st.scrollHeight - st.clientHeight > 1 && sf > 0.62) { sf -= 0.03; st.style.fontSize = (sb * sf) + 'px'; }
-        }
     }
     if (sheet.classList.contains('certificate--nikah')) {
         fitNikah();
