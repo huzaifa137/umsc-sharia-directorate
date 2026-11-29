@@ -15,29 +15,61 @@
     @endphp
 
     <div class="container-xxl flex-grow-1 container-p-y">
-        <x-ui.page-header title="Users" subtitle="Accounts, roles and access across the Directorate."
-            :crumbs="['Dashboard' => route('user.dashboard'), 'Users' => null]">
+        <x-ui.hero title="Users" icon="bx-group"
+            lede="Accounts, roles and access across the Directorate. See who can sign in, who is waiting, and who needs attention."
+            :crumbs="['Dashboard' => route('user.dashboard'), 'Users' => null]"
+            :stats="[
+                ['label' => 'Accounts in your scope', 'value' => $totalUsers, 'icon' => 'bx-group', 'tone' => 'all', 'href' => route('manage.users'), 'on' => true],
+                ['label' => 'Active', 'value' => $active, 'icon' => 'bx-check-circle', 'tone' => 'green', 'href' => route('manage.users', ['status' => 'active'])],
+                ['label' => 'Not yet active', 'value' => $inactive, 'icon' => 'bx-time-five', 'tone' => 'amber', 'href' => route('manage.users', ['status' => 'pending'])],
+                ['label' => 'Restricted', 'value' => $restricted, 'icon' => 'bx-lock-alt', 'tone' => 'red', 'href' => route('manage.users', ['status' => 'suspended'])],
+            ]">
             @can_permission('users.create')
-                <a href="{{ route('add.users') }}" class="ui-btn ui-btn--primary"><i class="bx bx-user-plus"></i> Add user</a>
+                <a href="{{ route('add.users') }}" class="ml-btn ml-btn--gold"><i class="bx bx-user-plus"></i>Add user</a>
             @endcan_permission
             @can_permission('users.view')
-                <a href="{{ route('manage.users') }}" class="ui-btn"><i class="bx bx-list-ul"></i> All accounts</a>
+                <a href="{{ route('manage.users') }}" class="ml-btn"><i class="bx bx-list-ul"></i>All accounts</a>
             @endcan_permission
-        </x-ui.page-header>
+            @can_permission('roles.view')
+                <a href="{{ route('roles.index') }}" class="ml-btn"><i class="bx bx-customize"></i>Roles</a>
+            @endcan_permission
+        </x-ui.hero>
 
-        <x-ui.stats :cols="4">
-            <x-ui.stat label="Accounts" :value="$totalUsers" note="In your scope" icon="bx-group"
-                :href="route('manage.users')" />
-            <x-ui.stat label="Active" :value="$active" note="Can sign in" icon="bx-check-circle"
-                :href="route('manage.users', ['status' => 'active'])" />
-            <x-ui.stat label="Not yet active" :value="$inactive" note="Awaiting first sign-in" icon="bx-time-five"
-                :tone="$inactive ? 'warn' : null" :href="route('manage.users', ['status' => 'pending'])" />
-            <x-ui.stat label="Restricted" :value="$restricted" note="Suspended, locked or banned" icon="bx-lock-alt"
-                :tone="$restricted ? 'bad' : null" :href="route('manage.users', ['status' => 'suspended'])" />
-        </x-ui.stats>
+        @if ($neverSignedIn)
+            <div class="adm-alert" role="status">
+                <i class="bx bx-info-circle" aria-hidden="true"></i>
+                <span><strong>{{ number_format($neverSignedIn) }}</strong> active {{ \Illuminate\Support\Str::plural('account', $neverSignedIn) }} created over a week ago {{ $neverSignedIn === 1 ? 'has' : 'have' }} never signed in. Check that the login details reached {{ $neverSignedIn === 1 ? 'that person' : 'those people' }}.</span>
+                @can_permission('users.view')
+                    <a href="{{ route('manage.users', ['status' => 'active']) }}" class="ui-link">Review</a>
+                @endcan_permission
+            </div>
+        @endif
 
         <div class="adm-cols">
             <div class="ui-stack">
+                {{-- Status distribution --}}
+                @if ($totalUsers)
+                    @php
+                        $pct = fn ($n) => round($n / max(1, $totalUsers) * 100, 1);
+                        $segments = [['Active', $active, 'ok'], ['Not yet active', $inactive, 'warn'], ['Restricted', $restricted, 'bad']];
+                    @endphp
+                    <section class="card">
+                        <div class="card-body">
+                            <h2 class="h6 mb-3">Account health</h2>
+                            <div class="adm-statusbar" role="img" aria-label="Active {{ $active }}, not yet active {{ $inactive }}, restricted {{ $restricted }}">
+                                @foreach ($segments as [$label, $n, $tone])
+                                    @if ($n)<span class="is-{{ $tone }}" style="width: {{ $pct($n) }}%"></span>@endif
+                                @endforeach
+                            </div>
+                            <ul class="adm-legend">
+                                @foreach ($segments as [$label, $n, $tone])
+                                    <li><i class="is-{{ $tone }}"></i>{{ $label }} <strong>{{ number_format($n) }}</strong> <em>{{ $pct($n) }}%</em></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </section>
+                @endif
+
                 {{-- Accounts by role --}}
                 <section class="card">
                     <div class="card-header d-flex justify-content-between align-items-start gap-3">
@@ -115,6 +147,7 @@
                                         <th>Role</th>
                                         <th>Phone</th>
                                         <th>Status</th>
+                                        <th>Last sign-in</th>
                                         <th>Added</th>
                                     </tr>
                                 </thead>
@@ -134,6 +167,7 @@
                                             <td><span class="adm-role" style="--role: {{ $u->role_color }}">{{ $u->role_name ?? 'No role' }}</span></td>
                                             <td class="adm-num">{{ $u->phonenumber ?: '—' }}</td>
                                             <td><x-ui.status-badge :status="$statusOf($u)" /></td>
+                                            <td class="adm-muted">{{ $u->last_login_at ? $u->last_login_at->diffForHumans() : 'Never' }}</td>
                                             <td class="adm-muted">{{ optional($u->created_at)->format('d M Y') }}</td>
                                         </tr>
                                     @endforeach
@@ -149,6 +183,21 @@
 
             {{-- Administration shortcuts --}}
             <aside class="ui-stack">
+                @if ($attention->isNotEmpty())
+                    <section class="card">
+                        <div class="card-header"><h2 class="h5 mb-0">Needs attention</h2><p class="text-muted small mb-0 mt-1">Suspended, locked or banned accounts.</p></div>
+                        <ul class="adm-links">
+                            @foreach ($attention as $u)
+                                @php $name = trim($u->firstname . ' ' . $u->lastname) ?: $u->username; @endphp
+                                <li><a href="{{ route('manage.users', ['q' => $u->username]) }}">
+                                        <span class="adm-avatar">{{ mb_strtoupper(mb_substr($name, 0, 1)) }}</span>
+                                        <span><strong>{{ $name }}</strong><small>{{ $u->role_name ?? 'No role' }}</small></span>
+                                        <x-ui.status-badge :status="$statusOf($u)" /></a></li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+
                 <section class="card">
                     <div class="card-header"><h2 class="h5 mb-0">Administration</h2></div>
                     <ul class="adm-links">

@@ -25,7 +25,8 @@
     @stack('head')
 </head>
 
-<body class="umsc-public">
+@php $embed = request()->boolean('embed'); @endphp
+<body class="umsc-public{{ $embed ? ' is-embed' : '' }}">
     @include('layouts.page-loader')
     <a href="#main" class="u-skip">Skip to content</a>
 
@@ -40,6 +41,7 @@
         </div>
     </div>
 
+    @unless ($embed)
     <header class="u-header">
         <div class="u-wrap">
             <a href="{{ url('/') }}" class="u-brand" aria-label="Directorate of Sharia, home">
@@ -64,11 +66,13 @@
             </ul>
         </div>
     </header>
+    @endunless
 
     <main id="main">
         @yield('content')
     </main>
 
+    @unless ($embed)
     <footer class="u-footer">
         <div class="u-wrap">
             <div class="u-footer-top">
@@ -113,6 +117,7 @@
             </div>
         </div>
     </footer>
+    @endunless
 
     <script src="{{ asset('js/umsc-public.js') }}"></script>
     @stack('scripts')

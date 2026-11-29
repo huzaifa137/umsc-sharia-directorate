@@ -244,7 +244,7 @@
 {{-- Change status --}}
 @if ($canChange)
 <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <form class="modal-content" action="{{ route('consultancy.status', $c->id) }}" method="POST">
             @csrf
             <div class="modal-header">

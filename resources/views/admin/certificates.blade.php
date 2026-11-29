@@ -282,7 +282,7 @@
 
     {{-- Quick edit: correct the few printed details (Imam, venue...) without opening the full application. --}}
     <div class="modal fade" id="quickEditModal" tabindex="-1" aria-labelledby="quickEditTitle" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header ct-modal-head">
                     <h5 class="modal-title" id="quickEditTitle">Correct details before printing</h5>

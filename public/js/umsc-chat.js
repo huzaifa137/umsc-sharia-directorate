@@ -187,7 +187,7 @@
     function attachment(m) {
         if (!m.attachment) return '';
         var u = esc(m.attachment);
-        if (m.attachment_type === 'image') return '<a href="' + u + '" target="_blank" rel="noopener"><img src="' + u + '" alt="Image attachment" loading="lazy"></a>';
+        if (m.attachment_type === 'image') return '<a href="' + u + '" data-docview="file" data-docview-title="Image attachment"><img src="' + u + '" alt="Image attachment" loading="lazy"></a>';
         if (m.attachment_type === 'video') return '<video src="' + u + '" controls preload="metadata"></video>';
         if (m.attachment_type === 'audio') return '<audio src="' + u + '" controls preload="none"></audio>';
         return '<a class="chat-dl" href="' + u + '" data-download data-loader="Preparing your file..."><i class="bx bx-file" aria-hidden="true"></i> Download attachment</a>';

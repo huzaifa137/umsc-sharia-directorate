@@ -13,12 +13,18 @@
     @endphp
 
     <div class="container-xxl flex-grow-1 container-p-y">
-        <x-ui.page-header title="Roles & privileges" subtitle="What each role can see and do. Visibility of records is set by the role's scope."
-            :crumbs="['Users' => route('users.dashboard'), 'Roles & privileges' => null]">
+        <x-ui.hero title="Roles & privileges" icon="bx-customize"
+            lede="What each role can see and do. A role's scope decides which records it can see; its privileges decide which actions it can take."
+            :crumbs="['Users' => route('users.dashboard'), 'Roles & privileges' => null]"
+            :stats="[
+                ['label' => 'Roles', 'value' => $roles->count(), 'icon' => 'bx-customize', 'tone' => 'all', 'on' => true],
+                ['label' => 'Privileges in the catalogue', 'value' => collect($permissions)->flatten()->count(), 'icon' => 'bx-key', 'tone' => 'green'],
+            ]">
             @can_permission('roles.manage')
-                <button type="button" class="ui-btn ui-btn--primary" id="openCreateRoleBtn"><i class="bx bx-plus"></i> New role</button>
+                <button type="button" class="ml-btn ml-btn--gold" id="openCreateRoleBtn"><i class="bx bx-plus"></i>New role</button>
             @endcan_permission
-        </x-ui.page-header>
+            <a href="{{ route('users.dashboard') }}" class="ml-btn"><i class="bx bx-group"></i>Users</a>
+        </x-ui.hero>
 
         @if ($roles->isEmpty())
             <section class="card"><x-ui.empty-state icon="bx-customize" title="No roles to display" text="There are no roles in your scope." /></section>
@@ -161,7 +167,8 @@
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <label class="form-label" for="roleName">Role name <span class="ui-req">*</span></label>
-                                        <input type="text" id="roleName" name="name" class="form-control" required>
+                                        <input type="text" id="roleName" name="name" class="form-control" required maxlength="100" autocomplete="off">
+                                        <div class="invalid-feedback" data-err="name"></div>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label" for="roleDataScope">Visibility scope <span class="ui-req">*</span></label>
@@ -174,10 +181,12 @@
                                                 <option value="global" id="globalScopeOption">Entire system (Director only)</option>
                                             @endfull_access
                                         </select>
+                                        <div class="invalid-feedback" data-err="data_scope"></div>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label" for="roleDescription">Description</label>
-                                        <input type="text" id="roleDescription" name="description" class="form-control" placeholder="What is this role responsible for?">
+                                        <input type="text" id="roleDescription" name="description" class="form-control" maxlength="500" placeholder="What is this role responsible for?">
+                                        <div class="invalid-feedback" data-err="description"></div>
                                     </div>
                                     <div class="col-md-3">
                                         <label class="form-label" for="roleColor">Marker colour</label>
@@ -186,6 +195,7 @@
                                     <div class="col-md-3">
                                         <label class="form-label" for="roleLevel">Rank level <span class="ui-req">*</span></label>
                                         <input type="number" id="roleLevel" name="level" class="form-control" min="1" max="{{ $maxLevel }}" value="{{ min(15, $maxLevel) }}" required>
+                                        <div class="invalid-feedback" data-err="level"></div>
                                         <p class="ui-hint mb-0">Higher ranks manage lower ones. Your maximum is {{ $maxLevel }}.</p>
                                     </div>
                                 </div>
@@ -196,8 +206,12 @@
 
                         <div class="card">
                             <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-                                <h3 class="h6 mb-0">Privileges</h3>
-                                <div class="d-flex gap-2">
+                                <div>
+                                    <h3 class="h6 mb-0">Privileges</h3>
+                                    <p class="ui-hint mb-0"><span id="permCount">0</span> of {{ collect($permissions)->flatten()->count() }} selected</p>
+                                </div>
+                                <div class="d-flex gap-2 flex-wrap align-items-center">
+                                    <input type="search" id="permSearch" class="form-control form-control-sm adm-perm-search" placeholder="Search privileges…" aria-label="Search privileges" autocomplete="off">
                                     <button type="button" class="ui-btn" id="selectAllPerms">Select all</button>
                                     <button type="button" class="ui-btn" id="deselectAllPerms">Clear</button>
                                 </div>
@@ -205,7 +219,7 @@
                             <div class="card-body">
                                 <div class="adm-perm-grid" id="permissionGroups">
                                     @foreach ($permissions as $module => $modulePermissions)
-                                        <div class="adm-perm-group">
+                                        <div class="adm-perm-group" data-group>
                                             <header>
                                                 <strong>{{ $module }}</strong>
                                                 <a href="#" class="select-all-link" data-module="{{ $module }}">Toggle all</a>
@@ -213,13 +227,15 @@
                                             @foreach ($modulePermissions as $permission)
                                                 <div class="form-check">
                                                     <input class="form-check-input permission-checkbox" type="checkbox" value="{{ $permission->id }}"
-                                                        data-module="{{ $module }}" id="perm-{{ $permission->id }}" name="permissions[]">
-                                                    <label class="form-check-label" for="perm-{{ $permission->id }}">{{ $permission->name }}</label>
+                                                        data-module="{{ $module }}" id="perm-{{ $permission->id }}" name="permissions[]"
+                                                        @unless (in_array($permission->id, $grantable ?? [], true)) data-locked="1" disabled @endunless>
+                                                    <label class="form-check-label" for="perm-{{ $permission->id }}">{{ $permission->name }}@unless (in_array($permission->id, $grantable ?? [], true)) <i class="bx bx-lock-alt adm-lock" title="You do not hold this privilege, so you cannot grant it"></i>@endunless</label>
                                                 </div>
                                             @endforeach
                                         </div>
                                     @endforeach
                                 </div>
+                                <p class="ui-hint mt-2 mb-0 d-none" id="permNoMatch">No privileges match your search.</p>
                             </div>
                         </div>
                     </div>
@@ -233,106 +249,7 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var rolesData = @json($roles->keyBy('id'));
-            var csrf = document.querySelector('meta[name="csrf-token"]').content;
-            var $ = function (id) { return document.getElementById(id); };
-
-            // View switch and role selection
-            document.querySelectorAll('.adm-tab[data-view]').forEach(function (t) {
-                t.addEventListener('click', function () {
-                    document.querySelectorAll('.adm-tab[data-view]').forEach(function (x) { x.classList.toggle('is-active', x === t); });
-                    var detail = t.dataset.view === 'detail';
-                    var d = $('view-detail'), c = $('view-compare');
-                    if (d) d.hidden = !detail;
-                    if (c) c.hidden = detail;
-                });
-            });
-            document.querySelectorAll('.adm-roleitem').forEach(function (b) {
-                b.addEventListener('click', function () {
-                    document.querySelectorAll('.adm-roleitem').forEach(function (x) { x.classList.toggle('is-active', x === b); });
-                    document.querySelectorAll('.adm-pane').forEach(function (p) { p.hidden = p.dataset.pane !== b.dataset.role; });
-                });
-            });
-
-            // Role editor
-            var modalEl = $('roleModal');
-            var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-            var f = { id: $('roleId'), name: $('roleName'), scope: $('roleDataScope'), desc: $('roleDescription'), color: $('roleColor'), level: $('roleLevel') };
-            var fixed = [f.name, f.scope, f.level];
-
-            function reset() {
-                $('roleForm').reset();
-                f.id.value = '';
-                $('roleModalTitle').textContent = 'New role';
-                $('systemRoleNotice').classList.add('d-none');
-                fixed.forEach(function (el) { el.disabled = false; });
-                document.querySelectorAll('.permission-checkbox').forEach(function (c) { c.checked = false; });
-            }
-            function populate(role) {
-                f.id.value = role.id; f.name.value = role.name; f.scope.value = role.data_scope;
-                f.desc.value = role.description || ''; f.color.value = role.color || '#136a3b'; f.level.value = role.level;
-                document.querySelectorAll('.permission-checkbox').forEach(function (c) {
-                    c.checked = !!role.full_access || (role.permissions || []).some(function (p) { return p.id == c.value; });
-                });
-                $('systemRoleNotice').classList.toggle('d-none', !role.is_system);
-                fixed.forEach(function (el) { el.disabled = !!role.is_system; });
-            }
-            var openBtn = $('openCreateRoleBtn');
-            if (openBtn) openBtn.addEventListener('click', function () { reset(); modal.show(); });
-            document.querySelectorAll('.edit-role-btn').forEach(function (b) {
-                b.addEventListener('click', function () {
-                    reset(); $('roleModalTitle').textContent = 'Edit role'; populate(rolesData[b.dataset.id]); modal.show();
-                    setTimeout(function () { var mb = modalEl.querySelector('.modal-body'); if (mb) mb.scrollTop = 0; }, 100);
-                });
-            });
-            $('selectAllPerms').addEventListener('click', function () { document.querySelectorAll('.permission-checkbox').forEach(function (c) { c.checked = true; }); });
-            $('deselectAllPerms').addEventListener('click', function () { document.querySelectorAll('.permission-checkbox').forEach(function (c) { c.checked = false; }); });
-            document.querySelectorAll('.select-all-link').forEach(function (a) {
-                a.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    var boxes = [].slice.call(document.querySelectorAll('.permission-checkbox')).filter(function (c) { return c.dataset.module === a.dataset.module; });
-                    var all = boxes.every(function (c) { return c.checked; });
-                    boxes.forEach(function (c) { c.checked = !all; });
-                });
-            });
-
-            document.querySelectorAll('.delete-role-btn').forEach(function (b) {
-                b.addEventListener('click', function () {
-                    UMSC.confirm({ title: 'Delete "' + b.dataset.name + '"?', text: 'This cannot be undone. Accounts must be moved to another role first.', confirmText: 'Delete role', danger: true }).then(function (ok) {
-                        if (!ok) return;
-                        fetch('/roles/' + b.dataset.id, { method: 'DELETE', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' } })
-                            .then(function (r) { return r.json(); })
-                            .then(function (d) {
-                                if (d.status) { UMSC.toast('success', d.message); setTimeout(function () { location.reload(); }, 700); }
-                                else UMSC.toast('error', d.message || 'Unable to delete role.');
-                            }).catch(function () { UMSC.toast('error', 'Unable to delete role.'); });
-                    });
-                });
-            });
-
-            $('roleForm').addEventListener('submit', function (e) {
-                e.preventDefault();
-                var id = f.id.value, btn = $('roleSubmitBtn');
-                var payload = {
-                    name: f.name.value, description: f.desc.value, data_scope: f.scope.value,
-                    level: parseInt(f.level.value, 10) || 10, color: f.color.value,
-                    permissions: [].slice.call(document.querySelectorAll('.permission-checkbox:checked')).map(function (c) { return parseInt(c.value, 10); })
-                };
-                UMSC.busy(btn, true, 'Saving…');
-                fetch(id ? '/roles/' + id : '/roles', {
-                    method: id ? 'PUT' : 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
-                    body: JSON.stringify(payload)
-                }).then(function (r) { return r.json().then(function (d) { return { r: r, d: d }; }); })
-                  .then(function (o) {
-                    UMSC.busy(btn, false);
-                    if (o.d.status) { modal.hide(); UMSC.toast('success', o.d.message); setTimeout(function () { location.reload(); }, 700); return; }
-                    var msg = o.d.message || 'Unable to save role.';
-                    if (o.d.errors) msg = Object.values(o.d.errors)[0][0];
-                    UMSC.toast('error', msg);
-                  }).catch(function () { UMSC.busy(btn, false); UMSC.toast('error', 'Unable to save role.'); });
-            });
-        });
+        window.UMSC_ROLES = { roles: @json($roles->keyBy('id')), urls: { store: @json(route('roles.store')), base: @json(url('roles')) } };
     </script>
+    <script src="{{ asset('js/umsc-roles.js') }}?v={{ @filemtime(public_path('js/umsc-roles.js')) }}"></script>
 @endsection

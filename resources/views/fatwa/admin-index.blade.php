@@ -43,7 +43,7 @@
                                 <i class="bx bx-plus-circle"></i>New fatwa
                             </button>
                         @endcan_permission
-                        <a href="{{ route('fatwa.public.index') }}" target="_blank" rel="noopener" class="ml-btn"><i class="bx bx-globe"></i>View public page</a>
+                        <a href="{{ route('fatwa.public.index') }}" data-docview data-docview-title="Public fatwa page" class="ml-btn"><i class="bx bx-globe"></i>View public page</a>
                         <a href="{{ route('user.dashboard') }}" class="ml-btn"><i class="bx bx-line-chart"></i>Dashboard</a>
                     </div>
                 </div>
@@ -145,7 +145,7 @@
                                 <td><span class="fw-views"><i class="bx bx-show"></i>{{ number_format((int) $fatwa->views_count) }}</span></td>
                                 <td>
                                     <div class="ml-acts">
-                                        <a href="{{ route('fatwa.public.show', $fatwa->slug) }}" target="_blank" rel="noopener" class="ml-act ml-act--view" title="Preview" aria-label="Preview"><i class="bx bx-show-alt"></i></a>
+                                        <a href="{{ route('fatwa.public.show', $fatwa->slug) }}" data-docview data-docview-title="{{ \Illuminate\Support\Str::limit($fatwa->title ?? 'Fatwa preview', 60) }}" class="ml-act ml-act--view" title="Preview" aria-label="Preview"><i class="bx bx-show-alt"></i></a>
                                         @can_permission('fatwa.edit')
                                             <button type="button" class="ml-act ml-act--status toggle-status-btn" title="{{ $isPublished ? 'Unpublish' : 'Publish' }}" aria-label="{{ $isPublished ? 'Unpublish' : 'Publish' }}"><i class="bx {{ $isPublished ? 'bx-hide' : 'bx-upload' }}"></i></button>
                                             <button type="button" class="ml-act ml-act--edit edit-fatwa-btn" title="Edit" aria-label="Edit"><i class="bx bx-edit-alt"></i></button>

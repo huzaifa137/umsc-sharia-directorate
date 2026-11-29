@@ -8,10 +8,15 @@
     @endphp
 
     <div class="container-xxl flex-grow-1 container-p-y">
-        <x-ui.page-header title="Add user" subtitle="Create an account and set the role and jurisdiction it works under."
-            :crumbs="['Users' => route('users.dashboard'), 'Add user' => null]">
-            <a href="{{ route('manage.users') }}" class="ui-btn"><i class="bx bx-list-ul"></i> All accounts</a>
-        </x-ui.page-header>
+        <x-ui.hero title="Add user" icon="bx-user-plus"
+            lede="Create an account and set the role and jurisdiction it works under. The new officer signs in with the details you set here."
+            :crumbs="['Users' => route('users.dashboard'), 'Add user' => null]"
+            :stats="[
+                ['label' => 'Roles you can assign', 'value' => $assignableRoles->count(), 'icon' => 'bx-customize', 'tone' => 'all', 'on' => true],
+            ]">
+            <a href="{{ route('manage.users') }}" class="ml-btn"><i class="bx bx-list-ul"></i>All accounts</a>
+            <a href="{{ route('users.dashboard') }}" class="ml-btn"><i class="bx bx-line-chart"></i>Users overview</a>
+        </x-ui.hero>
 
         <form id="createUserForm" action="{{ route('save.new.user') }}" method="POST" enctype="multipart/form-data" class="ui-sheet adm-form" novalidate>
             @csrf
@@ -32,11 +37,11 @@
                     <div class="ui-field ui-field--full">
                         <label for="password">Temporary password <span class="ui-req">*</span></label>
                         <div class="adm-inline">
-                            <input type="password" name="password" id="password" class="form-control" autocomplete="new-password" minlength="6" required>
+                            <input type="password" name="password" id="password" class="form-control" autocomplete="new-password" minlength="8" required>
                             <button type="button" class="ui-btn" id="eye-icon" aria-label="Show password"><i class="bx bx-show"></i></button>
                             <button type="button" class="ui-btn" id="genPassword"><i class="bx bx-refresh"></i> Generate</button>
                         </div>
-                        <div class="invalid-feedback">Use at least 6 characters.</div>
+                        <div class="invalid-feedback">Use at least 8 characters.</div>
                         <p class="ui-hint">The officer is asked to choose their own password the first time they sign in.</p>
                     </div>
                 </div>
@@ -223,7 +228,7 @@
                 var bad = [];
                 form.querySelectorAll('[required]').forEach(function (el) {
                     if (el.closest('[hidden]')) return;
-                    if (!el.value.trim() || (el.type === 'password' && el.value.length < 6)) { setErr(el); bad.push(el); }
+                    if (!el.value.trim() || (el.type === 'password' && el.value.length < 8)) { setErr(el); bad.push(el); }
                 });
                 var email = document.getElementById('email');
                 if (email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) { setErr(email); bad.push(email); }

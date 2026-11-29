@@ -664,25 +664,31 @@ class MasterController extends Controller
 
     public function usersDashboard()
     {
-        // Define the status messages as an array
+        // Labels used by the sign-in screens for blocked accounts (kept for the view).
         $statusMessages = [
             0 => 'Your account has been banned.',
             8 => 'Your account is locked.',
             9 => 'Your account is suspended.',
         ];
 
-        // Build per-role stat rows from whichever roles the logged-in
-        // officer is actually allowed to see (Director sees every role,
-        // a District Khadhi sees County Sheikh + Imaam, etc.)
-        $visibleUsersBase = AccessControl::visibleUsersQuery();
+        $me = AccessControl::user();
+        $myLevel = $me->role?->level ?? 0;
+
+        // One grouped query for every role's numbers (it used to run four counts per role).
+        $counts = AccessControl::visibleUsersQuery()
+            ->toBase()
+            ->selectRaw('role_id, COUNT(*) AS users,'
+                . ' SUM(CASE WHEN account_status = 10 THEN 1 ELSE 0 END) AS active,'
+                . ' SUM(CASE WHEN account_status NOT IN (10, 9, 8, 0) THEN 1 ELSE 0 END) AS pending,'
+                . ' SUM(CASE WHEN account_status IN (9, 8, 0) THEN 1 ELSE 0 END) AS suspended')
+            ->groupBy('role_id')
+            ->get()
+            ->keyBy('role_id');
 
         $roleStats = Role::orderByDesc('level')->get()
-            ->filter(function ($role) {
-                $me = AccessControl::user();
-                return AccessControl::hasFullAccess() || $role->level < ($me->role?->level ?? 0);
-            })
-            ->map(function ($role) {
-                $base = AccessControl::visibleUsersQuery()->where('role_id', $role->id);
+            ->filter(fn ($role) => AccessControl::hasFullAccess() || $role->level < $myLevel)
+            ->map(function ($role) use ($counts) {
+                $c = $counts->get($role->id);
 
                 return [
                     'title' => $role->name,
@@ -692,20 +698,39 @@ class MasterController extends Controller
                     'scope' => $role->visibilityLabel(),
                     'level' => $role->level,
                     'stats' => [
-                        'users' => (clone $base)->count(),
-                        'active' => (clone $base)->where('account_status', 10)->count(),
-                        'pending' => (clone $base)->whereNotIn('account_status', [10, 9, 8, 0])->count(),
-                        'suspended' => (clone $base)->whereIn('account_status', [9, 8, 0])->count(),
+                        'users' => (int) ($c->users ?? 0),
+                        'active' => (int) ($c->active ?? 0),
+                        'pending' => (int) ($c->pending ?? 0),
+                        'suspended' => (int) ($c->suspended ?? 0),
                     ],
                 ];
             })
             ->values()
             ->all();
 
-        $totalUsers = (clone $visibleUsersBase)->count();
-        $recentUsers = (clone $visibleUsersBase)->orderBy('id', 'desc')->limit(8)->get();
+        $totalUsers = (int) $counts->sum('users');
 
-        return view('admin.user-dashboard', compact('roleStats', 'statusMessages', 'recentUsers', 'totalUsers'));
+        $recentUsers = AccessControl::visibleUsersQuery()->orderByDesc('id')->limit(8)->get();
+
+        // Accounts an administrator may need to act on.
+        $attention = AccessControl::visibleUsersQuery()
+            ->whereIn('account_status', [9, 8, 0])
+            ->orderByDesc('updated_at')
+            ->limit(6)
+            ->get();
+
+        $newThisMonth = AccessControl::visibleUsersQuery()->where('created_at', '>=', now()->subDays(30))->count();
+
+        // Created over a week ago and never signed in: usually a forgotten hand-over of credentials.
+        $neverSignedIn = AccessControl::visibleUsersQuery()
+            ->whereNull('last_login_at')
+            ->where('account_status', 10)
+            ->where('created_at', '<', now()->subDays(7))
+            ->count();
+
+        return view('admin.user-dashboard', compact(
+            'roleStats', 'statusMessages', 'recentUsers', 'totalUsers', 'attention', 'newThisMonth', 'neverSignedIn'
+        ));
     }
 
 
@@ -779,7 +804,7 @@ class MasterController extends Controller
         $data = $request->validate([
             'username' => 'required|unique:users,username',
             'email' => 'nullable|email|unique:users,email',
-            'password' => 'required|min:6',
+            'password' => 'required|string|min:8|max:100',
             'firstname' => 'required|string',
             'lastname' => 'nullable|string',
             'gender' => 'nullable|in:male,female,other',
@@ -1144,12 +1169,20 @@ class MasterController extends Controller
                 'county' => 'nullable|string',
                 'mosque_name' => 'nullable|string',
                 'registration_status' => 'nullable|integer',
+                'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => $e->errors() // sends validation errors as JSON
+                'message' => 'Please correct the highlighted fields.',
+                'errors' => $e->errors(),
             ], 422);
+        }
+
+        // Nobody can change their own role: a full-access officer could otherwise lock themselves (or the
+        // whole Directorate) out by demoting their own account by mistake.
+        if ($me && $me->id === $user->id && (int) $data['role_id'] !== (int) $user->role_id) {
+            return response()->json(['status' => 'error', 'message' => 'You cannot change the role of your own account.'], 403);
         }
 
         $assignableRoleIds = AccessControl::assignableRoles()->pluck('id')->all();
@@ -1184,12 +1217,20 @@ class MasterController extends Controller
             }
         }
 
+        $oldPhoto = null;
         if ($request->hasFile('profile_photo')) {
+            $oldPhoto = $user->profile_photo;
             $data['profile_photo'] = $request->file('profile_photo')->store('profiles', 'public');
         }
 
         $user->update($data);
 
+        // The replaced photo is no longer referenced anywhere, so it is removed rather than left behind.
+        if ($oldPhoto && $oldPhoto !== $user->profile_photo) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($oldPhoto);
+        }
+
+        unset($data['profile_photo']);
         Helper::auditTrail('User Updated', 'User', $user->id, 'success', null, $data, "Updated account for {$user->full_name}.");
 
         return response()->json([
@@ -1208,8 +1249,22 @@ class MasterController extends Controller
             return response()->json(['status' => 'error', 'message' => 'You are not permitted to delete this account.'], 403);
         }
 
+        if (AccessControl::user()?->id === $user->id) {
+            return response()->json(['status' => 'error', 'message' => 'You cannot delete your own account.'], 403);
+        }
+
+        // Never remove the last full-access account: nobody would be left able to administer the system.
+        if ($user->role?->full_access && User::whereHas('role', fn ($q) => $q->where('full_access', true))->count() <= 1) {
+            return response()->json(['status' => 'error', 'message' => 'This is the only full-access account and cannot be deleted.'], 422);
+        }
+
         $name = $user->full_name;
+        $photo = $user->profile_photo;
         $user->delete();
+
+        if ($photo) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($photo);
+        }
 
         Helper::auditTrail('User Deleted', 'User', $id, 'success', null, null, "Deleted account for {$name}.");
 

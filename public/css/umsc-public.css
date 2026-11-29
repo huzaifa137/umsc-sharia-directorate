@@ -336,3 +336,6 @@ body.umsc-public { margin: 0; font: 400 16.5px/1.65 var(--sans); color: var(--te
     .u-article-wrap { display: block; padding: 24px 0; }
     .u-cite { background: none; border: 1px solid #999; break-inside: avoid; }
 }
+
+/* Shown inside the in-page document viewer: content only. */
+body.umsc-public.is-embed { padding-top: 0 !important; }

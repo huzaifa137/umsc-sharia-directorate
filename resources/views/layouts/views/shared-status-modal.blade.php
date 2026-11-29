@@ -3,7 +3,7 @@
      data-module and data-id from the button that was clicked. --}}
 
 <div class="modal fade" id="sharedUpdateStatusModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 420px;">
         <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 20px 60px rgba(0,0,0,.2);">
 
             <div class="modal-header text-white" style="background: #00580f; border-radius: 16px 16px 0 0;">

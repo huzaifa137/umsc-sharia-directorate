@@ -14,12 +14,18 @@
     @endphp
 
     <div class="container-xxl flex-grow-1 container-p-y">
-        <x-ui.page-header title="Manage users" subtitle="Accounts in your scope, with their role, jurisdiction and status."
-            :crumbs="['Users' => route('users.dashboard'), 'Manage users' => null]">
+        <x-ui.hero title="Manage users" icon="bx-id-card"
+            lede="Every account in your scope, with its role, jurisdiction and status. Edit details, suspend, ban or remove accounts."
+            :crumbs="['Users' => route('users.dashboard'), 'Manage users' => null]"
+            :stats="[
+                ['label' => 'Accounts in your scope', 'value' => $totalAll, 'icon' => 'bx-group', 'tone' => 'all', 'on' => !$activeRole && $filters['q'] === '' && $filters['status'] === ''],
+                ['label' => ($activeRole || $filters['q'] !== '' || $filters['status'] !== '') ? 'Matching your filters' : 'Shown on this list', 'value' => $users->total(), 'icon' => 'bx-filter-alt', 'tone' => 'green'],
+            ]">
             @can_permission('users.create')
-                <a href="{{ route('add.users') }}" class="ui-btn ui-btn--primary"><i class="bx bx-user-plus"></i> Add user</a>
+                <a href="{{ route('add.users') }}" class="ml-btn ml-btn--gold"><i class="bx bx-user-plus"></i>Add user</a>
             @endcan_permission
-        </x-ui.page-header>
+            <a href="{{ route('users.dashboard') }}" class="ml-btn"><i class="bx bx-line-chart"></i>Users overview</a>
+        </x-ui.hero>
 
         <section class="card">
             <div class="px-3 pt-2">
@@ -101,10 +107,10 @@
                                     @if ($canSeeCredentials)
                                         <td>
                                             @if ($user->credentials_status === 'pending' && $user->generated_password)
-                                                <span class="adm-secret" data-secret="{{ $user->generated_password }}">
+                                                <span class="adm-secret">
                                                     <span class="adm-secret-text">••••••••</span>
-                                                    <button type="button" class="adm-icon-btn js-reveal" aria-label="Show password"><i class="bx bx-show"></i></button>
-                                                    <button type="button" class="adm-icon-btn copy-btn" data-password="{{ $user->generated_password }}" aria-label="Copy password"><i class="bx bx-copy"></i></button>
+                                                    <button type="button" class="adm-icon-btn js-reveal" data-id="{{ $user->id }}" aria-label="Show password"><i class="bx bx-show"></i></button>
+                                                    <button type="button" class="adm-icon-btn copy-btn" data-id="{{ $user->id }}" aria-label="Copy password"><i class="bx bx-copy"></i></button>
                                                 </span>
                                                 <span class="adm-secret-note">Not yet changed</span>
                                             @elseif ($user->credentials_status === 'updated')
@@ -124,17 +130,17 @@
                                                 <button type="button" class="adm-icon-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions"><i class="bx bx-dots-vertical-rounded"></i></button>
                                                 <ul class="dropdown-menu dropdown-menu-end adm-menu">
                                                     @if ($canSuspendThis && (int) $user->account_status !== 10)
-                                                        <li><button type="button" class="dropdown-item status-action" data-id="{{ $user->id }}" data-status="10"><i class="bx bx-play-circle"></i> Activate</button></li>
+                                                        <li><button type="button" class="dropdown-item status-action" data-id="{{ $user->id }}" data-name="{{ $fullName }}" data-status="10"><i class="bx bx-play-circle"></i> Activate</button></li>
                                                     @endif
                                                     @if ($canSuspendThis && (int) $user->account_status !== 9)
-                                                        <li><button type="button" class="dropdown-item status-action" data-id="{{ $user->id }}" data-status="9"><i class="bx bx-pause-circle"></i> Suspend</button></li>
+                                                        <li><button type="button" class="dropdown-item status-action" data-id="{{ $user->id }}" data-name="{{ $fullName }}" data-status="9"><i class="bx bx-pause-circle"></i> Suspend</button></li>
                                                     @endif
                                                     @if ($canBanThis && (int) $user->account_status !== 0)
-                                                        <li><button type="button" class="dropdown-item status-action is-danger" data-id="{{ $user->id }}" data-status="0"><i class="bx bx-block"></i> Ban</button></li>
+                                                        <li><button type="button" class="dropdown-item status-action is-danger" data-id="{{ $user->id }}" data-name="{{ $fullName }}" data-status="0"><i class="bx bx-block"></i> Ban</button></li>
                                                     @endif
                                                     @if ($canDeleteThis)
                                                         <li><hr class="dropdown-divider"></li>
-                                                        <li><button type="button" class="dropdown-item delete-user is-danger" data-id="{{ $user->id }}"><i class="bx bx-trash-alt"></i> Delete account</button></li>
+                                                        <li><button type="button" class="dropdown-item delete-user is-danger" data-id="{{ $user->id }}" data-name="{{ $fullName }}"><i class="bx bx-trash-alt"></i> Delete account</button></li>
                                                     @endif
                                                 </ul>
                                             </div>
@@ -161,28 +167,4 @@
         @include('layouts.views.users-action-modals')
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            function copy(text, btn) {
-                var done = function () { var i = btn.querySelector('i'), c = i.className; i.className = 'bx bx-check'; setTimeout(function () { i.className = c; }, 1200); };
-                if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done); return; }
-                var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
-                document.body.appendChild(ta); ta.select();
-                try { document.execCommand('copy'); done(); } catch (e) {}
-                document.body.removeChild(ta);
-            }
-            document.querySelectorAll('.copy-btn').forEach(function (b) {
-                b.addEventListener('click', function () { copy(b.getAttribute('data-password'), b); });
-            });
-            document.querySelectorAll('.js-reveal').forEach(function (b) {
-                b.addEventListener('click', function () {
-                    var wrap = b.closest('.adm-secret'), txt = wrap.querySelector('.adm-secret-text'), shown = b.getAttribute('data-on') === '1';
-                    txt.textContent = shown ? '••••••••' : wrap.getAttribute('data-secret');
-                    b.setAttribute('data-on', shown ? '0' : '1');
-                    b.querySelector('i').className = shown ? 'bx bx-show' : 'bx bx-hide';
-                    b.setAttribute('aria-label', shown ? 'Show password' : 'Hide password');
-                });
-            });
-        });
-    </script>
 @endsection

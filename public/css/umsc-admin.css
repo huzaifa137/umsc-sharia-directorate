@@ -246,3 +246,69 @@ body.umsc-app .adm-modal .btn i, body.umsc-app .adm-modal .btn-custom-primary i,
 @media print {
     body.umsc-app .adm-icon-btn, body.umsc-app .adm-tabs, body.umsc-app .adm-foot .pagination { display: none !important; }
 }
+
+/* ======================================================================
+   Modals that wrap their body + footer in a <form>
+   Bootstrap's scrollable modal only works when .modal-body is a direct child of .modal-content. A <form>
+   in between (role editor, user editor, and others) made the body grow past the screen and get clipped,
+   so long forms could not be scrolled. The form now takes part in the flex layout itself.
+   ====================================================================== */
+body.umsc-app .modal-dialog-scrollable .modal-content > form {
+    display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; max-height: 100%; overflow: hidden;
+}
+body.umsc-app .modal-dialog-scrollable .modal-content > form > .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+body.umsc-app .modal-dialog-scrollable .modal-content > form > .modal-header,
+body.umsc-app .modal-dialog-scrollable .modal-content > form > .modal-footer { flex: 0 0 auto; }
+/* A modal that is not marked scrollable still must never exceed the screen. */
+body.umsc-app .modal-dialog:not(.modal-dialog-scrollable) .modal-content { max-height: calc(100vh - 2rem); overflow-y: auto; }
+body.umsc-app .modal-body { -webkit-overflow-scrolling: touch; }
+
+/* ---------- Roles editor additions ---------- */
+body.umsc-app .adm-perm-search { width: 220px; max-width: 100%; }
+body.umsc-app .adm-perm-group[hidden], body.umsc-app .adm-perm-group .form-check[hidden] { display: none !important; }
+body.umsc-app .adm-lock { margin-inline-start: 4px; font-size: .85em; color: var(--muted); }
+body.umsc-app .adm-perm-group .form-check-input:disabled ~ .form-check-label { color: var(--muted); }
+body.umsc-app .adm-modal .form-control.is-invalid, body.umsc-app .adm-modal .form-select.is-invalid { border-color: var(--bad); }
+body.umsc-app .adm-modal .invalid-feedback { display: block; font-size: .78rem; color: var(--bad); }
+body.umsc-app .adm-modal .invalid-feedback:empty { display: none; }
+/* Keep the privilege toolbar visible while scrolling a long list */
+body.umsc-app .adm-modal .card-header { position: sticky; top: -1px; z-index: 2; background: var(--surface); }
+
+/* ---------- Users dashboard additions ---------- */
+body.umsc-app .adm-alert { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--warn-bg, #f1dfb3); border-inline-start: 3px solid var(--warn); border-radius: 8px; background: var(--warn-bg); color: var(--ink); font-size: .9rem; }
+body.umsc-app .adm-alert > i { font-size: 1.25rem; color: var(--warn); }
+body.umsc-app .adm-alert > span { flex: 1; }
+body.umsc-app .adm-statusbar { display: flex; height: 10px; overflow: hidden; border-radius: 99px; background: var(--idle-bg); }
+body.umsc-app .adm-statusbar span { display: block; height: 100%; }
+body.umsc-app .adm-statusbar .is-ok, body.umsc-app .adm-legend .is-ok { background: var(--ok); }
+body.umsc-app .adm-statusbar .is-warn, body.umsc-app .adm-legend .is-warn { background: var(--warn); }
+body.umsc-app .adm-statusbar .is-bad, body.umsc-app .adm-legend .is-bad { background: var(--bad); }
+body.umsc-app .adm-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 12px 0 0; padding: 0; list-style: none; font-size: .84rem; color: var(--muted); }
+body.umsc-app .adm-legend li { display: inline-flex; align-items: center; gap: 7px; }
+body.umsc-app .adm-legend li i { width: 9px; height: 9px; border-radius: 50%; }
+body.umsc-app .adm-legend li strong { color: var(--ink); }
+body.umsc-app .adm-legend li em { font-style: normal; }
+
+/* ---------- Account modals (view / edit) ---------- */
+body.umsc-app .adm-modal .adm-profile-head { align-items: center; gap: 16px; }
+body.umsc-app .adm-modal .adm-profile-id { flex: 1; min-width: 0; }
+body.umsc-app .adm-modal .adm-profile-id .modal-title { margin: 0; overflow-wrap: anywhere; }
+body.umsc-app .adm-modal .adm-profile-id p { margin: 2px 0 8px; font-size: .86rem; color: var(--muted); }
+body.umsc-app .adm-modal .adm-profile-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body.umsc-app .adm-avatar--lg { flex: 0 0 auto; width: 64px; height: 64px; font-size: 1.35rem; border-radius: 16px; background-size: cover; background-position: center; }
+body.umsc-app .adm-avatar--lg.has-photo { color: transparent; }
+body.umsc-app .adm-dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 0; }
+body.umsc-app .adm-dl--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+body.umsc-app .adm-dl > div { min-width: 0; }
+body.umsc-app .adm-dl dt { margin: 0 0 3px; font: 600 .68rem/1.2 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+body.umsc-app .adm-dl dd { margin: 0; font-size: .92rem; color: var(--ink); overflow-wrap: anywhere; }
+body.umsc-app .adm-credline { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line-soft); }
+body.umsc-app .adm-credline > span { flex: 0 0 150px; font-size: .82rem; color: var(--muted); }
+body.umsc-app .adm-credline code { flex: 1; padding: 3px 9px; border-radius: 6px; background: var(--warn-bg); color: var(--warn); font-size: .9rem; overflow-wrap: anywhere; }
+body.umsc-app .adm-modal .info-card .section-title { font-size: .72rem; }
+body.umsc-app .adm-modal .adm-hintbox { display: flex; gap: 8px; align-items: flex-start; }
+@media (max-width: 767.98px) {
+    body.umsc-app .adm-dl, body.umsc-app .adm-dl--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.umsc-app .adm-credline { flex-wrap: wrap; } body.umsc-app .adm-credline > span { flex-basis: 100%; }
+}
+@media (max-width: 479.98px) { body.umsc-app .adm-dl, body.umsc-app .adm-dl--4 { grid-template-columns: minmax(0, 1fr); } }

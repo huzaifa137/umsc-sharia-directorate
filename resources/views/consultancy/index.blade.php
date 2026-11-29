@@ -479,7 +479,7 @@
             <!-- ============================================================ -->
             @full_access
             <div class="modal fade" id="updateStatusModal" tabindex="-1" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title text-white">Update Application Status</h5>

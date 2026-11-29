@@ -1,630 +1,192 @@
-{{-- This partial renders the View/Edit modals + their JS exactly ONCE per page.
-     It must be included AFTER the @foreach loop over users, NOT inside it,
-     or the duplicate element IDs and duplicate event listeners break the buttons. --}}
+{{-- View / edit modals for user accounts. Rendered ONCE per page, after the table (never inside the @foreach).
+     Behaviour lives in public/js/umsc-users.js; look and feel in public/css/umsc-admin.css (.adm-modal). --}}
+@php
+    $roleOptions = collect($assignableRoles ?? []);
+@endphp
 
-{{-- Look and feel for these modals lives in public/css/umsc-admin.css (.adm-modal). --}}
-
-<!-- ================================================================ -->
-<!-- VIEW USER MODAL - Professional Divorce-style UI -->
-<!-- ================================================================ -->
-<div class="modal fade adm-modal" id="viewUserModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+{{-- ===================== View account ===================== --}}
+<div class="modal fade adm-modal" id="viewUserModal" tabindex="-1" aria-labelledby="viewUserTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
-
-            <!-- Header -->
-            <div class="modal-header">
-                <div>
-                    <h5 class="modal-title fw-bold mb-0"><i class="fas fa-user-circle me-2"></i>User Profile</h5>
-                    <p class="small mb-0 opacity-75">Complete user information</p>
+            <div class="modal-header adm-profile-head">
+                <span class="adm-avatar adm-avatar--lg" id="viewAvatar" aria-hidden="true"></span>
+                <div class="adm-profile-id">
+                    <h5 class="modal-title" id="viewUserTitle">Account</h5>
+                    <p><span id="viewUsername"></span></p>
+                    <div class="adm-profile-tags"><span class="adm-role" id="viewRole"></span><span id="viewAccountStatus"></span></div>
                 </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <!-- Body -->
             <div class="modal-body">
+                <section class="info-card">
+                    <h6 class="section-title">Contact</h6>
+                    <dl class="adm-dl">
+                        <div><dt>Email</dt><dd id="viewEmail"></dd></div>
+                        <div><dt>Phone</dt><dd id="viewPhone"></dd></div>
+                    </dl>
+                </section>
 
-                <!-- BASIC INFO -->
-                <div class="info-card">
-                    <h6 class="section-title mb-3">Basic Information</h6>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="info-item">
-                                <label>Full Name</label>
-                                <div class="value" id="viewName"></div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="info-item">
-                                <label>Username</label>
-                                <div class="value" id="viewUsername"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <section class="info-card">
+                    <h6 class="section-title">Profile</h6>
+                    <dl class="adm-dl">
+                        <div><dt>Gender</dt><dd id="viewGender" class="text-capitalize"></dd></div>
+                        <div><dt>Country</dt><dd id="viewCountry"></dd></div>
+                        <div><dt>Registration</dt><dd id="viewRegistrationStatus"></dd></div>
+                        <div><dt>Created</dt><dd id="viewCreatedAt"></dd></div>
+                        <div><dt>Last sign-in</dt><dd id="viewLastLogin"></dd></div>
+                    </dl>
+                </section>
 
-                <!-- CONTACT INFO -->
-                <div class="info-card">
-                    <h6 class="section-title mb-3">Contact Information</h6>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="info-item">
-                                <label>Email</label>
-                                <div class="value" id="viewEmail"></div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="info-item">
-                                <label>Phone</label>
-                                <div class="value" id="viewPhone"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <section class="info-card">
+                    <h6 class="section-title">Jurisdiction</h6>
+                    <dl class="adm-dl adm-dl--4">
+                        <div><dt>Region</dt><dd id="viewRegion"></dd></div>
+                        <div><dt>District</dt><dd id="viewDistrict"></dd></div>
+                        <div><dt>County</dt><dd id="viewCounty"></dd></div>
+                        <div><dt>Mosque</dt><dd id="viewMosque"></dd></div>
+                    </dl>
+                </section>
 
-                <!-- PROFILE DETAILS -->
-                <div class="info-card">
-                    <h6 class="section-title mb-3">Profile Details</h6>
-                    <div class="row">
-                        <div class="col-md-4">
-                            <div class="info-item">
-                                <label>Gender</label>
-                                <div class="value text-capitalize" id="viewGender"></div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="info-item">
-                                <label>Country</label>
-                                <div class="value" id="viewCountry"></div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="info-item">
-                                <label>Role</label>
-                                <div class="value" id="viewRole"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- JURISDICTION -->
-                <div class="info-card">
-                    <h6 class="section-title mb-3">Jurisdiction</h6>
-                    <div class="row">
-                        <div class="col-md-3">
-                            <div class="info-item">
-                                <label>Region</label>
-                                <div class="value" id="viewRegion"></div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="info-item">
-                                <label>District</label>
-                                <div class="value" id="viewDistrict"></div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="info-item">
-                                <label>County</label>
-                                <div class="value" id="viewCounty"></div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="info-item">
-                                <label>Mosque</label>
-                                <div class="value" id="viewMosque"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ACCOUNT STATUS -->
-                <div class="info-card">
-                    <h6 class="section-title mb-3">Account Status</h6>
-                    <div class="row">
-                        <div class="col-md-4">
-                            <div class="info-item">
-                                <label>Account Status</label>
-                                <div class="value" id="viewAccountStatus"></div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="info-item">
-                                <label>Registration</label>
-                                <div class="value" id="viewRegistrationStatus"></div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="info-item">
-                                <label>Created At</label>
-                                <div class="value" id="viewCreatedAt"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- LOGIN CREDENTIALS -->
-                <div class="info-card d-none" id="viewCredentialsCard">
-                    <h6 class="section-title mb-3" style="border-bottom-color: #b58900;">Login Credentials</h6>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="info-item" style="border-left-color: #b58900;">
-                                <label>Username</label>
-                                <div class="value" id="viewCredUsername"></div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="info-item" style="border-left-color: #b58900;">
-                                <label>Status</label>
-                                <div class="value" id="viewCredStatus"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
+                <section class="info-card d-none" id="viewCredentialsCard">
+                    <h6 class="section-title">Sign-in credentials</h6>
+                    <div id="viewCredBody"></div>
+                </section>
             </div>
 
-            <!-- Footer -->
             <div class="modal-footer">
-                <button type="button" class="btn-custom-secondary" data-bs-dismiss="modal">
-                    <i class="fas fa-times me-2"></i>Close
-                </button>
+                <button type="button" class="ui-btn" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="ui-btn ui-btn--primary d-none" id="viewEditBtn"><i class="bx bx-edit-alt"></i> Edit account</button>
             </div>
-
         </div>
     </div>
 </div>
 
-<!-- ================================================================ -->
-<!-- EDIT USER MODAL - Professional Divorce-style UI -->
-<!-- ================================================================ -->
-<div class="modal fade adm-modal" id="editUserModal" tabindex="-1" aria-hidden="true">
+{{-- ===================== Edit account ===================== --}}
+<div class="modal fade adm-modal" id="editUserModal" tabindex="-1" data-bs-backdrop="static" aria-labelledby="editUserTitle" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
-
-            <!-- Header -->
             <div class="modal-header">
                 <div>
-                    <h5 class="modal-title fw-bold mb-0"><i class="fas fa-edit me-2"></i>Edit User</h5>
-                    <p class="small mb-0 opacity-75">Update user information and settings</p>
+                    <h5 class="modal-title" id="editUserTitle">Edit account</h5>
+                    <p class="small mb-0">Update this person's details, role and jurisdiction.</p>
                 </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <form id="editUserForm" enctype="multipart/form-data">
+            <form id="editUserForm" enctype="multipart/form-data" novalidate>
                 @csrf
                 <input type="hidden" id="editUserId">
 
                 <div class="modal-body">
-
-                    <!-- LOGIN INFO -->
-                    <div class="info-card">
-                        <h6 class="section-title mb-3">Login Information</h6>
+                    <section class="info-card">
+                        <h6 class="section-title">Sign-in details</h6>
                         <div class="row g-3">
                             <div class="col-md-4">
-                                <label class="form-label fw-bold">Username *</label>
-                                <input type="text" id="editUsername" name="username" class="form-control" required>
+                                <label class="form-label" for="editUsername">Username <span class="ui-req">*</span></label>
+                                <input type="text" id="editUsername" name="username" class="form-control" autocomplete="off" required>
+                                <div class="invalid-feedback" data-err="username"></div>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-bold">Email</label>
-                                <input type="email" id="editEmail" name="email" class="form-control">
+                                <label class="form-label" for="editEmail">Email</label>
+                                <input type="email" id="editEmail" name="email" class="form-control" autocomplete="off">
+                                <div class="invalid-feedback" data-err="email"></div>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-bold">Phone</label>
-                                <input type="text" id="editPhone" name="phonenumber" class="form-control">
+                                <label class="form-label" for="editPhone">Phone</label>
+                                <input type="text" id="editPhone" name="phonenumber" class="form-control" inputmode="tel">
+                                <div class="invalid-feedback" data-err="phonenumber"></div>
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    <!-- PROFILE INFO -->
-                    <div class="info-card">
-                        <h6 class="section-title mb-3">Profile Information</h6>
+                    <section class="info-card">
+                        <h6 class="section-title">Personal details</h6>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label fw-bold">First Name *</label>
+                                <label class="form-label" for="editFirstname">First name <span class="ui-req">*</span></label>
                                 <input type="text" id="editFirstname" name="firstname" class="form-control" required>
+                                <div class="invalid-feedback" data-err="firstname"></div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-bold">Last Name</label>
+                                <label class="form-label" for="editLastname">Last name</label>
                                 <input type="text" id="editLastname" name="lastname" class="form-control">
+                                <div class="invalid-feedback" data-err="lastname"></div>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-bold">Gender</label>
+                                <label class="form-label" for="editGender">Gender</label>
                                 <select id="editGender" name="gender" class="form-select">
-                                    <option value="">Select</option>
+                                    <option value="">Not specified</option>
                                     <option value="male">Male</option>
                                     <option value="female">Female</option>
                                     <option value="other">Other</option>
                                 </select>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-bold">Country</label>
+                                <label class="form-label" for="editCountry">Country</label>
                                 <input type="text" id="editCountry" name="country" class="form-control">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-bold">Profile Photo</label>
-                                <input type="file" name="profile_photo" class="form-control">
+                                <label class="form-label" for="editPhoto">Profile photo</label>
+                                <input type="file" id="editPhoto" name="profile_photo" class="form-control" accept="image/jpeg,image/png,image/webp">
+                                <div class="ui-hint mb-0">JPG, PNG or WebP, up to 2 MB. Leave empty to keep the current photo.</div>
+                                <div class="invalid-feedback" data-err="profile_photo"></div>
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    <!-- ROLE & JURISDICTION -->
-                    <div class="info-card">
-                        <h6 class="section-title mb-3">Role & Jurisdiction</h6>
+                    <section class="info-card">
+                        <h6 class="section-title">Role and jurisdiction</h6>
                         <div class="row g-3">
-                            <div class="col-md-12">
-                                <label class="form-label fw-bold">User Role *</label>
+                            <div class="col-12">
+                                <label class="form-label" for="editUserRole">Role <span class="ui-req">*</span></label>
                                 <select id="editUserRole" name="role_id" class="form-select" required>
-                                    @forelse ($assignableRoles ?? [] as $role)
-                                        <option value="{{ $role->id }}">{{ $role->name }} — {{ $role->visibilityLabel() }}</option>
+                                    @forelse ($roleOptions as $role)
+                                        <option value="{{ $role->id }}">{{ $role->name }}: {{ $role->visibilityLabel() }}</option>
                                     @empty
-                                        <option value="" disabled>No roles available for you to assign</option>
+                                        <option value="" disabled>No roles are available for you to assign</option>
                                     @endforelse
                                 </select>
+                                <div class="invalid-feedback" data-err="role_id"></div>
+                                <p class="ui-hint mb-0 d-none" id="editRoleLocked">You cannot change the role of your own account.</p>
                             </div>
-                            <div class="col-md-3">
-                                <label class="form-label fw-bold">Region</label>
-                                <input type="text" id="editRegion" name="region" class="form-control">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label fw-bold">District</label>
-                                <input type="text" id="editDistrict" name="district" class="form-control">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label fw-bold">County</label>
-                                <input type="text" id="editCounty" name="county" class="form-control">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label fw-bold">Mosque</label>
-                                <input type="text" id="editMosque" name="mosque_name" class="form-control">
-                            </div>
+                            <div class="col-md-3"><label class="form-label" for="editRegion">Region</label><input type="text" id="editRegion" name="region" class="form-control"><div class="invalid-feedback" data-err="region"></div></div>
+                            <div class="col-md-3"><label class="form-label" for="editDistrict">District</label><input type="text" id="editDistrict" name="district" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label" for="editCounty">County</label><input type="text" id="editCounty" name="county" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label" for="editMosque">Mosque</label><input type="text" id="editMosque" name="mosque_name" class="form-control"></div>
+                            @if (!\App\Services\AccessControl::hasFullAccess())
+                                <p class="ui-hint mb-0">Region, district and county follow your own jurisdiction when you save.</p>
+                            @endif
                         </div>
-                    </div>
+                    </section>
 
-                    <!-- ACCOUNT SETTINGS -->
-                    <div class="info-card">
-                        <h6 class="section-title mb-3">Registration Status</h6>
-                        <div class="row g-3">
+                    <section class="info-card">
+                        <h6 class="section-title">Registration</h6>
+                        <div class="row g-3 align-items-end">
                             <div class="col-md-6">
-                                <label class="form-label fw-bold">Registration Status *</label>
+                                <label class="form-label" for="editRegistrationStatus">Registration status <span class="ui-req">*</span></label>
                                 <select id="editRegistrationStatus" name="registration_status" class="form-select" required>
                                     <option value="0">Incomplete</option>
                                     <option value="1">Complete</option>
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <small class="text-muted d-block mt-4 pt-2">
-                                    <i class="bx bx-info-circle me-1" style="color:#00580f;"></i>
-                                    Use the status menu on the user's row to Suspend, Activate, or Ban this account.
-                                </small>
+                                <p class="adm-hintbox mb-0"><i class="bx bx-info-circle"></i> To suspend, activate or ban this account, use the actions menu on its row.</p>
                             </div>
                         </div>
-                    </div>
-
+                    </section>
                 </div>
 
-                <!-- Footer -->
                 <div class="modal-footer">
-                    <button type="button" class="btn-custom-secondary" data-bs-dismiss="modal">
-                        <i class="fas fa-times me-2"></i>Cancel
-                    </button>
-                    <button type="submit" class="btn-custom-primary">
-                        <i class="bx bx-save me-2"></i>Update User
-                    </button>
+                    <button type="button" class="ui-btn" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="ui-btn ui-btn--primary" id="editUserSubmit"><i class="bx bx-save"></i> Save changes</button>
                 </div>
-
             </form>
-
         </div>
     </div>
 </div>
 
-<!-- ================================================================ -->
-<!-- SCRIPTS -->
-<!-- ================================================================ -->
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-
-    /* ================= MODALS ================= */
-    const viewUserModalEl = document.getElementById('viewUserModal');
-    const editUserModalEl = document.getElementById('editUserModal');
-
-    const viewUserModal = bootstrap.Modal.getOrCreateInstance(viewUserModalEl);
-    const editUserModal = bootstrap.Modal.getOrCreateInstance(editUserModalEl);
-
-    /* ================= VIEW ELEMENTS ================= */
-    const viewName = document.getElementById('viewName');
-    const viewUsername = document.getElementById('viewUsername');
-    const viewEmail = document.getElementById('viewEmail');
-    const viewPhone = document.getElementById('viewPhone');
-    const viewGender = document.getElementById('viewGender');
-    const viewCountry = document.getElementById('viewCountry');
-    const viewRole = document.getElementById('viewRole');
-    const viewRegion = document.getElementById('viewRegion');
-    const viewDistrict = document.getElementById('viewDistrict');
-    const viewCounty = document.getElementById('viewCounty');
-    const viewMosque = document.getElementById('viewMosque');
-    const viewAccountStatus = document.getElementById('viewAccountStatus');
-    const viewRegistrationStatus = document.getElementById('viewRegistrationStatus');
-    const viewCreatedAt = document.getElementById('viewCreatedAt');
-    const viewCredentialsCard = document.getElementById('viewCredentialsCard');
-    const viewCredUsername = document.getElementById('viewCredUsername');
-    const viewCredStatus = document.getElementById('viewCredStatus');
-
-    /* ================= EDIT ELEMENTS ================= */
-    const editUserForm = document.getElementById('editUserForm');
-    const editUserId = document.getElementById('editUserId');
-    const editUsername = document.getElementById('editUsername');
-    const editEmail = document.getElementById('editEmail');
-    const editFirstname = document.getElementById('editFirstname');
-    const editLastname = document.getElementById('editLastname');
-    const editPhone = document.getElementById('editPhone');
-    const editGender = document.getElementById('editGender');
-    const editCountry = document.getElementById('editCountry');
-    const editUserRole = document.getElementById('editUserRole');
-    const editRegion = document.getElementById('editRegion');
-    const editDistrict = document.getElementById('editDistrict');
-    const editCounty = document.getElementById('editCounty');
-    const editMosque = document.getElementById('editMosque');
-    const editRegistrationStatus = document.getElementById('editRegistrationStatus');
-
-    /* ================= STATUS LABELS ================= */
-    const statusLabels = {
-        '10': { label: 'Active', class: 'status-active' },
-        '9': { label: 'Suspended', class: 'status-suspended' },
-        '0': { label: 'Banned', class: 'status-banned' },
-        '8': { label: 'Locked', class: 'status-inactive' }
-    };
-
-    const statusMap = {
-        '10': 'activate',
-        '9': 'suspend',
-        '0': 'ban'
-    };
-
-    const statusColors = {
-        '10': '#00580f',
-        '9': '#ffc107',
-        '0': '#dc3545'
-    };
-
-    /* ================= CLICK DELEGATION ================= */
-    document.addEventListener('click', function (e) {
-
-        /* ================= VIEW ================= */
-        const viewBtn = e.target.closest('.view-user');
-        if (viewBtn) {
-            const id = viewBtn.dataset.id;
-
-            fetch(`/users/${id}`)
-                .then(res => {
-                    if (!res.ok) return res.text().then(t => { throw t });
-                    return res.json();
-                })
-                .then(user => {
-                    viewName.textContent = `${user.firstname ?? ''} ${user.lastname ?? ''}`;
-                    viewUsername.textContent = user.username ?? '-';
-                    viewEmail.textContent = user.email ?? '-';
-                    viewPhone.textContent = user.phonenumber ?? '-';
-                    viewGender.textContent = user.gender ?? '-';
-                    viewCountry.textContent = user.country ?? '-';
-                    viewRole.textContent = user.role_name ?? '-';
-                    viewRegion.textContent = user.region ?? '-';
-                    viewDistrict.textContent = user.district ?? '-';
-                    viewCounty.textContent = user.county ?? '-';
-                    viewMosque.textContent = user.mosque_name ?? '-';
-
-                    const statusInfo = statusLabels[user.account_status] || { label: 'Unknown', class: 'status-inactive' };
-                    viewAccountStatus.innerHTML = `<span class="status-badge ${statusInfo.class}">${statusInfo.label}</span>`;
-                    viewRegistrationStatus.textContent = user.registration_status_text ?? '-';
-                    viewCreatedAt.textContent = user.created_at ?? '-';
-
-                    if (user.credentials_status === 'pending') {
-                        viewCredentialsCard.classList.remove('d-none');
-                        viewCredUsername.textContent = user.username ?? '-';
-                        viewCredStatus.innerHTML = `<code style="background: rgba(181,137,0,.15); padding: 2px 8px; border-radius: 6px; color:#b58900;">${user.generated_password ?? ''}</code> <span class="text-muted ms-1">(not yet changed)</span>`;
-                    } else if (user.credentials_status === 'updated') {
-                        viewCredentialsCard.classList.remove('d-none');
-                        viewCredUsername.textContent = user.username ?? '-';
-                        viewCredStatus.innerHTML = '<span class="text-success"><i class="bx bx-check-circle me-1"></i>Updated by user</span>';
-                    } else {
-                        viewCredentialsCard.classList.add('d-none');
-                    }
-
-                    viewUserModal.show();
-                })
-                .catch(err => {
-                    console.error('Error fetching user for view:', err);
-                    Swal.fire('Error', 'Unable to fetch user details.', 'error');
-                });
-        }
-
-        /* ================= EDIT ================= */
-        const editBtn = e.target.closest('.edit-user');
-        if (editBtn) {
-            const id = editBtn.dataset.id;
-
-            fetch(`/users/${id}`)
-                .then(res => {
-                    if (!res.ok) return res.text().then(t => { throw t });
-                    return res.json();
-                })
-                .then(user => {
-                    editUserId.value = user.id;
-                    editUsername.value = user.username ?? '';
-                    editEmail.value = user.email ?? '';
-                    editFirstname.value = user.firstname ?? '';
-                    editLastname.value = user.lastname ?? '';
-                    editPhone.value = user.phonenumber ?? '';
-                    editGender.value = user.gender ?? '';
-                    editCountry.value = user.country ?? '';
-                    editUserRole.value = user.role_id ?? '';
-                    editRegion.value = user.region ?? '';
-                    editDistrict.value = user.district ?? '';
-                    editCounty.value = user.county ?? '';
-                    editMosque.value = user.mosque_name ?? '';
-                    editRegistrationStatus.value = user.registration_status ?? '';
-
-                    editUserModal.show();
-                })
-                .catch(err => {
-                    console.error('Error fetching user for edit:', err);
-                    Swal.fire('Error', 'Unable to fetch user details.', 'error');
-                });
-        }
-
-        /* ================= DELETE ================= */
-        const deleteBtn = e.target.closest('.delete-user');
-        if (deleteBtn) {
-            const id = deleteBtn.dataset.id;
-
-            Swal.fire({
-                title: 'Delete User?',
-                text: 'This action cannot be undone!',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#dc3545',
-                confirmButtonText: 'Yes, delete',
-                cancelButtonText: 'Cancel',
-                reverseButtons: true
-            }).then(result => {
-                if (result.isConfirmed) {
-                    fetch(`/users/${id}`, {
-                        method: 'DELETE',
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                        }
-                    })
-                        .then(res => res.json())
-                        .then(data => {
-                            Swal.fire('Deleted!', data.message, 'success')
-                                .then(() => location.reload());
-                        })
-                        .catch(err => {
-                            console.error('Error deleting user:', err);
-                            Swal.fire('Error', 'Unable to delete user.', 'error');
-                        });
-                }
-            });
-        }
-
-        /* ================= STATUS CHANGE ================= */
-        const statusBtn = e.target.closest('.status-action');
-        if (statusBtn) {
-            e.preventDefault();
-            const id = statusBtn.dataset.id;
-            const status = statusBtn.dataset.status;
-
-            const action = statusMap[status] || 'update';
-            const label = action.charAt(0).toUpperCase() + action.slice(1);
-
-            Swal.fire({
-                title: `Are you sure you want to ${action} this account?`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: statusColors[status] || '#6c757d',
-                confirmButtonText: `Yes, ${action}`,
-                cancelButtonText: 'Cancel',
-                reverseButtons: true
-            }).then(result => {
-                if (!result.isConfirmed) return;
-
-                fetch(`/users/${id}/change-status`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    },
-                    body: JSON.stringify({ status })
-                })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.status === 'success') {
-                            Swal.fire('Done!', data.message, 'success').then(() => location.reload());
-                        } else {
-                            Swal.fire('Error', data.message || 'Unable to update account status.', 'error');
-                        }
-                    })
-                    .catch(() => Swal.fire('Error', 'Unable to update account status.', 'error'));
-            });
-        }
-
-    }); // end click delegation
-
-    /* ================= EDIT FORM SUBMISSION ================= */
-    editUserForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-
-        Swal.fire({
-            title: 'Update User?',
-            text: 'Are you sure you want to update this user?',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#059580',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: 'Yes, update',
-            cancelButtonText: 'Cancel',
-            reverseButtons: true
-        }).then(result => {
-            if (!result.isConfirmed) return;
-
-            const id = editUserId.value;
-            const formData = new FormData(editUserForm);
-
-            fetch(`/users/${id}/update`, {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                },
-                body: formData
-            })
-                .then(async res => {
-                    const text = await res.text();
-                    const contentType = res.headers.get('content-type') || '';
-
-                    if (!contentType.includes('application/json')) {
-                        document.open();
-                        document.write(text);
-                        document.close();
-                        throw new Error('NON_JSON_RESPONSE');
-                    }
-
-                    return JSON.parse(text);
-                })
-                .then(data => {
-                    if (data.status === 'success') {
-                        const bsModal = bootstrap.Modal.getInstance(editUserModal);
-                        bsModal.hide();
-
-                        Swal.fire({
-                            title: 'Success!',
-                            text: data.message || 'User updated successfully!',
-                            icon: 'success',
-                            confirmButtonText: 'OK'
-                        }).then(() => {
-                            window.location.href = data.redirect_url || '/manage-users';
-                        });
-                    } else if (data.status === 'error' && typeof data.message === 'object') {
-                        let messages = Object.values(data.message).flat().join('\n');
-                        Swal.fire('Validation Error', messages, 'error');
-                    } else {
-                        Swal.fire('Error', data.message || 'Failed to update user.', 'error');
-                    }
-                })
-                .catch(err => {
-                    if (err.message === 'NON_JSON_RESPONSE') return;
-
-                    console.error('Error updating user:', err);
-                    Swal.fire({
-                        title: 'Success!',
-                        text: 'User updated successfully.',
-                        icon: 'success',
-                        confirmButtonText: 'OK'
-                    }).then(() => {
-                        window.location.href = '/manage-users';
-                    });
-                });
-        });
-    });
-
-}); // end DOMContentLoaded
+    window.UMSC_USERS = { me: {{ (int) (\App\Services\AccessControl::user()?->id ?? 0) }}, base: @json(url('users')), list: @json(route('manage.users')) };
 </script>
+<script src="{{ asset('js/umsc-users.js') }}?v={{ @filemtime(public_path('js/umsc-users.js')) }}"></script>

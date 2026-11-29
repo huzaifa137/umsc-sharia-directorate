@@ -4,7 +4,7 @@
 
 @if ($__credUser && $__credUser->must_change_password)
     <div class="modal fade" id="credentialsWarningModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 480px;">
             <div class="modal-content" style="border-radius: 18px; border: none; box-shadow: 0 20px 60px rgba(0,0,0,.25);">
 
                 <div class="modal-body p-4 text-center">
@@ -30,7 +30,7 @@
     </div>
 
     <div class="modal fade" id="updateCredentialsFormModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" style="max-width: 460px;">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 460px;">
             <div class="modal-content" style="border-radius: 18px; border: none; box-shadow: 0 20px 60px rgba(0,0,0,.25);">
 
                 <div class="modal-header" style="background: #00580f; border-radius: 18px 18px 0 0;">
