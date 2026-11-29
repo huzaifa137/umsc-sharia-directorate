@@ -5,12 +5,12 @@
 
 <div class="container-xxl flex-grow-1 container-p-y ap">
 
-    <x-ui.page-header :title="$subject ?: $case['reference']"
-        :subtitle="$case['module_label'] . ' · ' . $case['reference']"
-        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => route('approvals.inbox'), $case['reference'] => null]">
-        <a href="{{ $case['record_url'] }}" class="ui-btn"><i class="bx bx-file"></i> Open record</a>
-        <button type="button" class="ui-btn" onclick="window.print()"><i class="bx bx-printer"></i> Print trail</button>
-    </x-ui.page-header>
+    <x-ui.hero :title="$subject ?: $case['reference']"
+        :lede="$case['module_label'] . ' · ' . $case['reference']"
+        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => route('approvals.inbox'), $case['reference'] => null]" icon="bx-check-shield" color="#136a3b">
+        <a href="{{ $case['record_url'] }}" class="ml-btn"><i class="bx bx-file"></i> Open record</a>
+        <button type="button" class="ml-btn" onclick="window.print()"><i class="bx bx-printer"></i> Print trail</button>
+    </x-ui.hero>
 
     <dl class="ap-hero">
         <div><dt>Status</dt><dd><span class="ap-chip ap-chip--{{ $case['tone'] }}">{{ $case['status_label'] }}</span></dd></div>

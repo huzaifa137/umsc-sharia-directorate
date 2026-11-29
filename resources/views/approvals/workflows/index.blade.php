@@ -4,8 +4,8 @@
 <link rel="stylesheet" href="{{ asset('css/umsc-approvals.css') }}">
 
 <div class="container-xxl flex-grow-1 container-p-y ap dz">
-    <x-ui.page-header title="Approval workflows" subtitle="Decide who approves what, in which order, for every service. Changes are versioned and never disturb a case already in progress."
-        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => route('approvals.inbox'), 'Workflows' => null]" />
+    <x-ui.hero title="Approval workflows" lede="Decide who approves what, in which order, for every service. Changes are versioned and never disturb a case already in progress."
+        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => route('approvals.inbox'), 'Workflows' => null]" icon="bx-git-branch" color="#136a3b" />
 
     <div class="dz-cards">
         @foreach ($cards as $c)

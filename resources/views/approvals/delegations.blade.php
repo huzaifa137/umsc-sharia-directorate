@@ -4,8 +4,8 @@
 <link rel="stylesheet" href="{{ asset('css/umsc-approvals.css') }}">
 
 <div class="container-xxl flex-grow-1 container-p-y ap">
-    <x-ui.page-header title="Delegate my approvals" subtitle="Going on leave? Let a trusted officer act in your place for a set period. Everything they do is recorded under both names."
-        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => route('approvals.inbox'), 'I am away' => null]" />
+    <x-ui.hero title="Delegate my approvals" lede="Going on leave? Let a trusted officer act in your place for a set period. Everything they do is recorded under both names."
+        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => route('approvals.inbox'), 'I am away' => null]" icon="bx-user-voice" color="#136a3b" />
 
     <div class="ap-two">
         <section class="ap-card">

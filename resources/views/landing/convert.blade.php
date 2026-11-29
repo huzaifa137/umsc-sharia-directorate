@@ -40,13 +40,17 @@
 
     <div class="container-xxl flex-grow-1 container-p-y">
         @if ($isEdit)
-            <x-ui.page-header title="Edit convert application"
-                :subtitle="'Update the record ' . $application->application_id . '. Your changes apply only when you save.'"
-                :crumbs="['Dashboard' => route('user.dashboard'), 'Converts' => route('convert.dashboard'), 'Applications' => route('convert.status.applications', 100), 'Edit' => null]" />
+            <x-ui.hero title="Edit convert application"
+                :lede="'Update the record ' . $application->application_id . '. Your changes apply only when you save.'"
+                :crumbs="['Dashboard' => route('user.dashboard'), 'Converts' => route('convert.dashboard'), 'Applications' => route('convert.status.applications', 100), 'Edit' => null]" icon="bx-refresh" color="#be185d">
+                <a href="{{ route('convert.status.applications', 100) }}" class="ml-btn"><i class="bx bx-list-ul"></i> All converts applications</a>
+            </x-ui.hero>
         @else
-            <x-ui.page-header title="Convert application"
-                subtitle="Record a new Muslim: who they are, their background, the shahada and its witnesses, their sponsor and the support they need."
-                :crumbs="['Dashboard' => route('user.dashboard'), 'Converts' => route('convert.dashboard'), 'New application' => null]" />
+            <x-ui.hero title="Convert application"
+                lede="Record a new Muslim: who they are, their background, the shahada and its witnesses, their sponsor and the support they need."
+                :crumbs="['Dashboard' => route('user.dashboard'), 'Converts' => route('convert.dashboard'), 'New application' => null]" icon="bx-refresh" color="#be185d">
+                <a href="{{ route('convert.status.applications', 100) }}" class="ml-btn"><i class="bx bx-list-ul"></i> All converts applications</a>
+            </x-ui.hero>
         @endif
 
         <x-form.wizard id="convertForm"

@@ -61,13 +61,17 @@
 
     <div class="container-xxl flex-grow-1 container-p-y">
         @if ($isEdit)
-            <x-ui.page-header title="Edit Nikah application"
-                :subtitle="'Update the record ' . $application->application_id . '. Your changes apply only when you save.'"
-                :crumbs="['Dashboard' => route('user.dashboard'), 'Nikah' => route('nikah.dashboard'), 'Applications' => route('nikkah.applications'), 'Edit' => null]" />
+            <x-ui.hero title="Edit Nikah application"
+                :lede="'Update the record ' . $application->application_id . '. Your changes apply only when you save.'"
+                :crumbs="['Dashboard' => route('user.dashboard'), 'Nikah' => route('nikah.dashboard'), 'Applications' => route('nikkah.applications'), 'Edit' => null]" icon="bx-heart" color="#136a3b">
+                <a href="{{ route('nikkah.applications') }}" class="ml-btn"><i class="bx bx-list-ul"></i> All nikah applications</a>
+            </x-ui.hero>
         @else
-            <x-ui.page-header title="Nikah application"
-                subtitle="Register a marriage: groom, bride, parents, witnesses and photographs."
-                :crumbs="['Dashboard' => route('user.dashboard'), 'Nikah' => route('nikah.dashboard'), 'New application' => null]" />
+            <x-ui.hero title="Nikah application"
+                lede="Register a marriage: groom, bride, parents, witnesses and photographs."
+                :crumbs="['Dashboard' => route('user.dashboard'), 'Nikah' => route('nikah.dashboard'), 'New application' => null]" icon="bx-heart" color="#136a3b">
+                <a href="{{ route('nikkah.applications') }}" class="ml-btn"><i class="bx bx-list-ul"></i> All nikah applications</a>
+            </x-ui.hero>
         @endif
 
         <x-form.wizard id="nikkahForm"

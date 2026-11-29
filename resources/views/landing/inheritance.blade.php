@@ -55,13 +55,17 @@
 
     <div class="container-xxl flex-grow-1 container-p-y">
         @if ($isEdit)
-            <x-ui.page-header title="Edit estate application"
-                :subtitle="'Update the record ' . $application->application_id . '. Your changes apply only when you save.'"
-                :crumbs="['Dashboard' => route('user.dashboard'), 'Inheritance' => route('inheritance.dashboard'), 'Applications' => route('inheritance.status.applications', 100), 'Edit' => null]" />
+            <x-ui.hero title="Edit estate application"
+                :lede="'Update the record ' . $application->application_id . '. Your changes apply only when you save.'"
+                :crumbs="['Dashboard' => route('user.dashboard'), 'Inheritance' => route('inheritance.dashboard'), 'Applications' => route('inheritance.status.applications', 100), 'Edit' => null]" icon="bx-balance" color="#0e7490">
+                <a href="{{ route('inheritance.status.applications', 100) }}" class="ml-btn"><i class="bx bx-list-ul"></i> All inheritance applications</a>
+            </x-ui.hero>
         @else
-            <x-ui.page-header title="Inheritance application"
-                subtitle="Register a deceased person's estate: assets, debts, heirs, will and the Fara'id shares worked out for the Qadhi."
-                :crumbs="['Dashboard' => route('user.dashboard'), 'Inheritance' => route('inheritance.dashboard'), 'New application' => null]" />
+            <x-ui.hero title="Inheritance application"
+                lede="Register a deceased person's estate: assets, debts, heirs, will and the Fara'id shares worked out for the Qadhi."
+                :crumbs="['Dashboard' => route('user.dashboard'), 'Inheritance' => route('inheritance.dashboard'), 'New application' => null]" icon="bx-balance" color="#0e7490">
+                <a href="{{ route('inheritance.status.applications', 100) }}" class="ml-btn"><i class="bx bx-list-ul"></i> All inheritance applications</a>
+            </x-ui.hero>
         @endif
 
         <x-form.wizard id="inheritanceForm"

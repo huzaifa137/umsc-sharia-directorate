@@ -17,15 +17,21 @@
         'decided' => ['bx-history', 'No decisions yet', 'Cases you approve, send back or reject are listed here.'],
         'all' => ['bx-search-alt', 'No cases match', 'Try clearing the filters.'],
     ][$tab];
+    $heroStats = [];
+    foreach ($tabs as $key => [$label, $n, $hot]) {
+        $icons = ['mine' => ['bx-hourglass', 'amber'], 'returned' => ['bx-undo', 'red'], 'lodged' => ['bx-folder-open', 'all'], 'decided' => ['bx-check-double', 'green'], 'all' => ['bx-globe', 'all']][$key];
+        $heroStats[] = ['label' => $label, 'value' => $n, 'icon' => $icons[0], 'tone' => $icons[1], 'on' => $tab === $key,
+            'href' => route('approvals.inbox', ['tab' => $key] + request()->only('module'))];
+    }
 @endphp
 
 <div class="container-xxl flex-grow-1 container-p-y ap">
-    <x-ui.page-header title="Approvals" subtitle="Everything waiting for a decision, and every case you are part of."
-        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => null]">
-        @can_permission('approvals.delegate')<a href="{{ route('approvals.delegations') }}" class="ui-btn"><i class="bx bx-user-voice"></i> I am away</a>@endcan_permission
-        @if ($canMonitor)<a href="{{ route('approvals.monitor') }}" class="ui-btn"><i class="bx bx-line-chart"></i> Monitor</a>@endif
-        @can_permission('approvals.manage')<a href="{{ route('approvals.workflows.index') }}" class="ui-btn ui-btn--primary"><i class="bx bx-git-branch"></i> Workflows</a>@endcan_permission
-    </x-ui.page-header>
+    <x-ui.hero title="Approvals" lede="Everything waiting for a decision, and every case you are part of."
+        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => null]" icon="bx-check-shield" color="#136a3b" :stats="array_slice($heroStats, 0, 4)">
+        @can_permission('approvals.delegate')<a href="{{ route('approvals.delegations') }}" class="ml-btn"><i class="bx bx-user-voice"></i> I am away</a>@endcan_permission
+        @if ($canMonitor)<a href="{{ route('approvals.monitor') }}" class="ml-btn"><i class="bx bx-line-chart"></i> Monitor</a>@endif
+        @can_permission('approvals.manage')<a href="{{ route('approvals.workflows.index') }}" class="ml-btn ml-btn--gold"><i class="bx bx-git-branch"></i> Workflows</a>@endcan_permission
+    </x-ui.hero>
 
     @foreach ($delegations as $d)
         <p class="ap-away"><i class="bx bx-user-voice"></i> You are covering for <b>{{ $d->delegator->firstname }} {{ $d->delegator->lastname }}</b> until {{ $d->ends_at->format('d M, H:i') }}. Their cases appear under "Awaiting me".</p>

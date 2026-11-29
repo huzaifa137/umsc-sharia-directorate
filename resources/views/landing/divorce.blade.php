@@ -45,13 +45,17 @@
 
     <div class="container-xxl flex-grow-1 container-p-y">
         @if ($isEdit)
-            <x-ui.page-header title="Edit divorce application"
-                :subtitle="'Update the record ' . $application->application_id . '. Your changes apply only when you save.'"
-                :crumbs="['Dashboard' => route('user.dashboard'), 'Divorce' => route('divorce.dashboard'), 'Applications' => route('divorce.status.applications', 100), 'Edit' => null]" />
+            <x-ui.hero title="Edit divorce application"
+                :lede="'Update the record ' . $application->application_id . '. Your changes apply only when you save.'"
+                :crumbs="['Dashboard' => route('user.dashboard'), 'Divorce' => route('divorce.dashboard'), 'Applications' => route('divorce.status.applications', 100), 'Edit' => null]" icon="bx-unlink" color="#b45309">
+                <a href="{{ route('divorce.status.applications', 100) }}" class="ml-btn"><i class="bx bx-list-ul"></i> All divorce applications</a>
+            </x-ui.hero>
         @else
-            <x-ui.page-header title="Divorce application"
-                subtitle="Register a divorce against an existing marriage: spouses, grounds, iddah, children, witnesses and authority."
-                :crumbs="['Dashboard' => route('user.dashboard'), 'Divorce' => route('divorce.dashboard'), 'New application' => null]" />
+            <x-ui.hero title="Divorce application"
+                lede="Register a divorce against an existing marriage: spouses, grounds, iddah, children, witnesses and authority."
+                :crumbs="['Dashboard' => route('user.dashboard'), 'Divorce' => route('divorce.dashboard'), 'New application' => null]" icon="bx-unlink" color="#b45309">
+                <a href="{{ route('divorce.status.applications', 100) }}" class="ml-btn"><i class="bx bx-list-ul"></i> All divorce applications</a>
+            </x-ui.hero>
         @endif
 
         <x-form.wizard id="divorceForm"

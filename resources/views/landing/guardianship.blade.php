@@ -49,13 +49,17 @@
 
     <div class="container-xxl flex-grow-1 container-p-y">
         @if ($isEdit)
-            <x-ui.page-header title="Edit guardianship application"
-                :subtitle="'Update the record ' . $application->application_id . '. Your changes apply only when you save.'"
-                :crumbs="['Dashboard' => route('user.dashboard'), 'Guardianship' => route('guardianship.dashboard'), 'Applications' => route('guardianship.status.applications', 100), 'Edit' => null]" />
+            <x-ui.hero title="Edit guardianship application"
+                :lede="'Update the record ' . $application->application_id . '. Your changes apply only when you save.'"
+                :crumbs="['Dashboard' => route('user.dashboard'), 'Guardianship' => route('guardianship.dashboard'), 'Applications' => route('guardianship.status.applications', 100), 'Edit' => null]" icon="bx-shield-alt-2" color="#6d28d9">
+                <a href="{{ route('guardianship.status.applications', 100) }}" class="ml-btn"><i class="bx bx-list-ul"></i> All guardianship applications</a>
+            </x-ui.hero>
         @else
-            <x-ui.page-header title="Guardianship application"
-                subtitle="Register a guardian for a child or an incapacitated person: the ward, parents, guardian, terms, witnesses and documents."
-                :crumbs="['Dashboard' => route('user.dashboard'), 'Guardianship' => route('guardianship.dashboard'), 'New application' => null]" />
+            <x-ui.hero title="Guardianship application"
+                lede="Register a guardian for a child or an incapacitated person: the ward, parents, guardian, terms, witnesses and documents."
+                :crumbs="['Dashboard' => route('user.dashboard'), 'Guardianship' => route('guardianship.dashboard'), 'New application' => null]" icon="bx-shield-alt-2" color="#6d28d9">
+                <a href="{{ route('guardianship.status.applications', 100) }}" class="ml-btn"><i class="bx bx-list-ul"></i> All guardianship applications</a>
+            </x-ui.hero>
         @endif
 
         <x-form.wizard id="guardianshipForm"

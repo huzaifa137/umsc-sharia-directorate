@@ -5,10 +5,10 @@
 @php $maxStep = max(1, (int) $byStep->max('total')); $maxRegion = max(1, (int) $byRegion->max('total')); @endphp
 
 <div class="container-xxl flex-grow-1 container-p-y ap">
-    <x-ui.page-header title="Approval monitor" subtitle="Where cases are waiting, what is late, and how long approvals take."
-        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => route('approvals.inbox'), 'Monitor' => null]">
-        <a href="{{ route('approvals.inbox', ['tab' => 'all']) }}" class="ui-btn"><i class="bx bx-list-ul"></i> All cases</a>
-    </x-ui.page-header>
+    <x-ui.hero title="Approval monitor" lede="Where cases are waiting, what is late, and how long approvals take."
+        :crumbs="['Dashboard' => url('/dashboard'), 'Approvals' => route('approvals.inbox'), 'Monitor' => null]" icon="bx-line-chart" color="#136a3b">
+        <a href="{{ route('approvals.inbox', ['tab' => 'all']) }}" class="ml-btn"><i class="bx bx-list-ul"></i> All cases</a>
+    </x-ui.hero>
 
     <div class="ap-tiles">
         <div class="ap-tile"><i class="bx bx-hourglass bg"></i><div class="ap-tile__label">In the chain</div><div class="ap-tile__value">{{ $stats['open'] }}</div><div class="ap-tile__sub">{{ $stats['returned'] }} sent back for correction</div></div>

@@ -363,3 +363,12 @@
     .ap-actions, .ap-btn, .dz-bar, .ap-filters, .ap-tabs { display: none !important; }
     .ap-card, .ap-panel { border-color: #999; box-shadow: none; }
 }
+
+/* Banner (x-ui.hero) on the approval pages: keep it out of the printed trail, and give it room above the tabs. */
+.ap .ml { margin-bottom: 4px; }
+@media print {
+    .ap .ml-hero { background: #fff !important; color: #000 !important; box-shadow: none !important; padding: 0 0 12px !important; border-radius: 0 !important; }
+    .ap .ml-hero::before, .ap .ml-hero::after, .ap .ml-hero-actions, .ap .ml-stats, .ap .ml-crumbs { display: none !important; }
+    .umsc-app .ap .ml .ml-hero .ml-title, .ap .ml-lede, .ap .ml-title-ico { color: #000 !important; }
+    .ap .ml-hero-grid { display: block; }
+}
