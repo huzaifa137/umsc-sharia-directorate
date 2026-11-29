@@ -11,6 +11,14 @@ php artisan db:seed --class=DemoDataSeeder
 php artisan approvals:install --activate --backfill
 
 
+cd ~/domains/umsc-sharia.com/public_html
+git status                      # only the leftovers below should appear
+git pull origin main
+php artisan optimize:clear
+php artisan migrate --force     # if there are new migrations
+composer install --no-dev --optimize-autoloader   # if composer.lock changed
+
+
 <script type="text/javascript"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.ckeditor.com/ckeditor5/35.1.0/classic/ckeditor.js"></script>

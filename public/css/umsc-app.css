@@ -285,7 +285,19 @@ html.layout-menu-collapsed:not(.layout-menu-hover) .s-brand { justify-content: c
     .umsc-app .layout-navbar .container-fluid { padding-inline: 12px; }
     .s-user-meta { display: none; }
 
-    .s-notes { width: min(320px, 92vw); }
+    /* Notifications panel: pin to the viewport (not the bell) so it never
+       spills off the left/right edge. inset-inline keeps it RTL (Arabic) safe. */
+    .umsc-app .layout-navbar .dropdown-menu.s-notes {
+        position: fixed !important;
+        inset-block-start: 68px !important;
+        inset-inline: 12px !important;
+        width: auto !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        transform: none !important;
+    }
+    .s-notes-body { max-height: min(340px, 60vh); }
     .s-pal { padding-top: 4vh; }
 }
 @media (prefers-reduced-motion: reduce) {
