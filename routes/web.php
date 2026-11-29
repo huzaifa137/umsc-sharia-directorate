@@ -26,21 +26,12 @@ use Illuminate\Support\Facades\Hash;
 
 
 
-Route::middleware([\Illuminate\Cookie\Middleware\EncryptCookies::class, \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class, \Illuminate\Session\Middleware\StartSession::class, \App\Http\Middleware\SetLocale::class])->group(function () {
-
-    Route::get('lang/{locale}', function ($locale) {
-        $available = ['en', 'sw', 'ar'];
-        if (in_array($locale, $available)) {
-            session(['locale' => $locale]);
-            app()->setLocale($locale);
-        }
-        $back = url()->previous();
-        if ($back) {
-            return redirect()->to($back);
-        }
-        return redirect()->route('landing.index');
-    })->name('lang.switch');
-});
+// Language switcher (English / Arabic / Swahili). Locale resolution and page
+// translation run for every web route via the middleware registered in
+// bootstrap/app.php (SetLocale, TranslateResponse). See config/languages.php.
+Route::get('/language/{locale}', [\App\Http\Controllers\LanguageController::class, 'switch'])
+    ->where('locale', '[a-z]{2}')
+    ->name('language.switch');
 
 
 // Fatwa — public, no login required. Anyone visiting the site can read

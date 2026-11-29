@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* "My drafts" page: lists every unfinished form of this officer (stored by umsc-form-kit.js),
    grouped by service. Resume opens the form with ?draft=<id>.
    Markup and styling come from drafts/index.blade.php + umsc-module-list.css + umsc-drafts.css. */
@@ -67,7 +68,7 @@
         // banner counters + card header
         el('dr-total').textContent = all.length;
         el('dr-expiring').textContent = all.filter(function (x) { return daysLeft(x.draft.ts) <= LOW_DAYS; }).length;
-        el('dr-card-title').textContent = active === 'all' ? 'All drafts' : forms[active].title + ' drafts';
+        el('dr-card-title').textContent = active === 'all' ? UMSC_T('All drafts') : forms[active].title + ' drafts';
         el('dr-card-count').textContent = plural(rows.length, 'draft');
 
         // empty state
@@ -75,19 +76,19 @@
         empty.hidden = rows.length > 0;
         root.querySelector('.ml-scroll').hidden = rows.length === 0;
         if (rows.length === 0) {
-            el('dr-empty-title').textContent = active === 'all' ? 'No unfinished drafts' : 'No ' + forms[active].title + ' drafts';
-            el('dr-empty-text').textContent = 'When you leave an application half-way, it is saved here automatically so you can finish it later.';
+            el('dr-empty-title').textContent = active === 'all' ? UMSC_T('No unfinished drafts') : 'No ' + forms[active].title + ' drafts';
+            el('dr-empty-text').textContent = UMSC_T('When you leave an application half-way, it is saved here automatically so you can finish it later.');
         }
     }
 
     function confirmDelete(scope, id) {
         var d = Drafts.get(scope, id), label = d ? d.label : 'this draft';
         var go = function () { Drafts.remove(scope, id); render(); };
-        if (!window.Swal) { if (confirm('Delete this draft permanently?')) go(); return; }
+        if (!window.Swal) { if (confirm(UMSC_T('Delete this draft permanently?'))) go(); return; }
         window.Swal.fire({
-            title: 'Delete this draft?', icon: 'warning',
+            title: UMSC_T('Delete this draft?'), icon: 'warning',
             html: 'The information entered for <b>' + esc(label) + '</b> will be removed from this device and cannot be recovered.',
-            showCancelButton: true, confirmButtonText: 'Yes, delete it', cancelButtonText: 'Keep it',
+            showCancelButton: true, confirmButtonText: UMSC_T('Yes, delete it'), cancelButtonText: UMSC_T('Keep it'),
             confirmButtonColor: '#dc2626', focusCancel: true
         }).then(function (r) { if (r.isConfirmed) go(); });
     }

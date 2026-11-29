@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* UMSC certificates (Patch 11): fit-to-screen, QR code, print and PDF.
    The sheet is always built at true A4 size; on screen it is only scaled
    down to fit, and the scale is removed before the PDF is captured. */
@@ -64,7 +65,7 @@
     var dl = document.getElementById('certDownload');
     var loader = document.getElementById('certLoader');
     if (dl) dl.addEventListener('click', function () {
-        if (!window.html2pdf) { window.alert('The PDF tool could not be loaded. Check your connection, or use Print and choose "Save as PDF".'); return; }
+        if (!window.html2pdf) { window.alert(UMSC_T('The PDF tool could not be loaded. Check your connection, or use Print and choose "Save as PDF".')); return; }
 
         dl.disabled = true;
         if (loader) loader.classList.add('is-on');
@@ -89,7 +90,7 @@
             }).from(sheet).save();
         }).then(done).catch(function () {
             done();
-            window.alert('The PDF could not be generated. Use Print and choose "Save as PDF" instead.');
+            window.alert(UMSC_T('The PDF could not be generated. Use Print and choose "Save as PDF" instead.'));
         });
     });
 })();

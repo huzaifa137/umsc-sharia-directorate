@@ -23,7 +23,7 @@ body.umsc-app { --muted: #566558; --idle: #4f5d55; }
 
 /* ---------- Touch devices: comfortable targets, no iOS input zoom ---------- */
 @media (pointer: coarse) {
-    .umsc-app .btn, .umsc-app .ui-btn, .umsc-app .s-iconbtn, .umsc-app .s-langbtn,
+    .umsc-app .btn, .umsc-app .ui-btn, .umsc-app .s-iconbtn,
     .umsc-app .dropdown-item, .umsc-app .page-link { min-height: 44px; }
     .umsc-app .menu-link { min-height: 46px; }
     .umsc-app .form-check-input { width: 1.3em; height: 1.3em; }

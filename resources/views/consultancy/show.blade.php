@@ -35,8 +35,9 @@
 @endphp
 
 <link rel="stylesheet" href="{{ asset('css/umsc-records.css') }}">
+<link rel="stylesheet" href="{{ asset('css/umsc-records-v2.css') }}?v={{ @filemtime(public_path('css/umsc-records-v2.css')) }}">
 
-<div class="container-xxl flex-grow-1 container-p-y rec" id="rec" data-reference="{{ $c->application_id }}">
+<div class="container-xxl flex-grow-1 container-p-y rec" style="--mod: #5d6b62" id="rec" data-reference="{{ $c->application_id }}">
 
     @if (session('success') || session('error'))
         <div class="alert alert-{{ session('success') ? 'success' : 'danger' }} mb-4" role="alert">{{ session('success') ?? session('error') }}</div>
@@ -52,25 +53,30 @@
         <div class="alert alert-warning mb-4" role="alert">{{ session('warning') }}</div>
     @endif
 
-    <x-ui.page-header :title="$c->subject ?: $c->applicant_name"
-        :subtitle="'Consultancy · ' . $c->application_id"
-        :crumbs="['Dashboard' => route('user.dashboard'), 'Consultancy' => route('consultancy.dashboard'), $c->application_id => null]">
-        <a href="{{ route('consultancy.status.applications', 100) }}" class="ui-btn"><i class="bx bx-list-ul"></i> Consultancy list</a>
+    <x-ui.hero :title="$c->subject ?: $c->applicant_name" icon="bx-conversation" color="#5d6b62"
+        :lede="'Consultancy · ' . $c->application_id . ' · ' . $c->applicant_name"
+        :crumbs="['Dashboard' => route('user.dashboard'), 'Consultancy' => route('consultancy.dashboard'), $c->application_id => null]"
+        :stats="[
+            ['label' => 'Status', 'value' => $c->status_label, 'icon' => $c->isIssued() ? 'bx-check-circle' : ($c->status === 'rejected' ? 'bx-x-circle' : 'bx-time-five'), 'tone' => $c->isIssued() ? 'green' : ($c->status === 'rejected' ? 'red' : 'amber')],
+            ['label' => 'Urgency', 'value' => ucfirst((string) ($c->urgency ?: 'normal')), 'icon' => 'bx-alarm-exclamation', 'tone' => $urgent ? 'red' : 'all'],
+            ['label' => 'Lodged', 'value' => optional($c->created_at)->format('d M Y') ?? '—', 'icon' => 'bx-calendar', 'tone' => 'all'],
+            ['label' => $c->isIssued() ? 'Signed' : 'Days open', 'value' => $c->isIssued() ? optional($c->signed_at)->format('d M Y') : $days, 'icon' => 'bx-edit', 'tone' => 'all'],
+        ]">
+        <a href="{{ route('consultancy.status.applications', 100) }}" class="ml-btn"><i class="bx bx-list-ul"></i> Consultancy list</a>
         @if ($canEdit)
-            <a href="{{ route('consultancy.edit', $c->id) }}" class="ui-btn"><i class="bx bx-edit-alt"></i> Edit</a>
+            <a href="{{ route('consultancy.edit', $c->id) }}" class="ml-btn"><i class="bx bx-edit-alt"></i> Edit</a>
         @endif
-        <button type="button" class="ui-btn" data-rec-print><i class="bx bx-printer"></i> Print page</button>
+        <button type="button" class="ml-btn" data-rec-print><i class="bx bx-printer"></i> Print page</button>
         @if ($canPrint)
-            <a href="{{ route('consultancy.print', $c->id) }}" data-docview data-docview-title="Consultation certificate" class="ui-btn ui-btn--primary"><i class="bx bx-certification"></i> Certificate</a>
+            <a href="{{ route('consultancy.print', $c->id) }}" data-docview data-docview-title="Consultation certificate" class="ml-btn ml-btn--gold"><i class="bx bx-certification"></i> Certificate</a>
         @endif
-    </x-ui.page-header>
+    </x-ui.hero>
 
     <dl class="rec-strip">
         <div>
             <dt>Reference</dt>
             <dd><span class="rec-ref">{{ $c->application_id }}</span> <button type="button" class="rec-link" data-rec-copy>Copy</button></dd>
         </div>
-        <div><dt>Status</dt><dd><x-ui.status-badge :status="$c->status" :label="$c->status_label" /></dd></div>
         <div><dt>Applicant</dt><dd>{{ $c->applicant_name }}</dd></div>
         <div><dt>Type</dt><dd>{{ $c->consultation_type_label }}</dd></div>
         @if ($urgent)<div><dt>Urgency</dt><dd><strong style="color:#c62828">{{ ucfirst($c->urgency) }}</strong></dd></div>@endif

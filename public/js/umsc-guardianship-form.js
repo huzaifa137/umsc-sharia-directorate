@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* Guardianship form extras (loaded after umsc-form-kit.js):
  *  1. "doc" validation rule and the file chip for supporting documents.
  *  2. Powers checklist: checkboxes <-> the hidden powers_csv field (so drafts, edit and review work).
@@ -129,7 +130,7 @@
                 text = 'Ends when the ward turns 18, on ' + fmt(d) + '.';
             } else if (dur === 'specific_period') {
                 var m = parseInt(val('duration_months'), 10);
-                text = m > 0 ? 'Runs for ' + m + ' month' + (m === 1 ? '' : 's') + ' from the day it is approved.' : 'Enter the number of months.';
+                text = m > 0 ? 'Runs for ' + m + ' month' + (m === 1 ? '' : 's') + ' from the day it is approved.' : UMSC_T('Enter the number of months.');
             } else if (dur === 'indefinite') {
                 text = 'No end date. The Directorate reviews it through the reports the guardian files.';
             }

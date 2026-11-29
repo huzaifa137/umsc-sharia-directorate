@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* Inheritance form extras (loaded after umsc-form-kit.js).
  *  1. Validation rules: doc, money, percent, count, anyid, intphone, memberrel.
  *  2. Repeating rows: assets (properties) and named heirs (members), with draft and edit prefill.
@@ -29,9 +30,9 @@
     };
     var COUNT_LABEL = {
         spouse_count: 'Spouses', sons_count: 'Sons', daughters_count: 'Daughters', grandsons_count: 'Grandsons',
-        granddaughters_count: 'Granddaughters', full_brothers: 'Full brothers', full_sisters: 'Full sisters',
-        paternal_brothers: 'Paternal brothers', paternal_sisters: 'Paternal sisters',
-        uterine_brothers: 'Maternal brothers', uterine_sisters: 'Maternal sisters'
+        granddaughters_count: 'Granddaughters', full_brothers: UMSC_T('Full brothers'), full_sisters: UMSC_T('Full sisters'),
+        paternal_brothers: UMSC_T('Paternal brothers'), paternal_sisters: UMSC_T('Paternal sisters'),
+        uterine_brothers: UMSC_T('Maternal brothers'), uterine_sisters: UMSC_T('Maternal sisters')
     };
     var REL_FLAG = { father: 'father_alive', mother: 'mother_alive', paternal_grandfather: 'paternal_grandfather_alive' };
     var REL_GENDER = { wife: 'female', husband: 'male', son: 'male', daughter: 'female', father: 'male', mother: 'female',
@@ -144,8 +145,8 @@
         if (num(v) > 9999999999999) return 'That amount looks too large.';
         return '';
     };
-    R.percent = function (el, v) { return /^\d+$/.test(v) && +v >= 1 && +v <= 100 ? '' : 'Enter a whole number from 1 to 100.'; };
-    R.anyid = function (el, v) { return /^[A-Za-z0-9][A-Za-z0-9\/-]{3,29}$/.test(v) ? '' : 'Use 4 to 30 letters, digits, / or -.'; };
+    R.percent = function (el, v) { return /^\d+$/.test(v) && +v >= 1 && +v <= 100 ? '' : UMSC_T('Enter a whole number from 1 to 100.'); };
+    R.anyid = function (el, v) { return /^[A-Za-z0-9][A-Za-z0-9\/-]{3,29}$/.test(v) ? '' : UMSC_T('Use 4 to 30 letters, digits, / or -.'); };
     R.intphone = function (el, v) {
         var t = normPhone(v);
         if (!/^\+\d{6,15}$/.test(t)) return 'Enter a valid telephone number, for example 0772 123456.';
@@ -157,7 +158,7 @@
         var n = +v, max = +(el.dataset.max || 60);
         if (el.id === 'spouse_count') {
             var g = (qs('#gender') || {}).value, ms = (qs('#marital_status') || {}).value;
-            if (n > max) return g === 'female' ? 'A woman has only one husband.' : 'A man may have at most four wives.';
+            if (n > max) return g === 'female' ? UMSC_T('A woman has only one husband.') : UMSC_T('A man may have at most four wives.');
             if (n > 0 && (ms === 'single' || ms === 'widowed')) return 'A person recorded as ' + ms + ' cannot have a surviving spouse.';
             return '';
         }
@@ -168,7 +169,7 @@
         if (REL_FLAG[v]) {
             var f = qs('#' + REL_FLAG[v], form), label = v.replace(/_/g, ' ');
             if (!f || f.disabled || f.value !== 'yes') {
-                return v === 'paternal_grandfather' ? 'Record the paternal grandfather as alive in the Heirs step first.' : 'The ' + label + ' is recorded as not alive.';
+                return v === 'paternal_grandfather' ? UMSC_T('Record the paternal grandfather as alive in the Heirs step first.') : 'The ' + label + ' is recorded as not alive.';
             }
         }
         if (v === 'wife' && g === 'female') return 'A woman has no wife among her heirs.';
@@ -291,7 +292,7 @@
             var go = function () { row.remove(); rowsChanged(); };
             if (rep.blank(row) || !window.Swal) return go();
             window.Swal.fire({
-                title: rep.kind === 'properties' ? 'Remove this asset?' : 'Remove this heir?', icon: 'warning',
+                title: rep.kind === 'properties' ? UMSC_T('Remove this asset?') : UMSC_T('Remove this heir?'), icon: 'warning',
                 showCancelButton: true, confirmButtonText: 'Remove'
             }).then(function (r) { if (r.isConfirmed) go(); });
         }
@@ -489,11 +490,11 @@
             var lab = qs('.uf-label-text', sc.closest('[data-field]')), nm = qs('[name="spouse_name"]', form), nl = nm && qs('.uf-label-text', nm.closest('[data-field]'));
             var hint = qs('.uf-hint', sc.closest('[data-field]'));
             if (g === 'female') {
-                lab.textContent = 'Surviving husband (0 or 1)'; sc.max = 1; sc.dataset.max = 1; if (nl) nl.textContent = 'Name of the surviving husband';
+                lab.textContent = UMSC_T('Surviving husband (0 or 1)'); sc.max = 1; sc.dataset.max = 1; if (nl) nl.textContent = UMSC_T('Name of the surviving husband');
             } else if (g === 'male') {
-                lab.textContent = 'Surviving wives (0 to 4)'; sc.max = 4; sc.dataset.max = 4; if (nl) nl.textContent = 'Name of the surviving wife';
+                lab.textContent = UMSC_T('Surviving wives (0 to 4)'); sc.max = 4; sc.dataset.max = 4; if (nl) nl.textContent = UMSC_T('Name of the surviving wife');
             } else {
-                lab.textContent = 'Surviving spouses'; sc.max = 4; sc.dataset.max = 4; if (nl) nl.textContent = 'Name of the surviving spouse';
+                lab.textContent = UMSC_T('Surviving spouses'); sc.max = 4; sc.dataset.max = 4; if (nl) nl.textContent = UMSC_T('Name of the surviving spouse');
             }
             qsa('[name$="[relationship]"]', form).forEach(function (sel) {
                 var w = qs('option[value="wife"]', sel), h = qs('option[value="husband"]', sel);
@@ -536,7 +537,7 @@
                 if (!rec && !n) return;
                 var over = n > rec; if (over) bad++;
                 rows += '<tr class="' + (over ? 'is-bad' : n === rec ? 'is-ok' : '') + '"><td>' + COUNT_LABEL[c] + '</td><td>' + rec + '</td><td>' + n + '</td><td>' +
-                    (over ? 'More named than recorded' : n === rec ? 'Complete' : (rec - n) + ' not named yet') + '</td></tr>';
+                    (over ? UMSC_T('More named than recorded') : n === rec ? 'Complete' : (rec - n) + ' not named yet') + '</td></tr>';
             });
             var h = '';
             if (rows) h += '<div class="table-responsive"><table class="uf-recon"><thead><tr><th>Heirs</th><th>Recorded</th><th>Named</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';

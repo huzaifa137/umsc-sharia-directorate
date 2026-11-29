@@ -27,9 +27,9 @@ body.umsc-auth { min-height: 100vh; }
 .a-top { display: flex; justify-content: space-between; align-items: center; padding: 26px 44px; font-size: .9rem; }
 .a-top a { color: var(--muted); }
 .a-top a:hover { color: var(--green-700); }
-.a-lang { display: flex; gap: 2px; }
-.a-lang a { padding: 3px 9px; border-radius: 3px; font-size: .82rem; }
-.a-lang a.is-active { background: var(--paper-2); color: var(--ink); }
+
+
+
 .a-center { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px 44px 60px; }
 .a-form { width: 100%; max-width: 410px; }
 .a-form h1 { font-size: 2.1rem; margin-bottom: 8px; }

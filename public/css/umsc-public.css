@@ -66,9 +66,9 @@ body.umsc-public { margin: 0; font: 400 16.5px/1.65 var(--sans); color: var(--te
 .u-strip { background: var(--green-950); color: #a8c2b2; font-size: .8rem; }
 .u-strip .u-wrap { display: flex; justify-content: space-between; align-items: center; min-height: 38px; gap: 16px; }
 .u-strip a:hover { color: #fff; }
-.u-lang { display: flex; gap: 2px; }
-.u-lang a { padding: 3px 9px; border-radius: 3px; }
-.u-lang a.is-active { background: rgba(255,255,255,.12); color: #fff; }
+
+
+
 
 .u-header { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid var(--line); }
 .u-header.is-scrolled { box-shadow: 0 2px 14px rgba(10, 51, 32, .08); }

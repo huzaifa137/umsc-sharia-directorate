@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ \App\Support\Lang::dir() }}">
 
 <head>
     <meta charset="UTF-8">
@@ -29,25 +29,21 @@
             <a class="uf-bar__brand" href="{{ url('users/dashboard') }}" aria-label="Directorate of Sharia">
                 <img src="{{ asset('asset/images/logo.png') }}" alt="" class="uf-bar__crest" width="36" height="36">
                 <span class="uf-bar__name">
-                    <strong data-i18n="header.title">Uganda Muslim Supreme Council</strong>
-                    <span data-i18n="header.subtitle">Directorate of Sharia</span>
+                    <strong>Uganda Muslim Supreme Council</strong>
+                    <span>Directorate of Sharia</span>
                 </span>
             </a>
 
             <div class="uf-bar__docket" title="Application ID">
-                <span data-i18n="application_id_label">Application ID</span>
+                <span>Application ID</span>
                 <b id="applicationId">{{ Helper::generateApplicationId() }}</b>
             </div>
 
             <div class="uf-bar__tools">
-                <div class="language-selector" role="group" aria-label="Language">
-                    <button type="button" class="lang-btn active" data-lang="en" lang="en">English</button>
-                    <button type="button" class="lang-btn" data-lang="ar" lang="ar">العربية</button>
-                    <button type="button" class="lang-btn" data-lang="sw" lang="sw">Kiswahili</button>
-                </div>
+                @include('partials.language-switcher')
                 <a href="{{ url('users/dashboard') }}" class="uf-exit" id="backToDashboard">
                     <i class="bx bx-arrow-back" aria-hidden="true"></i>
-                    <span data-i18n="back_to_dashboard">Back to Dashboard</span>
+                    <span>Back to Dashboard</span>
                 </a>
             </div>
         </header>

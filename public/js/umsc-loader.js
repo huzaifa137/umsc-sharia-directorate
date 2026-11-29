@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* UMSC global loader.
    API   UMSCLoader.show(message, sub, {delay})  -> token      UMSCLoader.hide(token)   UMSCLoader.hideAll()
          UMSCLoader.wrap(promise, message)       -> promise   (shows while the promise is pending)
@@ -143,9 +144,9 @@
 
     function downloadFailed(reason) {
         var text = reason === 'session'
-            ? 'Your session may have expired. Please refresh the page, sign in again and retry.'
-            : 'The file could not be created. Please try again in a moment.';
-        if (window.Swal && typeof window.Swal.fire === 'function') window.Swal.fire({ icon: 'error', title: 'Export failed', text: text });
+            ? UMSC_T('Your session may have expired. Please refresh the page, sign in again and retry.')
+            : UMSC_T('The file could not be created. Please try again in a moment.');
+        if (window.Swal && typeof window.Swal.fire === 'function') window.Swal.fire({ icon: 'error', title: UMSC_T('Export failed'), text: text });
         else window.alert(text);
     }
 

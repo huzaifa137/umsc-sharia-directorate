@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* Manage users: view and edit modals, status changes, delete, and the temporary-password reveal/copy.
    Markup: resources/views/layouts/views/users-action-modals.blade.php + admin/manage-users.blade.php.
    Config: window.UMSC_USERS = { me, base, list }. Needs Bootstrap Modal and UMSC (umsc-ui.js).
@@ -27,14 +28,14 @@
         if (body instanceof FormData) opts.body = body;
         else if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
         return fetch(url, opts).then(function (r) {
-            if (r.redirected && /login/i.test(r.url)) return { ok: false, status: 401, data: { message: 'Your session has ended. Sign in again to continue.' } };
+            if (r.redirected && /login/i.test(r.url)) return { ok: false, status: 401, data: { message: UMSC_T('Your session has ended. Sign in again to continue.') } };
             return r.text().then(function (t) {
                 var d; try { d = JSON.parse(t); } catch (e) { d = null; }
-                if (!d) d = { message: r.status === 419 ? 'Your session expired. Reload the page and try again.' : (r.ok ? '' : 'Something went wrong. Please try again.') };
+                if (!d) d = { message: r.status === 419 ? UMSC_T('Your session expired. Reload the page and try again.') : (r.ok ? '' : UMSC_T('Something went wrong. Please try again.')) };
                 if (r.status === 419) d.message = 'Your session expired. Reload the page and try again.';
                 return { ok: r.ok, status: r.status, data: d };
             });
-        }, function () { return { ok: false, status: 0, data: { message: 'Network problem. Check your connection and try again.' } }; });
+        }, function () { return { ok: false, status: 0, data: { message: UMSC_T('Network problem. Check your connection and try again.') } }; });
     }
     function fail(o, fallback) { UMSC.toast('error', (o.data && typeof o.data.message === 'string' && o.data.message) || fallback); }
     function text(id, v) { var el = $(id); if (el) el.textContent = (v === null || v === undefined || v === '') ? '—' : v; }
@@ -63,9 +64,9 @@
             if (u.credentials_status === 'pending' && u.generated_password) {
                 body.appendChild(line('Username', u.username));
                 var pw = line('Temporary password', u.generated_password, true); body.appendChild(pw);
-                var note = document.createElement('p'); note.className = 'ui-hint mb-0'; note.textContent = 'Not yet changed. The person is asked to set their own password the first time they sign in.'; body.appendChild(note);
+                var note = document.createElement('p'); note.className = 'ui-hint mb-0'; note.textContent = UMSC_T('Not yet changed. The person is asked to set their own password the first time they sign in.'); body.appendChild(note);
             } else {
-                var ok = document.createElement('p'); ok.className = 'mb-0'; ok.textContent = 'The password has been changed by the account holder.'; body.appendChild(ok);
+                var ok = document.createElement('p'); ok.className = 'mb-0'; ok.textContent = UMSC_T('The password has been changed by the account holder.'); body.appendChild(ok);
             }
         } else card.classList.add('d-none');
 
@@ -135,7 +136,7 @@
     editEl.addEventListener('hide.bs.modal', function (e) {
         if (saving || confirming || state() === snapshot) return;
         e.preventDefault(); confirming = true;
-        UMSC.confirm({ title: 'Discard your changes?', text: 'You have unsaved changes to this account.', confirmText: 'Discard', danger: true }).then(function (ok) { confirming = false; if (ok) { snapshot = state(); editModal.hide(); } });
+        UMSC.confirm({ title: UMSC_T('Discard your changes?'), text: UMSC_T('You have unsaved changes to this account.'), confirmText: 'Discard', danger: true }).then(function (ok) { confirming = false; if (ok) { snapshot = state(); editModal.hide(); } });
     });
 
     form.addEventListener('submit', function (e) {
@@ -155,7 +156,7 @@
             saving = false; UMSC.busy(btn, false);
             if (o.ok && o.data.status === 'success') { snapshot = state(); editModal.hide(); UMSC.toast('success', o.data.message || 'Account updated.'); setTimeout(function () { location.reload(); }, 700); return; }
             var errors = o.data.errors || (o.data.message && typeof o.data.message === 'object' ? o.data.message : null);
-            if (errors) { showErrors(errors); UMSC.toast('error', 'Please correct the highlighted fields.'); return; }
+            if (errors) { showErrors(errors); UMSC.toast('error', UMSC_T('Please correct the highlighted fields.')); return; }
             fail(o, 'Unable to save this account.');
         });
     });
@@ -163,7 +164,7 @@
     /* ---------- status and delete ---------- */
     function changeStatus(btn) {
         var status = btn.dataset.status, a = ACTION[status] || ['update', 'Update', false], name = btn.dataset.name || 'this account';
-        var detail = status == 0 ? 'A banned account cannot sign in until an administrator reactivates it.' : status == 9 ? 'A suspended account cannot sign in until it is activated again.' : 'The account will be able to sign in again.';
+        var detail = status == 0 ? UMSC_T('A banned account cannot sign in until an administrator reactivates it.') : status == 9 ? UMSC_T('A suspended account cannot sign in until it is activated again.') : UMSC_T('The account will be able to sign in again.');
         UMSC.confirm({ title: a[1] + ' ' + name + '?', text: detail, confirmText: a[1], danger: a[2] || status == 9 }).then(function (ok) {
             if (!ok) return;
             api('POST', cfg.base + '/' + btn.dataset.id + '/change-status', { status: status }).then(function (o) {
@@ -174,7 +175,7 @@
     }
     function remove(btn) {
         var name = btn.dataset.name || 'this account';
-        UMSC.confirm({ title: 'Delete ' + name + '?', text: 'The account and its profile photo are removed permanently. Records this person submitted stay in the system.', confirmText: 'Delete account', danger: true }).then(function (ok) {
+        UMSC.confirm({ title: 'Delete ' + name + '?', text: 'The account and its profile photo are removed permanently. Records this person submitted stay in the system.', confirmText: UMSC_T('Delete account'), danger: true }).then(function (ok) {
             if (!ok) return;
             api('DELETE', cfg.base + '/' + btn.dataset.id).then(function (o) {
                 if (o.ok && o.data.status === 'success') { UMSC.toast('success', o.data.message); setTimeout(function () { location.reload(); }, 700); }
@@ -185,10 +186,10 @@
 
     /* ---------- temporary password: fetched on demand, never in the page source ---------- */
     function copyText(t, btn) {
-        var done = function () { UMSC.toast('success', 'Copied to the clipboard.'); if (btn) { var i = btn.querySelector('i'), c = i.className; i.className = 'bx bx-check'; setTimeout(function () { i.className = c; }, 1200); } };
-        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, function () { UMSC.toast('error', 'Could not copy. Select the text and copy it manually.'); }); return; }
+        var done = function () { UMSC.toast('success', UMSC_T('Copied to the clipboard.')); if (btn) { var i = btn.querySelector('i'), c = i.className; i.className = 'bx bx-check'; setTimeout(function () { i.className = c; }, 1200); } };
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, function () { UMSC.toast('error', UMSC_T('Could not copy. Select the text and copy it manually.')); }); return; }
         var ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); done(); } catch (e) { UMSC.toast('error', 'Could not copy.'); } document.body.removeChild(ta);
+        try { document.execCommand('copy'); done(); } catch (e) { UMSC.toast('error', UMSC_T('Could not copy.')); } document.body.removeChild(ta);
     }
     function secret(id) { return api('GET', cfg.base + '/' + id).then(function (o) { return o.ok && o.data.generated_password ? o.data.generated_password : null; }); }
     function reveal(btn) {
@@ -198,7 +199,7 @@
         btn.disabled = true;
         secret(btn.dataset.id).then(function (pw) {
             btn.disabled = false;
-            if (!pw) return UMSC.toast('error', 'The password is no longer available.');
+            if (!pw) return UMSC.toast('error', UMSC_T('The password is no longer available.'));
             txt.textContent = pw; btn.dataset.on = '1'; icon.className = 'bx bx-hide'; btn.setAttribute('aria-label', 'Hide password');
             clearTimeout(btn._t); btn._t = setTimeout(mask, 15000);   // hides itself again
         });
@@ -211,7 +212,7 @@
         if ((t = e.target.closest('.status-action'))) { e.preventDefault(); return changeStatus(t); }
         if ((t = e.target.closest('.delete-user'))) { e.preventDefault(); return remove(t); }
         if ((t = e.target.closest('.js-reveal'))) return reveal(t);
-        if ((t = e.target.closest('.copy-btn'))) { t.disabled = true; return secret(t.dataset.id).then(function (pw) { t.disabled = false; if (pw) copyText(pw, t); else UMSC.toast('error', 'The password is no longer available.'); }); }
+        if ((t = e.target.closest('.copy-btn'))) { t.disabled = true; return secret(t.dataset.id).then(function (pw) { t.disabled = false; if (pw) copyText(pw, t); else UMSC.toast('error', UMSC_T('The password is no longer available.')); }); }
         if (e.target.closest('#viewEditBtn')) return openEdit($('viewEditBtn').dataset.id);
     });
     }

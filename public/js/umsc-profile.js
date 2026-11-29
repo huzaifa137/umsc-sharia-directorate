@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* UMSC profile page (Patch 12): password form. No jQuery. Same endpoint and rules as before
    (min 8, one uppercase, one symbol, confirmation must match). */
 (function () {
@@ -48,7 +49,7 @@
             var show = input.type === 'password';
             input.type = show ? 'text' : 'password';
             b.setAttribute('aria-pressed', show ? 'true' : 'false');
-            b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            b.setAttribute('aria-label', show ? UMSC_T('Hide password') : UMSC_T('Show password'));
             b.firstElementChild.className = show ? 'bx bx-hide' : 'bx bx-show';
         });
     });
@@ -78,7 +79,7 @@
                 return;
             }
             if (res.status === 419 || res.status === 401) {
-                toast('warning', 'Your session expired. Reload the page and sign in again.');
+                toast('warning', UMSC_T('Your session expired. Reload the page and sign in again.'));
                 return;
             }
             var errs = res.d.errors || {};
@@ -87,7 +88,7 @@
             if (!res.d.errors) toast('error', res.d.message || 'Could not change the password.');
             else (document.querySelector('.is-invalid') || pw).focus();
         }).catch(function () {
-            toast('error', 'Network problem. Check your connection and try again.');
+            toast('error', UMSC_T('Network problem. Check your connection and try again.'));
         }).then(function () {
             if (window.UMSC) window.UMSC.busy(btn, false);
             refresh();

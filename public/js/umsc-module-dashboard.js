@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* ==========================================================================
    UMSC Directorate of Sharia: service dashboards (Nikah, Divorce, Inheritance,
    Guardianship, Converts, Consultancy).
@@ -222,7 +223,7 @@
         var spec = CH[id], el = $('[data-chart="' + id + '"]');
         if (!spec || !el) { return; }
         if (!hasData(spec)) {
-            return empty(id, el, EMPTY_ICON[spec.kind] || 'bx-bar-chart-alt-2', spec.kind === 'aging' ? 'The queue is empty.' : 'No data for this selection.');
+            return empty(id, el, EMPTY_ICON[spec.kind] || 'bx-bar-chart-alt-2', spec.kind === 'aging' ? UMSC_T('The queue is empty.') : UMSC_T('No data for this selection.'));
         }
         var build = BUILD[spec.kind];
         if (!build) { return; }

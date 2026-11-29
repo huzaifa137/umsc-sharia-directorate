@@ -41,15 +41,14 @@
     @endphp
 
     <div class="container-xxl flex-grow-1 container-p-y">
-        @if ($isEdit)
-            <x-ui.page-header title="Edit consultation request"
-                :subtitle="'Update the request ' . $application->application_id . '. Your changes apply only when you save.'"
-                :crumbs="['Dashboard' => route('user.dashboard'), 'Consultancy' => route('consultancy.dashboard'), 'Requests' => route('consultancy.status.applications', 100), 'Edit' => null]" />
-        @else
-            <x-ui.page-header title="New consultation request"
-                subtitle="Record a request for Islamic guidance: who is asking, the matter, how urgent it is and any documents."
-                :crumbs="['Dashboard' => route('user.dashboard'), 'Consultancy' => route('consultancy.dashboard'), 'New consultation' => null]" />
-        @endif
+        <x-ui.hero :title="$isEdit ? 'Edit consultation request' : 'New consultation request'" icon="bx-conversation" color="#5d6b62"
+            :lede="$isEdit ? 'Update request ' . $application->application_id . '. Your changes apply only when you save.' : 'Record a request for Islamic guidance: who is asking, the matter, how urgent it is and any documents.'"
+            :crumbs="$isEdit
+                ? ['Dashboard' => route('user.dashboard'), 'Consultancy' => route('consultancy.dashboard'), 'Requests' => route('consultancy.status.applications', 100), 'Edit' => null]
+                : ['Dashboard' => route('user.dashboard'), 'Consultancy' => route('consultancy.dashboard'), 'New consultation' => null]">
+            <a href="{{ $isEdit ? route('consultancy.show', $application->id) : route('consultancy.dashboard') }}" class="ml-btn"><i class="bx bx-arrow-back"></i> {{ $isEdit ? 'Back to request' : 'Dashboard' }}</a>
+            <a href="{{ route('consultancy.status.applications', 100) }}" class="ml-btn"><i class="bx bx-list-ul"></i> All consultations</a>
+        </x-ui.hero>
 
         <x-form.wizard id="consultancyForm"
             :action="$isEdit ? route('consultancy.update', $application->id) : route('consultancy.store')"

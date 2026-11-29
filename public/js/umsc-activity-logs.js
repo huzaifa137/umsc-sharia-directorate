@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* UMSC activity log: expandable detail rows and filter niceties (the page works as plain HTML without this). */
 (function () {
     'use strict';
@@ -10,7 +11,7 @@
         if (!row) return;
         row.hidden = !open;
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        btn.setAttribute('aria-label', open ? 'Hide details' : 'Show details');
+        btn.setAttribute('aria-label', open ? UMSC_T('Hide details') : UMSC_T('Show details'));
         btn.closest('tr').classList.toggle('is-open', open);
     }
 
@@ -26,7 +27,7 @@
             var open = all.getAttribute('data-open') !== '1';
             buttons.forEach(function (b) { setOpen(b, open); });
             all.setAttribute('data-open', open ? '1' : '0');
-            all.querySelector('span').textContent = open ? 'Collapse all' : 'Expand all';
+            all.querySelector('span').textContent = open ? UMSC_T('Collapse all') : UMSC_T('Expand all');
         });
     }
 
@@ -38,7 +39,7 @@
         var from = form.querySelector('[name="date_from"]'), to = form.querySelector('[name="date_to"]');
         function link() {
             if (from.value) to.min = from.value; else to.removeAttribute('min');
-            to.setCustomValidity(from.value && to.value && to.value < from.value ? 'The "To" date must be on or after the "From" date.' : '');
+            to.setCustomValidity(from.value && to.value && to.value < from.value ? UMSC_T('The "To" date must be on or after the "From" date.') : '');
         }
         from.addEventListener('change', link); to.addEventListener('change', link); link();
     }

@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* UMSC Approvals: Workflow Designer. Plain JS, no build step. */
 (function () {
     'use strict';
@@ -14,16 +15,16 @@
     const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
     const toast = (m, bad) => (window.apToast ? window.apToast(m, bad) : alert(m));
     const call = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf() }, body: JSON.stringify(body || {}) })
-        .then(async (r) => ({ ok: r.ok, data: await r.json().catch(() => ({ message: 'Unexpected response.' })) }));
+        .then(async (r) => ({ ok: r.ok, data: await r.json().catch(() => ({ message: UMSC_T('Unexpected response.') })) }));
     const uid = () => 's_' + Math.random().toString(36).slice(2, 12);
     const mark = () => { dirty = true; renderState(); };
 
-    const SCOPE = { auto: 'Automatic', county: 'County of the application', district: 'District of the application', region: 'Region of the application', national: 'Anywhere (national)' };
+    const SCOPE = { auto: 'Automatic', county: UMSC_T('County of the application'), district: UMSC_T('District of the application'), region: UMSC_T('Region of the application'), national: UMSC_T('Anywhere (national)') };
     function scopeText(s) {
         if (s.approver_type === 'user') return 'Named officer';
         if (s.scope !== 'auto') return SCOPE[s.scope];
         const d = roleById[s.role_id]?.data_scope;
-        return { county: 'County of the application', self: 'County of the application', district: 'District of the application', region: 'Region of the application' }[d] || 'Anywhere (national)';
+        return { county: UMSC_T('County of the application'), self: UMSC_T('County of the application'), district: UMSC_T('District of the application'), region: UMSC_T('Region of the application') }[d] || 'Anywhere (national)';
     }
     const who = (s) => (s.approver_type === 'user' ? (s.user_name || 'Choose an officer') : (roleById[s.role_id]?.name || 'Choose a role'));
 
@@ -80,7 +81,7 @@
     function select(i) { sel = Math.max(0, Math.min(i, steps.length - 1)); renderChain(); renderStepForm(); tab('step'); }
     function addStep(at) {
         const role = roles.find((r) => !['imaam'].includes(r.slug)) || roles[0];
-        steps.splice(at, 0, { step_key: uid(), name: 'New step', description: '', approver_type: 'role', role_id: role?.id, user_id: null, user_name: null, scope: 'auto', required_approvals: 1, sla_hours: 72, escalate_to_role_id: null, can_return: true, can_reject: true, require_comment: false, if_no_approver: 'block', conditions: [] });
+        steps.splice(at, 0, { step_key: uid(), name: UMSC_T('New step'), description: '', approver_type: 'role', role_id: role?.id, user_id: null, user_name: null, scope: 'auto', required_approvals: 1, sla_hours: 72, escalate_to_role_id: null, can_return: true, can_reject: true, require_comment: false, if_no_approver: 'block', conditions: [] });
         sel = at; mark(); renderChain(); renderStepForm(); tab('step'); $('#f-name')?.select();
     }
     function move(i, d) { const j = i + d; if (j < 0 || j >= steps.length) return; [steps[i], steps[j]] = [steps[j], steps[i]]; sel = j; mark(); renderChain(); renderStepForm(); }
@@ -221,7 +222,7 @@
         if (!ok) { out.innerHTML = '<p class="ap-err">' + esc(data.message || 'Could not simulate.') + '</p>'; return; }
         out.innerHTML = data.rows.map((r) => {
             const skip = r.status === 'skipped';
-            const people = skip ? esc(r.skip_reason || 'Skipped') : (r.people.length ? r.people.map((p) => esc(p.name) + ' <span style="opacity:.7">(' + esc(p.where || p.role || '') + ')</span>').join(', ') : 'Nobody can act yet. ' + (r.scope.includes('unresolved') ? 'The record has no ' + esc(r.scope.split(':')[0].toLowerCase()) + ' recorded.' : 'No active officer holds this role here.'));
+            const people = skip ? esc(r.skip_reason || 'Skipped') : (r.people.length ? r.people.map((p) => esc(p.name) + ' <span style="opacity:.7">(' + esc(p.where || p.role || '') + ')</span>').join(', ') : 'Nobody can act yet. ' + (r.scope.includes('unresolved') ? 'The record has no ' + esc(r.scope.split(':')[0].toLowerCase()) + ' recorded.' : UMSC_T('No active officer holds this role here.')));
             return '<div class="dz-sim__step ' + (skip ? 'is-skip' : '') + '"><div class="dz-sim__name"><span class="dz-num" style="width:24px;height:24px;font-size:.72rem">' + r.position + '</span>' + esc(r.name) + (skip ? ' <span class="ap-chip ap-chip--idle">skipped</span>' : '') + '</div><div class="dz-sim__who ' + (!skip && !r.people.length ? 'is-none' : '') + '">' + people + '</div></div>';
         }).join('');
     });
@@ -250,7 +251,7 @@
     }
     $('#dz-save').addEventListener('click', () => save());
     $('#dz-discard').addEventListener('click', async () => {
-        if (!confirm('Discard this draft and go back to the live version?')) return;
+        if (!confirm(UMSC_T('Discard this draft and go back to the live version?'))) return;
         const { ok } = await call(U.discard); if (ok) { dirty = false; try { sessionStorage.setItem('ap-toast', 'Draft discarded.'); } catch (e) {} location.reload(); }
     });
 
@@ -265,7 +266,7 @@
         e.preventDefault(); const go = $('#pub-go'); go.disabled = true; go.textContent = 'Publishing…';
         const { ok, data } = await call(U.publish, { note: $('#pub-note').value, reroute: $('#pub-reroute').checked });
         if (ok && data.success) { dirty = false; try { sessionStorage.setItem('ap-toast', data.message); } catch (x) {} location.reload(); }
-        else { $('#pub-err').textContent = data.message || 'Could not publish.'; $('#pub-err').hidden = false; go.disabled = false; go.textContent = 'Publish now'; }
+        else { $('#pub-err').textContent = data.message || 'Could not publish.'; $('#pub-err').hidden = false; go.disabled = false; go.textContent = UMSC_T('Publish now'); }
     });
 
     document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (dirty) save(); } });

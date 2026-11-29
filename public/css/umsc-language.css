@@ -1,0 +1,62 @@
+/* UMSC language layer. Loaded only when a right-to-left language (Arabic) is
+   active; injected by App\Services\HtmlTranslator::injectHeadAssets().
+
+   WHY THIS FILE EXISTS
+   Arabic letters change shape and JOIN to their neighbours. Anything that
+   spaces letters apart (letter-spacing) or changes their case
+   (text-transform: uppercase) makes the browser draw every letter in its
+   isolated form, so a word shows as separate, disconnected letters. The
+   staff shell has ~200 letter-spacing rules (small caps labels, headings,
+   badges, table headers...), so we switch them off for Arabic in one place. */
+
+:root[lang="ar"] *,
+:root[lang="ar"] *::before,
+:root[lang="ar"] *::after {
+    letter-spacing: 0 !important;
+    word-spacing: normal !important;
+    text-transform: none !important;
+    font-variant-caps: normal !important;
+}
+
+/* A readable Arabic UI face (falls back to the system Arabic fonts) */
+:root[lang="ar"] body,
+:root[lang="ar"] .umsc-app,
+:root[lang="ar"] input,
+:root[lang="ar"] select,
+:root[lang="ar"] textarea,
+:root[lang="ar"] button,
+:root[lang="ar"] .btn,
+:root[lang="ar"] .form-control,
+:root[lang="ar"] .table,
+:root[lang="ar"] .dropdown-menu,
+:root[lang="ar"] .swal2-popup {
+    font-family: 'Cairo', 'IBM Plex Sans', 'Segoe UI', Tahoma, Arial, sans-serif !important;
+}
+
+/* Icon fonts must keep their own face or the glyphs turn into boxes */
+:root[lang="ar"] .bx, :root[lang="ar"] .bxs { font-family: 'boxicons' !important; }
+:root[lang="ar"] .bxl { font-family: 'boxicons' !important; }
+:root[lang="ar"] .fa, :root[lang="ar"] .fas, :root[lang="ar"] .fa-solid { font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free' !important; }
+:root[lang="ar"] .far, :root[lang="ar"] .fa-regular { font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free' !important; }
+:root[lang="ar"] .fab, :root[lang="ar"] .fa-brands { font-family: 'Font Awesome 6 Brands', 'Font Awesome 5 Brands' !important; }
+:root[lang="ar"] .bi { font-family: 'bootstrap-icons' !important; }
+
+/* Slightly more generous line height: Arabic glyphs are taller */
+:root[lang="ar"] body { line-height: 1.7; }
+
+/* Numbers, emails, URLs and ID codes stay left-to-right inside RTL text */
+:root[dir="rtl"] input[type="email"],
+:root[dir="rtl"] input[type="tel"],
+:root[dir="rtl"] input[type="url"],
+:root[dir="rtl"] input[type="number"],
+:root[dir="rtl"] input[type="password"] {
+    direction: ltr;
+    text-align: right;
+}
+
+/* Directional icons point the other way in RTL */
+:root[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
+
+@media print {
+    .lsw { display: none !important; }
+}

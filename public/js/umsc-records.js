@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* UMSC record page (Patch 9). No dependencies; uses window.UMSC and Swal when present. */
 (function () {
     'use strict';
@@ -27,13 +28,13 @@
     if (copy) {
         copy.addEventListener('click', function () {
             var ref = root.dataset.reference || '';
-            var done = function () { toast('success', 'Reference copied'); };
+            var done = function () { toast('success', UMSC_T('Reference copied')); };
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(ref).then(done, function () { toast('error', 'Could not copy'); });
+                navigator.clipboard.writeText(ref).then(done, function () { toast('error', UMSC_T('Could not copy')); });
             } else {
                 var t = document.createElement('textarea');
                 t.value = ref; document.body.appendChild(t); t.select();
-                try { document.execCommand('copy'); done(); } catch (err) { toast('error', 'Could not copy'); }
+                try { document.execCommand('copy'); done(); } catch (err) { toast('error', UMSC_T('Could not copy')); }
                 document.body.removeChild(t);
             }
         });
@@ -57,7 +58,7 @@
             var ask = (window.UMSC && UMSC.confirm)
                 ? UMSC.confirm({
                     title: 'Mark this record as ' + label.toLowerCase() + '?',
-                    text: 'The change is recorded in the history of this record.',
+                    text: UMSC_T('The change is recorded in the history of this record.'),
                     confirmText: 'Mark as ' + label.toLowerCase(),
                     cancelText: 'Cancel',
                     danger: danger
@@ -85,7 +86,7 @@
                     });
                 }).then(function (r) {
                     if (r.ok) {
-                        toast('success', 'Status updated');
+                        toast('success', UMSC_T('Status updated'));
                         window.setTimeout(function () { window.location.reload(); }, 600);
                     } else {
                         lock(false);
@@ -93,7 +94,7 @@
                     }
                 }).catch(function () {
                     lock(false);
-                    toast('error', 'Network problem. Nothing was changed.');
+                    toast('error', UMSC_T('Network problem. Nothing was changed.'));
                 });
             });
         });

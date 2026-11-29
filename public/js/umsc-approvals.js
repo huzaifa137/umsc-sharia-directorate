@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* UMSC Approvals: the action dialog used on the record page and the case page. */
 (function () {
     'use strict';
@@ -26,15 +27,15 @@
     /* ---------- action definitions ---------- */
     const ACTIONS = {
         approve:  { title: 'Approve', icon: 'bx-check-circle', tone: 'ok', cta: 'Approve', ctaClass: 'ap-btn--ok', sub: (c) => c.current_step ? 'Step: ' + c.current_step.name : '' },
-        return:   { title: 'Send back', icon: 'bx-undo', tone: 'warn', cta: 'Send back', ctaClass: 'ap-btn--warn', sub: () => 'Tell the next officer exactly what needs fixing.' },
-        reject:   { title: 'Reject', icon: 'bx-x-circle', tone: 'bad', cta: 'Reject case', ctaClass: 'ap-btn--bad', sub: () => 'This closes the case. It cannot be undone except by an administrator.' },
-        cancel:   { title: 'Cancel case', icon: 'bx-block', tone: 'bad', cta: 'Cancel case', ctaClass: 'ap-btn--bad', sub: () => 'Withdraw this case from the approval chain.' },
+        return:   { title: UMSC_T('Send back'), icon: 'bx-undo', tone: 'warn', cta: UMSC_T('Send back'), ctaClass: 'ap-btn--warn', sub: () => 'Tell the next officer exactly what needs fixing.' },
+        reject:   { title: 'Reject', icon: 'bx-x-circle', tone: 'bad', cta: UMSC_T('Reject case'), ctaClass: 'ap-btn--bad', sub: () => 'This closes the case. It cannot be undone except by an administrator.' },
+        cancel:   { title: UMSC_T('Cancel case'), icon: 'bx-block', tone: 'bad', cta: UMSC_T('Cancel case'), ctaClass: 'ap-btn--bad', sub: () => 'Withdraw this case from the approval chain.' },
         resubmit: { title: 'Resubmit', icon: 'bx-send', tone: 'ok', cta: 'Resubmit', ctaClass: 'ap-btn--ok', sub: () => 'Put the corrected case back into the chain.' },
-        reassign: { title: 'Reassign', icon: 'bx-transfer', tone: 'info', cta: 'Save assignment', ctaClass: 'ap-btn--ok', sub: () => 'Hand this step to one named officer.' },
-        comment:  { title: 'Add a comment', icon: 'bx-comment-detail', tone: 'info', cta: 'Post comment', ctaClass: 'ap-btn--ok', sub: () => 'Visible to everyone who can open this case.' },
-        override: { title: 'Director override', icon: 'bx-shield-quarter', tone: 'warn', cta: 'Record override', ctaClass: 'ap-btn--warn', sub: () => 'Decide outside the chain. This is flagged in the trail.' },
-        reopen:   { title: 'Reopen case', icon: 'bx-revision', tone: 'info', cta: 'Reopen', ctaClass: 'ap-btn--ok', sub: () => 'Runs the approval chain again from the start.' },
-        priority: { title: 'Set priority', icon: 'bx-flag', tone: 'warn', cta: 'Save priority', ctaClass: 'ap-btn--ok', sub: () => 'High and urgent cases sort to the top of every inbox.' },
+        reassign: { title: 'Reassign', icon: 'bx-transfer', tone: 'info', cta: UMSC_T('Save assignment'), ctaClass: 'ap-btn--ok', sub: () => 'Hand this step to one named officer.' },
+        comment:  { title: UMSC_T('Add a comment'), icon: 'bx-comment-detail', tone: 'info', cta: UMSC_T('Post comment'), ctaClass: 'ap-btn--ok', sub: () => 'Visible to everyone who can open this case.' },
+        override: { title: UMSC_T('Director override'), icon: 'bx-shield-quarter', tone: 'warn', cta: UMSC_T('Record override'), ctaClass: 'ap-btn--warn', sub: () => 'Decide outside the chain. This is flagged in the trail.' },
+        reopen:   { title: UMSC_T('Reopen case'), icon: 'bx-revision', tone: 'info', cta: 'Reopen', ctaClass: 'ap-btn--ok', sub: () => 'Runs the approval chain again from the start.' },
+        priority: { title: UMSC_T('Set priority'), icon: 'bx-flag', tone: 'warn', cta: UMSC_T('Save priority'), ctaClass: 'ap-btn--ok', sub: () => 'High and urgent cases sort to the top of every inbox.' },
     };
 
     function dialog() {
@@ -116,7 +117,7 @@
             const label = go.textContent; go.textContent = 'Working…';
             try {
                 const res = await fetch(c.act_url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf() }, body: JSON.stringify(payload) });
-                const data = await res.json().catch(() => ({ success: false, message: 'Unexpected response from the server.' }));
+                const data = await res.json().catch(() => ({ success: false, message: UMSC_T('Unexpected response from the server.') }));
                 if (!res.ok || !data.success) throw new Error(data.message || (data.errors && Object.values(data.errors)[0][0]) || 'Something went wrong.');
                 d.close();
                 try { sessionStorage.setItem('ap-toast', data.message); } catch (e2) { /* ignore */ }
@@ -144,7 +145,7 @@
             hid.value = b.dataset.id; input.value = b.dataset.name; list.hidden = true;
             picked.innerHTML = 'Selected: <b>' + esc(b.dataset.name) + '</b>. Clear the box to hand the step back to its role.';
         });
-        input.addEventListener('input', () => { if (!input.value) { hid.value = ''; picked.textContent = 'Leave empty to hand the step back to its role.'; } });
+        input.addEventListener('input', () => { if (!input.value) { hid.value = ''; picked.textContent = UMSC_T('Leave empty to hand the step back to its role.'); } });
     }
 
     /* ---------- wire triggers ---------- */

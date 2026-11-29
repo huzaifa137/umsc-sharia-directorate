@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* Converts form extras (loaded after umsc-form-kit.js):
  *  1. Validation rules: agree (the declaration must be "Yes") and doc (signed page: PDF or photo).
  *  2. Age from the date of birth, with a note on the first step.
@@ -17,7 +18,7 @@
     var R = window.UMSCFormRules = window.UMSCFormRules || {};
 
     R.agree = R.agree || function (el, v) {
-        return v === 'Yes' ? '' : 'The convert must confirm that they are entering Islam of their own free will.';
+        return v === 'Yes' ? '' : UMSC_T('The convert must confirm that they are entering Islam of their own free will.');
     };
 
     // Shared with the Inheritance form: if that script is not loaded on this page, define it here.

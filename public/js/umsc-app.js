@@ -1,160 +1,29 @@
-/* UMSC staff shell: language, global search (command palette), notifications, logout.
+/* UMSC staff shell: global search (command palette), notifications, logout.
    Vanilla JS, no globals except window.UMSCShell. Reads its settings from #umsc-shell-config.
-   Deliberately avoids the names `translations` and `changeLanguage` because several
-   pages declare those themselves. */
+   Language is handled entirely on the server (see config/languages.php): the page arrives
+   already translated. The few messages this script renders itself are written in English and
+   passed through window.UMSC_T, which the server defines when another language is active. */
 (function () {
     'use strict';
 
     var cfgEl = document.getElementById('umsc-shell-config');
     if (!cfgEl) return;
     var cfg = cfgEl.dataset;
-    var STORAGE_KEY = 'app_language';
-    var LANGS = ['en', 'sw', 'ar'];
 
     /* ------------------------------------------------------------------
-       1. Shell dictionary. English is the markup default; sw/ar are applied
-          to every [data-shell], [data-shell-placeholder] element.
-          NOTE: please have a native speaker review the sw/ar wording.
+       1. Messages this script renders itself (English source text).
+          The English strings below must be listed in config/languages.php
+          => js_strings so the server can translate them.
        ------------------------------------------------------------------ */
-    var T = {
-        sw: {
-            brand_name: 'Idara ya Sharia', brand_sub: 'Baraza Kuu la Waislamu Uganda',
-            g_overview: 'Muhtasari', g_services: 'Huduma', g_records: 'Rekodi na Uchapishaji', g_admin: 'Utawala', g_comms: 'Mawasiliano',
-            dashboard: 'Dashibodi', nikah: 'Nikah', divorce: 'Talaka', inheritance: 'Mirathi', guardianship: 'Ulezi', converts: 'Waliosilimu', consultancy: 'Ushauri',
-            application: 'Maombi', new_consultation: 'Ushauri Mpya', all_consultations: 'Ushauri Wote',
-            new_nikah: 'Ombi Jipya la Nikah', new_divorce: 'Ombi Jipya la Talaka', new_inheritance: 'Ombi Jipya la Mirathi', new_guardianship: 'Ombi Jipya la Ulezi', new_convert: 'Ombi Jipya la Aliyesilimu',
-            all_applications: 'Maombi Yote', pending_approval: 'Yanasubiri Idhini', pending_review: 'Yanasubiri Mapitio', recycle_bin: 'Pipa la Taka',
-            certificates: 'Vyeti', fatwa: 'Fatwa', bulk_import: 'Uingizaji kwa Wingi', reports: 'Ripoti', activity_logs: 'Kumbukumbu za Shughuli',
-            users: 'Watumiaji', add_users: 'Ongeza Watumiaji', manage_users: 'Simamia Watumiaji', roles_privileges: 'Majukumu na Ruhusa',
-            chat: 'Mazungumzo', side_foot: 'Maafisa walioidhinishwa pekee. Shughuli zote zinarekodiwa.',
-            search_hint: 'Tafuta maombi, majina, namba…', scope_all: 'Yote',
-            notifications: 'Arifa', all_caught_up: 'Hakuna arifa mpya.', unread_messages: 'ujumbe ambao haujasomwa', public_site: 'Tovuti ya umma',
-            pal_navigate: 'sogea', pal_open: 'fungua', pal_close: 'funga',
-            quick_links: 'Viungo vya haraka', results: 'Matokeo', type_more: 'Andika angalau herufi 2 kutafuta.',
-            searching: 'Inatafuta…', no_results: 'Hakuna matokeo.', search_failed: 'Utafutaji umeshindikana. Jaribu tena.', session_expired: 'Kipindi chako kimeisha. Ingia tena.',
-            logout_title: 'Una uhakika?', logout_text: 'Utatolewa kwenye kipindi chako.', logout_yes: 'Ndiyo, nitoe', logout_no: 'Ghairi'
-        },
-        ar: {
-            brand_name: 'مديرية الشريعة', brand_sub: 'المجلس الأعلى لمسلمي أوغندا',
-            g_overview: 'نظرة عامة', g_services: 'الخدمات', g_records: 'السجلات والنشر', g_admin: 'الإدارة', g_comms: 'التواصل',
-            dashboard: 'لوحة التحكم', nikah: 'النكاح', divorce: 'الطلاق', inheritance: 'الميراث', guardianship: 'الولاية', converts: 'المهتدون الجدد', consultancy: 'الاستشارات',
-            application: 'الطلب', new_consultation: 'استشارة جديدة', all_consultations: 'كل الاستشارات',
-            new_nikah: 'طلب نكاح جديد', new_divorce: 'طلب طلاق جديد', new_inheritance: 'طلب ميراث جديد', new_guardianship: 'طلب ولاية جديد', new_convert: 'طلب مهتدٍ جديد',
-            all_applications: 'كل الطلبات', pending_approval: 'بانتظار الموافقة', pending_review: 'بانتظار المراجعة', recycle_bin: 'سلة المحذوفات',
-            certificates: 'الشهادات', fatwa: 'الفتاوى', bulk_import: 'الاستيراد الجماعي', reports: 'التقارير', activity_logs: 'سجل النشاط',
-            users: 'المستخدمون', add_users: 'إضافة مستخدمين', manage_users: 'إدارة المستخدمين', roles_privileges: 'الأدوار والصلاحيات',
-            chat: 'المحادثات', side_foot: 'للموظفين المصرّح لهم فقط. يتم تسجيل كل النشاط.',
-            search_hint: 'ابحث في الطلبات والأسماء والأرقام…', scope_all: 'الكل',
-            notifications: 'الإشعارات', all_caught_up: 'لا توجد إشعارات جديدة.', unread_messages: 'رسائل غير مقروءة', public_site: 'الموقع العام',
-            pal_navigate: 'تنقل', pal_open: 'فتح', pal_close: 'إغلاق',
-            quick_links: 'روابط سريعة', results: 'النتائج', type_more: 'اكتب حرفين على الأقل للبحث.',
-            searching: 'جارٍ البحث…', no_results: 'لا توجد نتائج.', search_failed: 'فشل البحث. حاول مرة أخرى.', session_expired: 'انتهت جلستك. سجّل الدخول مرة أخرى.',
-            logout_title: 'هل أنت متأكد؟', logout_text: 'سيتم تسجيل خروجك من الجلسة.', logout_yes: 'نعم، سجّل خروجي', logout_no: 'إلغاء'
-        }
+    var EN = {
+        quick_links: 'Quick links', results: 'Results', type_more: 'Type at least 2 characters to search.',
+        searching: 'Searching\u2026', no_results: 'No results found.', search_failed: 'Search failed. Please try again.',
+        session_expired: 'Your session has expired. Please sign in again.',
+        logout_title: 'Are you sure?', logout_text: 'You will be logged out of your session.',
+        logout_yes: 'Yes, log me out', logout_no: 'Cancel'
     };
-    var EN = {}; // filled from the DOM on first run so English always matches the markup
-
-    function captureEnglish() {
-        document.querySelectorAll('[data-shell]').forEach(function (el) {
-            var k = el.getAttribute('data-shell');
-            if (!(k in EN)) EN[k] = el.textContent.trim();
-        });
-        document.querySelectorAll('[data-shell-placeholder]').forEach(function (el) {
-            var k = el.getAttribute('data-shell-placeholder');
-            if (el.tagName === 'INPUT') { if (!('ph:' + k in EN)) EN['ph:' + k] = el.getAttribute('placeholder') || ''; }
-            else if (!(k in EN)) EN[k] = el.textContent.trim();
-        });
-        // English strings used only from JS
-        EN.quick_links = 'Quick links'; EN.results = 'Results'; EN.type_more = 'Type at least 2 characters to search.';
-        EN.searching = 'Searching…'; EN.no_results = 'No results found.'; EN.search_failed = 'Search failed. Please try again.';
-        EN.session_expired = 'Your session has expired. Please sign in again.';
-        EN.logout_title = 'Are you sure?'; EN.logout_text = 'You will be logged out of your session.';
-        EN.logout_yes = 'Yes, log me out'; EN.logout_no = 'Cancel';
-    }
-
-    var currentLang = 'en';
-    function t(key) {
-        if (currentLang !== 'en' && T[currentLang] && T[currentLang][key] !== undefined) return T[currentLang][key];
-        return EN[key] !== undefined ? EN[key] : key;
-    }
-
-    /* ------------------------------------------------------------------
-       2. Language
-       ------------------------------------------------------------------ */
-    function applyShellLanguage(lang) {
-        currentLang = lang;
-        document.querySelectorAll('[data-shell]').forEach(function (el) {
-            var k = el.getAttribute('data-shell');
-            var v = (lang === 'en') ? EN[k] : (T[lang] && T[lang][k]);
-            if (v !== undefined) el.textContent = v;
-        });
-        document.querySelectorAll('[data-shell-placeholder]').forEach(function (el) {
-            var k = el.getAttribute('data-shell-placeholder');
-            if (el.tagName === 'INPUT') {
-                var v = (lang === 'en') ? EN['ph:' + k] : (T[lang] && T[lang][k]);
-                if (v !== undefined) el.setAttribute('placeholder', v);
-            } else {
-                var v2 = (lang === 'en') ? EN[k] : (T[lang] && T[lang][k]);
-                if (v2 !== undefined) el.textContent = v2;
-            }
-        });
-        document.documentElement.lang = lang;
-        document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
-
-        var label = document.getElementById('shell-lang-label');
-        if (label) label.textContent = lang === 'ar' ? 'ع' : lang.toUpperCase();
-        document.querySelectorAll('#shell-lang-menu .dropdown-item').forEach(function (a) {
-            a.classList.toggle('is-active', a.getAttribute('data-lang') === lang);
-        });
-    }
-
-    // Keep the server session locale in step so __() strings and the public
-    // site follow the staff member's choice. redirect:'manual' avoids
-    // downloading the page the route redirects back to.
-    function syncServerLocale(lang) {
-        try {
-            fetch(cfg.langUrl + '/' + lang, { credentials: 'same-origin', redirect: 'manual', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-                .catch(function () { });
-        } catch (e) { }
-    }
-
-    function setLanguage(lang, fromUser) {
-        if (LANGS.indexOf(lang) === -1) return;
-        try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { }
-        applyShellLanguage(lang);
-
-        if (fromUser) {
-            // Let page-level translators follow (dashboard buttons / form engine), if present.
-            var dash = document.querySelector('.dash-lang-btn[data-lang="' + lang + '"]');
-            if (dash) dash.click();
-            if (typeof window.changeLanguage === 'function') { try { window.changeLanguage(lang); } catch (e) { } }
-            syncServerLocale(lang);
-        }
-        document.dispatchEvent(new CustomEvent('umsc:langchange', { detail: { lang: lang } }));
-    }
-
-    function initLanguage() {
-        captureEnglish();
-        var stored = null;
-        try { stored = localStorage.getItem(STORAGE_KEY); } catch (e) { }
-        var lang = (stored && LANGS.indexOf(stored) !== -1) ? stored : (cfg.serverLocale || 'en');
-        if (LANGS.indexOf(lang) === -1) lang = 'en';
-        applyShellLanguage(lang);
-
-        // If the stored choice and the server session disagree, align the server once per tab.
-        if (lang !== cfg.serverLocale && !sessionStorage.getItem('umsc_lang_synced_' + lang)) {
-            try { sessionStorage.setItem('umsc_lang_synced_' + lang, '1'); } catch (e) { }
-            syncServerLocale(lang);
-        }
-
-        var menu = document.getElementById('shell-lang-menu');
-        if (menu) menu.addEventListener('click', function (e) {
-            var a = e.target.closest('[data-lang]');
-            if (!a) return;
-            e.preventDefault();
-            setLanguage(a.getAttribute('data-lang'), true);
-        });
-    }
+    function tr(english) { return typeof window.UMSC_T === 'function' ? window.UMSC_T(english) : english; }
+    function t(key) { return EN[key] === undefined ? key : tr(EN[key]); }
 
     /* ------------------------------------------------------------------
        3. Logout confirmation (keeps the existing SweetAlert flow)
@@ -231,8 +100,8 @@
             document.querySelectorAll('#layout-menu .menu-link[href]').forEach(function (a) {
                 var href = a.getAttribute('href');
                 if (!href || href.indexOf('javascript') === 0) return;
-                var lab = a.querySelector('[data-shell]');
-                var parent = a.closest('.menu-sub') ? a.closest('.menu-sub').parentElement.querySelector(':scope > .menu-link [data-shell]') : null;
+                var lab = a.querySelector('[data-menu-label]');
+                var parent = a.closest('.menu-sub') ? a.closest('.menu-sub').parentElement.querySelector(':scope > .menu-link [data-menu-label]') : null;
                 var text = (lab ? lab.textContent : a.textContent).trim();
                 if (parent) text = parent.textContent.trim() + ' · ' + text;
                 var icon = a.querySelector('.menu-icon') || (a.closest('.menu-sub') ? a.closest('.menu-sub').parentElement.querySelector(':scope > .menu-link .menu-icon') : null);
@@ -287,7 +156,7 @@
                 var base = MODULE_ROUTES[r.module];
                 if (!base) return;
                 var href = cfg.base.replace(/\/$/, '') + base + encodeURIComponent(r.reference_id);
-                var label = (T[currentLang] && T[currentLang][r.module === 'convert' ? 'converts' : r.module]) || MODULE_LABEL[r.module] || r.module;
+                var label = tr(MODULE_LABEL[r.module] || r.module);
                 var date = r.application_date ? String(r.application_date).substring(0, 10) : '';
                 html += '<li class="s-pal-item"><a href="' + esc(href) + '"><i class="bx ' + (MODULE_ICON[r.module] || 'bx-file') + '"></i>' +
                     '<span class="s-pal-main"><strong>' + esc(r.application_id) + '</strong><span>' + esc(r.title || '') + (date ? ' · ' + esc(date) : '') + '</span></span>' +
@@ -353,8 +222,8 @@
         }
     }
 
-    function init() { initLanguage(); initLogout(); initNotifications(); initPalette(); }
+    function init() { initLogout(); initNotifications(); initPalette(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
-    window.UMSCShell = { setLanguage: function (l) { setLanguage(l, true); }, t: t };
+    window.UMSCShell = { t: t };
 })();

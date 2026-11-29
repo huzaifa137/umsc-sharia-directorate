@@ -4,8 +4,9 @@
    Vanilla JS + the ApexCharts bundled with the theme. The script waits for
    the library (and falls back to a pinned CDN copy) before drawing, and a
    chart that fails shows its error message instead of failing silently.
-   Language follows the shell's menu (localStorage "app_language" and the
-   "umsc:langchange" event fired by umsc-app.js).
+   Language is chosen on the server (config/languages.php); this script reads
+   <html lang> once per page load. Its DICT below holds the strings that are
+   drawn client-side (KPIs, charts) because they carry {n} style parameters.
    NOTE: please have a native speaker review the sw / ar wording.
    ========================================================================== */
 (function () {
@@ -158,9 +159,8 @@
     }
     function locale() { return lang === 'ar' ? 'ar-u-nu-latn' : lang; }
     function currentLang() {
-        var s = null;
-        try { s = localStorage.getItem('app_language'); } catch (e) { }
-        return (s && LANGS.indexOf(s) !== -1) ? s : (document.documentElement.lang || 'en').slice(0, 2);
+        var s = (document.documentElement.lang || 'en').slice(0, 2);
+        return LANGS.indexOf(s) !== -1 ? s : 'en';
     }
 
     /* ------------------------------------------------------------------
@@ -642,20 +642,7 @@
         strip.addEventListener('dragstart', function (e) { e.preventDefault(); });
     })();
 
-    var renderTimer = null;
-    function setLang(l) {
-        lang = LANGS.indexOf(l) === -1 ? 'en' : l;
-        clearTimeout(renderTimer);
-        renderTimer = setTimeout(function () { renderAll(false); }, 30);   // coalesce bursts so a chart is never torn down mid-draw
-    }
-    document.addEventListener('umsc:langchange', function (e) { setLang((e && e.detail && e.detail.lang) || currentLang()); });
-
     lang = currentLang();
-    var startDir = document.documentElement.dir;
     renderAll(true);
     schedule();
-    // The shell may set <html lang/dir> after this script runs; redraw only if that changed anything.
-    window.addEventListener('load', function () {
-        if (currentLang() !== lang || document.documentElement.dir !== startDir) { setLang(currentLang()); }
-    });
 })();

@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* Certificates dashboard: row selection, bulk print and quick edit.
    Markup and settings come from admin/certificates.blade.php (data-* on #certs-root). */
 (function () {
@@ -70,10 +71,10 @@
         var ids = checked().map(function (b) { return b.value; });
         if (!ids.length) return;
         if (ids.length > cfg.bulkLimit) {
-            if (window.Swal) window.Swal.fire('Too many selected', 'Select at most ' + cfg.bulkLimit + ' certificates per print.', 'info');
+            if (window.Swal) window.Swal.fire(UMSC_T('Too many selected'), 'Select at most ' + cfg.bulkLimit + ' certificates per print.', 'info');
             return;
         }
-        if (!window.UMSCDocView) { if (window.Swal) window.Swal.fire('Not ready', 'Please reload the page and try again.', 'info'); return; }
+        if (!window.UMSCDocView) { if (window.Swal) window.Swal.fire(UMSC_T('Not ready'), 'Please reload the page and try again.', 'info'); return; }
         // opens over this page: no new tab, no pop-up blocker
         window.UMSCDocView.open(cfg.bulkUrl + '?type=' + encodeURIComponent(cfg.type) + '&ids=' + ids.join(','), { title: 'Bulk print: ' + ids.length + ' certificate(s)', print: false });
     }
@@ -117,7 +118,7 @@
 
         showError('');
         saveBtn.disabled = true;
-        saveBtn.textContent = 'Saving...';
+        saveBtn.textContent = UMSC_T('Saving...');
 
         // One request for all the boxes: either everything is saved or nothing is.
         fetch(cfg.updateUrl.replace('__ID__', encodeURIComponent(current.dataset.id)), {
@@ -140,7 +141,7 @@
                 notify('success', data.message || 'Saved.');
             })
             .catch(function (err) { showError(err.message || 'Something went wrong. Please try again.'); })
-            .then(function () { saveBtn.disabled = false; saveBtn.textContent = 'Save changes'; });
+            .then(function () { saveBtn.disabled = false; saveBtn.textContent = UMSC_T('Save changes'); });
     }
     saveBtn.addEventListener('click', save);
     box.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } });

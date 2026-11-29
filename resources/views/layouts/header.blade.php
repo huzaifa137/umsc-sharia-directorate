@@ -2,7 +2,7 @@
 
 @php
     $htmlLocale = app()->getLocale();
-    $htmlDir = $htmlLocale == 'ar' ? 'rtl' : 'ltr';
+    $htmlDir = \App\Support\Lang::dir();
 @endphp
 <html lang="{{ $htmlLocale }}" class="light-style layout-navbar-fixed layout-menu-fixed" dir="{{ $htmlDir }}"
     data-theme="theme-default" data-assets-path="{{ asset('assets/') }}" data-template="vertical-menu-template">
@@ -106,9 +106,6 @@
             filter: invert(1);
         }
     </style>
-    <script>
-        window.appLocale = "{{ app()->getLocale() }}";
-    </script>
     @stack('styles')
 </head>
 

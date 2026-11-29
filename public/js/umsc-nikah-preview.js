@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* Nikah application preview (eye icon). One shared dialog for every Nikah list page.
    Capture phase on purpose: it replaces the legacy modal handlers. Reads the stored record
    from GET /nikah/applications/{id} and lays it out in the same order as the registration form. */
@@ -34,7 +35,7 @@
     function idLabel(r, p) {
         var t = r[p + '_id_type'], foreign = has(r[p + '_country']) && r[p + '_country'] !== 'UG';
         if (!foreign) return 'National ID (NIN)';
-        var map = { passport: 'Passport number', refugee_id: 'Refugee ID number', residence_permit: 'Residence permit number' };
+        var map = { passport: UMSC_T('Passport number'), refugee_id: UMSC_T('Refugee ID number'), residence_permit: UMSC_T('Residence permit number') };
         return t === 'other' ? (r[p + '_id_type_other'] || 'ID number') : (map[t] || 'ID number');
     }
 
@@ -125,7 +126,7 @@
             '<div class="np-couple">' + spouse(r, 'groom', 'Groom', 'bx-male') + spouse(r, 'bride', 'Bride', 'bx-female') + '</div>' +
             '<h2 class="np-h"><i class="bx bx-book-heart"></i>Marriage</h2>' +
             '<div class="np-marriage">' +
-                '<div class="np-dowry"><span>' + (isCash ? 'Dowry (cash)' : r.dowery_type === 'asset' ? 'Dowry (asset)' : 'Dowry') + '</span><b>' + (has(dowry) ? esc(dowry) : '<i class="np-nil">Not provided</i>') + '</b></div>' +
+                '<div class="np-dowry"><span>' + (isCash ? UMSC_T('Dowry (cash)') : r.dowery_type === 'asset' ? UMSC_T('Dowry (asset)') : 'Dowry') + '</span><b>' + (has(dowry) ? esc(dowry) : '<i class="np-nil">Not provided</i>') + '</b></div>' +
                 card('Officiating', 'bx-building', rows([['Imam in charge', r.imam_name], ['Masjid', r.masjid_name]]), 'np-flat') +
             '</div>' +
             '<h2 class="np-h"><i class="bx bx-group"></i>Parents</h2><div class="np-grid4">' +
@@ -148,7 +149,7 @@
 
     function skeleton() {
         body.innerHTML = '<div class="np-skel"><div></div><div></div><i></i><i></i><i></i></div>';
-        headTitle.textContent = 'Loading application...'; headSub.textContent = ''; headBadge.className = 'np-badge'; headBadge.textContent = ''; actions.innerHTML = '';
+        headTitle.textContent = UMSC_T('Loading application...'); headSub.textContent = ''; headBadge.className = 'np-badge'; headBadge.textContent = ''; actions.innerHTML = '';
     }
 
     function make() {
@@ -193,7 +194,7 @@
             .then(function (r) { if (mine === reqId) build(r); })
             .catch(function () {
                 if (mine !== reqId) return;
-                headTitle.textContent = 'Could not load the application';
+                headTitle.textContent = UMSC_T('Could not load the application');
                 body.innerHTML = '<div class="np-fail"><i class="bx bx-error-circle"></i><p>The record could not be loaded. Check your connection and try again.</p>' +
                     '<button type="button" class="np-btn" data-np-retry>Try again</button></div>';
                 body.querySelector('[data-np-retry]').addEventListener('click', function () { btn.click(); });

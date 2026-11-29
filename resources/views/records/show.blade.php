@@ -3,28 +3,39 @@
 @section('content')
 @php
     $badgeStatus = $status['pending'] ? 'pending' : $status['key'];
+    $meta = \App\Services\ReportDefinitions::meta($module);
+    $tone = $status['done'] ? 'green' : ($status['key'] === 'rejected' ? 'red' : 'amber');
+    $statTiles = [
+        ['label' => 'Status', 'value' => $status['label'], 'icon' => $status['done'] ? 'bx-check-circle' : ($status['key'] === 'rejected' ? 'bx-x-circle' : 'bx-time-five'), 'tone' => $tone],
+        ['label' => 'Lodged', 'value' => $case['lodged'] ?? '—', 'icon' => 'bx-calendar', 'tone' => 'all'],
+        ['label' => 'Fields completed', 'value' => $completeness['pct'] . '%', 'icon' => 'bx-task', 'tone' => $completeness['pct'] >= 80 ? 'green' : 'amber'],
+        ['label' => 'Documents', 'value' => count($files), 'icon' => 'bx-folder-open', 'tone' => 'all'],
+    ];
 @endphp
 
 <link rel="stylesheet" href="{{ asset('css/umsc-records.css') }}">
 @if ($approval)<link rel="stylesheet" href="{{ asset('css/umsc-approvals.css') }}">@endif
+<link rel="stylesheet" href="{{ asset('css/umsc-records-v2.css') }}?v={{ @filemtime(public_path('css/umsc-records-v2.css')) }}">
 
 <div class="container-xxl flex-grow-1 container-p-y rec"
+     style="--mod: {{ $meta['color'] }}"
      id="rec"
      data-endpoint="{{ $status['endpoint'] }}"
      data-reference="{{ $case['reference'] }}">
 
-    <x-ui.page-header :title="$title"
-        :subtitle="$def['noun'] . ' · ' . $case['reference']"
-        :crumbs="['Dashboard' => url('/dashboard'), $def['label'] => $urls['dashboard'], $case['reference'] => null]">
-        <a href="{{ $urls['list'] }}" class="ui-btn"><i class="bx bx-list-ul"></i> {{ $def['label'] }} list</a>
+    <x-ui.hero :title="$title" :icon="$meta['icon']" :color="$meta['color']"
+        :lede="$def['noun'] . ' · ' . $case['reference']"
+        :crumbs="['Dashboard' => url('/dashboard'), $def['label'] => $urls['dashboard'], $case['reference'] => null]"
+        :stats="$statTiles">
+        <a href="{{ $urls['list'] }}" class="ml-btn"><i class="bx bx-list-ul"></i> {{ $def['label'] }} list</a>
         @if ($urls['edit'])
-            <a href="{{ $urls['edit'] }}" class="ui-btn"><i class="bx bx-edit-alt"></i> Edit</a>
+            <a href="{{ $urls['edit'] }}" class="ml-btn"><i class="bx bx-edit-alt"></i> Edit</a>
         @endif
-        <button type="button" class="ui-btn" data-rec-print><i class="bx bx-printer"></i> Print</button>
+        <button type="button" class="ml-btn" data-rec-print><i class="bx bx-printer"></i> Print</button>
         @if ($urls['certificate'])
-            <a href="{{ $urls['certificate'] }}" data-docview data-docview-title="Certificate" class="ui-btn ui-btn--primary"><i class="bx bx-certification"></i> Certificate</a>
+            <a href="{{ $urls['certificate'] }}" data-docview data-docview-title="Certificate" class="ml-btn ml-btn--gold"><i class="bx bx-certification"></i> Certificate</a>
         @endif
-    </x-ui.page-header>
+    </x-ui.hero>
 
     {{-- Record strip: the five things an officer looks for first --}}
     <dl class="rec-strip">
@@ -35,20 +46,12 @@
                 <button type="button" class="rec-link" data-rec-copy title="Copy reference">Copy</button>
             </dd>
         </div>
-        <div>
-            <dt>Status</dt>
-            <dd><x-ui.status-badge :status="$badgeStatus" :label="$status['label']" /></dd>
-        </div>
         @foreach (array_slice($facts, 0, 3) as [$label, $value])
             <div>
                 <dt>{{ $label }}</dt>
                 <dd>{{ $value }}</dd>
             </div>
         @endforeach
-        <div>
-            <dt>Lodged</dt>
-            <dd>{{ $case['lodged'] ?? '—' }}</dd>
-        </div>
     </dl>
 
     <div class="rec-layout">

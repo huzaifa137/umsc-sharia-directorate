@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* UMSC form kit: drives every <x-form.wizard>.
    Stepper, live inline validation, cascading Uganda locations, phone and date helpers,
    photo upload, review step, draft auto-save (localStorage) and AJAX submit.
@@ -208,7 +209,7 @@
             else if (t.dataset.editStep) self.goTo(parseInt(t.dataset.editStep, 10));
             else if (t.hasAttribute('data-draft-restore')) self.pickDraft();
             else if (t.hasAttribute('data-draft-discard')) self.hideBanner();          // 'Start a new one': keeps every saved draft
-            else if (t.hasAttribute('data-draft-now')) { self.saveDraft(true); toast('success', 'Draft saved on this device'); }
+            else if (t.hasAttribute('data-draft-now')) { self.saveDraft(true); toast('success', UMSC_T('Draft saved on this device')); }
             else if (t.hasAttribute('data-draft-clear')) self.confirmClear();
         });
 
@@ -280,7 +281,7 @@
             self.applyFields(self.fieldsFromRecord(rec), 1);
             self.editBaseline = self.snapshot();
         }).catch(function () {
-            toast('error', 'Some saved values could not be loaded. Please review every step.');
+            toast('error', UMSC_T('Some saved values could not be loaded. Please review every step.'));
         }).then(function () { if (L) L.hide(token); });
     };
 
@@ -418,7 +419,7 @@
         }
         inp.readOnly = !mode;
         if (mode === 'cash') {
-            label.textContent = 'Amount (UGX)'; inp.placeholder = 'e.g. 1,000,000';
+            label.textContent = UMSC_T('Amount (UGX)'); inp.placeholder = 'e.g. 1,000,000';
             inp.inputMode = 'numeric'; inp.maxLength = 16;
             var before = inp.selectionStart, raw = inp.value, digits = this.dowryDigits(raw);
             var formatted = groupDigits(digits);
@@ -435,8 +436,8 @@
         } else {
             words.hidden = true; words.textContent = '';
             inp.inputMode = 'text'; inp.maxLength = 255;
-            if (mode === 'asset') { label.textContent = 'Describe the asset'; inp.placeholder = 'e.g. 2 cows and a plot of land'; }
-            else { label.textContent = 'Dowry details'; inp.placeholder = 'Choose a dowry type first'; }
+            if (mode === 'asset') { label.textContent = UMSC_T('Describe the asset'); inp.placeholder = 'e.g. 2 cows and a plot of land'; }
+            else { label.textContent = UMSC_T('Dowry details'); inp.placeholder = 'Choose a dowry type first'; }
         }
     };
 
@@ -461,8 +462,8 @@
         if (!f) {
             if (keep) {                                     // fall back to the stored photograph
                 qs('img', prev).src = keep;
-                qs('[data-photo-name]', prev).textContent = 'Current photograph';
-                qs('[data-photo-size]', prev).textContent = 'Choose Replace to upload a new one';
+                qs('[data-photo-name]', prev).textContent = UMSC_T('Current photograph');
+                qs('[data-photo-size]', prev).textContent = UMSC_T('Choose Replace to upload a new one');
                 if (rm) rm.hidden = true;
                 prev.hidden = false; drop.hidden = true;
             } else { prev.hidden = true; drop.hidden = false; }
@@ -505,7 +506,7 @@
                 sel.disabled = false; refreshSelect(sel);
             });
         }).catch(function () {
-            toast('error', 'Could not load the location list. Refresh the page.');
+            toast('error', UMSC_T('Could not load the location list. Refresh the page.'));
         });
     };
 
@@ -569,7 +570,7 @@
         if (kind === 'other') {
             var o = qs('#' + sel.id + '_other', this.form);
             var name = o && !o.disabled ? o.value.trim() : '';
-            return name ? name + ' number' : 'ID number';
+            return name ? name + ' number' : UMSC_T('ID number');
         }
         return 'ID number';
     };
@@ -596,19 +597,19 @@
             req = this.isRequired(el) || this.idRequired(el);
             var src = el.dataset.country ? qs(el.dataset.country) : null;
             var foreign = src && src.value && src.value !== 'UG';
-            if (!val) return req ? (foreign ? 'Enter the ' + this.idLabel(el).replace(/^(?!ID )./, function (c) { return c.toLowerCase(); }) + '.' : 'Enter the NIN.') : '';
-            if (!foreign) return /^[A-Z0-9]{14}$/i.test(val) ? '' : 'A Ugandan NIN has 14 letters and digits.';
+            if (!val) return req ? (foreign ? 'Enter the ' + this.idLabel(el).replace(/^(?!ID )./, function (c) { return c.toLowerCase(); }) + '.' : UMSC_T('Enter the NIN.')) : '';
+            if (!foreign) return /^[A-Z0-9]{14}$/i.test(val) ? '' : UMSC_T('A Ugandan NIN has 14 letters and digits.');
             var sel = el.dataset.idType ? qs(el.dataset.idType, this.form) : null;
-            if (sel && sel.value === 'passport') return /^[A-Z0-9]{6,15}$/i.test(val) ? '' : 'Passport numbers use 6 to 15 letters and digits.';
-            return /^[A-Z0-9][A-Z0-9\/-]{3,19}$/i.test(val) ? '' : 'Use 4 to 20 letters, digits, / or -.';
+            if (sel && sel.value === 'passport') return /^[A-Z0-9]{6,15}$/i.test(val) ? '' : UMSC_T('Passport numbers use 6 to 15 letters and digits.');
+            return /^[A-Z0-9][A-Z0-9\/-]{3,19}$/i.test(val) ? '' : UMSC_T('Use 4 to 20 letters, digits, / or -.');
         }
         if (!val) {
             if (!req) return '';
             if (rule === 'dowry') {
                 var mode = this.dowryMode(el);
-                return mode === 'cash' ? 'Enter the dowry amount in UGX.' : mode === 'asset' ? 'Describe the dowry asset.' : 'Choose a dowry type first.';
+                return mode === 'cash' ? UMSC_T('Enter the dowry amount in UGX.') : mode === 'asset' ? UMSC_T('Describe the dowry asset.') : UMSC_T('Choose a dowry type first.');
             }
-            if (el.type === 'file') return el.dataset.rule === 'doc' ? 'Upload the document (PDF or photo).' : 'Please upload a photograph.';
+            if (el.type === 'file') return el.dataset.rule === 'doc' ? UMSC_T('Upload the document (PDF or photo).') : UMSC_T('Please upload a photograph.');
             if (el.tagName === 'SELECT') return 'Please choose an option.';
             return 'This field is required.';
         }
@@ -773,7 +774,7 @@
             var f = el.closest('[data-field]'), t = qs('.uf-label-text', f);
             var src = el.dataset.country ? qs(el.dataset.country) : null;
             var foreign = src && src.value && src.value !== 'UG';
-            var lab = foreign ? self.idLabel(el) : 'National ID number (NIN)';
+            var lab = foreign ? self.idLabel(el) : UMSC_T('National ID number (NIN)');
             if (t) t.textContent = lab;
             el.placeholder = foreign ? lab : '14-character NIN';
             f.classList.toggle('is-required', self.isRequired(el) || self.idRequired(el));
@@ -976,12 +977,12 @@
         if (want) {
             var hit = items.filter(function (d) { return d.id === want; })[0];
             if (hit) { this.restoreDraft(hit.id); return; }
-            toast('warning', 'That draft is no longer on this device');
+            toast('warning', UMSC_T('That draft is no longer on this device'));
         }
         if (!items.length) return;
-        qs('[data-draft-title]', this.root).textContent = items.length === 1 ? 'You have an unfinished draft' : 'You have ' + items.length + ' unfinished drafts';
+        qs('[data-draft-title]', this.root).textContent = items.length === 1 ? UMSC_T('You have an unfinished draft') : 'You have ' + items.length + ' unfinished drafts';
         qs('[data-draft-when]', this.root).textContent = 'Latest: ' + (items[0].label || 'Untitled draft') + ', saved ' + when(items[0].ts);
-        qs('[data-draft-restore]', this.root).textContent = items.length === 1 ? 'Resume' : 'Choose draft';
+        qs('[data-draft-restore]', this.root).textContent = items.length === 1 ? 'Resume' : UMSC_T('Choose draft');
         banner.hidden = false;
     };
 
@@ -999,8 +1000,8 @@
             }).join('');
         };
         window.Swal.fire({
-            title: 'Your unfinished drafts', html: '<div class="uf-dpick">' + rows() + '</div>',
-            showConfirmButton: false, showCancelButton: true, cancelButtonText: 'Start a new one', width: 560,
+            title: UMSC_T('Your unfinished drafts'), html: '<div class="uf-dpick">' + rows() + '</div>',
+            showConfirmButton: false, showCancelButton: true, cancelButtonText: UMSC_T('Start a new one'), width: 560,
             didOpen: function (el) {
                 var box = qs('.uf-dpick', el);
                 box.addEventListener('click', function (e) {
@@ -1019,12 +1020,12 @@
     // "Are you sure?" before a draft is deleted, resolves true when it was deleted.
     Wizard.prototype.confirmDiscard = function (id) {
         var self = this, d = Drafts.get(this.draftScope, id);
-        var go = function () { Drafts.remove(self.draftScope, id); if (self.draftId === id) self.draftId = null; toast('info', 'Draft deleted'); return true; };
-        if (!window.Swal) return Promise.resolve(confirm('Delete this draft permanently?') ? go() : false);
+        var go = function () { Drafts.remove(self.draftScope, id); if (self.draftId === id) self.draftId = null; toast('info', UMSC_T('Draft deleted')); return true; };
+        if (!window.Swal) return Promise.resolve(confirm(UMSC_T('Delete this draft permanently?')) ? go() : false);
         return window.Swal.fire({
-            title: 'Delete this draft?', icon: 'warning',
+            title: UMSC_T('Delete this draft?'), icon: 'warning',
             html: 'The information entered for <b>' + esc(d ? d.label : 'this draft') + '</b> will be removed from this device and cannot be recovered.',
-            showCancelButton: true, confirmButtonText: 'Yes, delete it', cancelButtonText: 'Keep it',
+            showCancelButton: true, confirmButtonText: UMSC_T('Yes, delete it'), cancelButtonText: UMSC_T('Keep it'),
             confirmButtonColor: '#d33', focusCancel: true
         }).then(function (r) { return r.isConfirmed ? go() : false; });
     };
@@ -1037,7 +1038,7 @@
             self.beforeFill(Object.keys(d.fields), d.fields);
             self.applyFields(d.fields, d.step);
             self.hideBanner();
-            toast('success', 'Draft restored. Add the photographs again.');
+            toast('success', UMSC_T('Draft restored. Add the photographs again.'));
         });
     };
 
@@ -1090,8 +1091,8 @@
             self.show(1); self.updateStats();
             self.root.dispatchEvent(new CustomEvent('uf:cleared'));
         };
-        if (window.Swal) window.Swal.fire({ title: 'Clear everything?', text: 'This empties the form and deletes the draft you are working on. Your other drafts are not affected.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Clear form' }).then(function (r) { if (r.isConfirmed) go(); });
-        else if (confirm('Clear the form and draft?')) go();
+        if (window.Swal) window.Swal.fire({ title: UMSC_T('Clear everything?'), text: UMSC_T('This empties the form and deletes the draft you are working on. Your other drafts are not affected.'), icon: 'warning', showCancelButton: true, confirmButtonText: UMSC_T('Clear form') }).then(function (r) { if (r.isConfirmed) go(); });
+        else if (confirm(UMSC_T('Clear the form and draft?'))) go();
     };
 
     /* ---------- submit ---------- */
@@ -1111,15 +1112,15 @@
         for (var n = 1; n < this.total; n++) {
             var r = this.validateStep(n, true);
             if (!r.ok) {
-                this.show(n); toast('warning', 'Please fix the highlighted fields first');
+                this.show(n); toast('warning', UMSC_T('Please fix the highlighted fields first'));
                 var f = r.first; setTimeout(function () { if (f) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); try { f.focus({ preventScroll: true }); } catch (e) {} } }, 120);
                 return;
             }
         }
         var send = function () { self.send(); };
         var ask = this.edit
-            ? { title: 'Save these changes?', text: 'The record will be updated with the details on this page.', confirmButtonText: 'Yes, save changes' }
-            : { title: 'Submit this application?', text: 'Please confirm the details on this page are correct.', confirmButtonText: 'Yes, submit' };
+            ? { title: UMSC_T('Save these changes?'), text: UMSC_T('The record will be updated with the details on this page.'), confirmButtonText: UMSC_T('Yes, save changes') }
+            : { title: UMSC_T('Submit this application?'), text: UMSC_T('Please confirm the details on this page are correct.'), confirmButtonText: UMSC_T('Yes, submit') };
         if (window.Swal) window.Swal.fire({ title: ask.title, text: ask.text, icon: 'question', showCancelButton: true, confirmButtonText: ask.confirmButtonText }).then(function (r) { if (r.isConfirmed) send(); });
         else send();
     };
@@ -1128,14 +1129,14 @@
         var b = qs('[data-submit]', this.root);
         this.submitting = on; b.disabled = on;
         qs('.spinner-border', b).classList.toggle('d-none', !on);
-        qs('[data-submit-text]', b).textContent = on ? (this.edit ? 'Saving...' : 'Submitting...') : this.submitLabel;
+        qs('[data-submit-text]', b).textContent = on ? (this.edit ? UMSC_T('Saving...') : 'Submitting...') : this.submitLabel;
         qsa('[data-prev], [data-next]', this.root).forEach(function (x) { x.disabled = on; });
     };
 
     Wizard.prototype.send = function () {
         var self = this, token = qs('input[name=_token]', this.form);
         this.setBusy(true);
-        var L = window.UMSCLoader, lt = L ? L.show(this.edit ? 'Saving your changes...' : 'Submitting application...', 'Please do not close or refresh this page.') : null;
+        var L = window.UMSCLoader, lt = L ? L.show(this.edit ? UMSC_T('Saving your changes...') : UMSC_T('Submitting application...'), 'Please do not close or refresh this page.') : null;
         var done = function () { if (L) L.hide(lt); };
         fetch(this.form.action, {
             method: 'POST',
@@ -1152,7 +1153,7 @@
             if (!o.res.ok || o.json.success === false) return self.fail('Submission failed', (o.json.message || 'Something went wrong. Your draft is still saved.') + (o.json.detail ? ' [' + o.json.detail + ']' : ''));
             self.submitted = true; self.dirtyFiles = false; self.clearDraft();
             var go = function () { if (self.root.dataset.redirect) window.location.href = self.root.dataset.redirect; };
-            if (window.Swal) window.Swal.fire({ icon: 'success', title: self.edit ? 'Application updated' : 'Application submitted', text: o.json.application_id ? 'Application ID: ' + o.json.application_id : '', confirmButtonText: 'Continue', allowOutsideClick: false }).then(function () { if (window.UMSCLoader) window.UMSCLoader.show('Opening...'); go(); });
+            if (window.Swal) window.Swal.fire({ icon: 'success', title: self.edit ? UMSC_T('Application updated') : UMSC_T('Application submitted'), text: o.json.application_id ? 'Application ID: ' + o.json.application_id : '', confirmButtonText: 'Continue', allowOutsideClick: false }).then(function () { if (window.UMSCLoader) window.UMSCLoader.show('Opening...'); go(); });
             else go();
         }).catch(function () {
             self.setBusy(false); done();

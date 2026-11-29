@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* Nikah "Edit" buttons open the full registration wizard, pre-filled, instead of a modal.
    Capture phase on purpose: it runs before the legacy modal handlers and cancels them. */
 (function () {
@@ -16,11 +17,11 @@
         };
         if (window.Swal) {
             window.Swal.fire({
-                title: 'Edit this application?',
-                text: 'The registration form will open with all saved details loaded.',
+                title: UMSC_T('Edit this application?'),
+                text: UMSC_T('The registration form will open with all saved details loaded.'),
                 icon: 'question', showCancelButton: true, reverseButtons: true,
-                confirmButtonText: 'Yes, edit', confirmButtonColor: '#136a3b', cancelButtonColor: '#66756c'
+                confirmButtonText: UMSC_T('Yes, edit'), confirmButtonColor: '#136a3b', cancelButtonColor: '#66756c'
             }).then(function (r) { if (r.isConfirmed) open(); });
-        } else if (window.confirm('Edit this application?')) open();
+        } else if (window.confirm(UMSC_T('Edit this application?'))) open();
     }, true);
 })();

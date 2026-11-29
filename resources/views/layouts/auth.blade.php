@@ -1,6 +1,6 @@
 @php
     $locale = app()->getLocale();
-    $dir = $locale === 'ar' ? 'rtl' : 'ltr';
+    $dir = \App\Support\Lang::dir();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ $dir }}">
@@ -50,11 +50,7 @@
         <div class="a-main">
             <div class="a-top">
                 <a href="{{ url('/') }}">&larr; Back to the website</a>
-                <div class="a-lang" aria-label="Language">
-                    <a href="{{ route('lang.switch', 'en') }}" class="{{ $locale === 'en' ? 'is-active' : '' }}">EN</a>
-                    <a href="{{ route('lang.switch', 'sw') }}" class="{{ $locale === 'sw' ? 'is-active' : '' }}">SW</a>
-                    <a href="{{ route('lang.switch', 'ar') }}" class="{{ $locale === 'ar' ? 'is-active' : '' }}">العربية</a>
-                </div>
+                @include('partials.language-switcher')
             </div>
             <main class="a-center">
                 <div class="a-form">

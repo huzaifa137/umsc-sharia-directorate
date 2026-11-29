@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* UMSC bulk import: choose a file -> preview (with every problem row listed) -> confirm -> one-time credentials. */
 (function () {
     'use strict';
@@ -65,8 +66,8 @@
     function picked() {
         var file = fileInput.files[0];
         if (!file) return;
-        if (!/\.xlsx?$/i.test(file.name)) { toast('error', 'Upload an Excel file (.xlsx or .xls).'); reset(); return; }
-        if (file.size > 10 * 1024 * 1024) { toast('error', 'That file is larger than 10 MB.'); reset(); return; }
+        if (!/\.xlsx?$/i.test(file.name)) { toast('error', UMSC_T('Upload an Excel file (.xlsx or .xls).')); reset(); return; }
+        if (file.size > 10 * 1024 * 1024) { toast('error', UMSC_T('That file is larger than 10 MB.')); reset(); return; }
         $('bi-chosen-name').textContent = file.name + ' (' + Math.max(1, Math.round(file.size / 1024)) + ' KB)';
         chosen.classList.remove('d-none');
         previewBtn.disabled = false;
@@ -124,7 +125,7 @@
 
         var note = $('bi-skip-note');
         if (total && valid) { note.textContent = 'Rows with problems are skipped. The other ' + num(valid) + ' will be imported.'; note.classList.remove('d-none'); }
-        else if (!valid) { note.textContent = 'There is nothing valid to import in this file. Correct the rows above and upload it again.'; note.classList.remove('d-none'); }
+        else if (!valid) { note.textContent = UMSC_T('There is nothing valid to import in this file. Correct the rows above and upload it again.'); note.classList.remove('d-none'); }
         else { note.classList.add('d-none'); }
         commitBtn.disabled = !valid;
 
@@ -147,8 +148,8 @@
     commitBtn.addEventListener('click', function () {
         if (!token || committing) return;
         var ask = (window.UMSC && UMSC.confirm)
-            ? UMSC.confirm({ title: 'Import these records?', text: 'This creates the accounts and records shown in the preview. It cannot be undone in one step.', confirmText: 'Import now' })
-            : Promise.resolve(confirm('Import these records?'));
+            ? UMSC.confirm({ title: UMSC_T('Import these records?'), text: UMSC_T('This creates the accounts and records shown in the preview. It cannot be undone in one step.'), confirmText: UMSC_T('Import now') })
+            : Promise.resolve(confirm(UMSC_T('Import these records?')));
 
         ask.then(function (ok) {
             if (!ok) return;
@@ -202,8 +203,8 @@
         function leave() { creds = []; location.reload(); }
         if (credsSaved) { leave(); return; }
         var ask = (window.UMSC && UMSC.confirm)
-            ? UMSC.confirm({ title: 'Leave without saving?', text: 'The temporary passwords will not be shown again.', confirmText: 'Leave anyway' })
-            : Promise.resolve(confirm('The temporary passwords will not be shown again. Leave anyway?'));
+            ? UMSC.confirm({ title: UMSC_T('Leave without saving?'), text: UMSC_T('The temporary passwords will not be shown again.'), confirmText: UMSC_T('Leave anyway') })
+            : Promise.resolve(confirm(UMSC_T('The temporary passwords will not be shown again. Leave anyway?')));
         ask.then(function (ok) { if (ok) leave(); });
     });
 
@@ -233,7 +234,7 @@
         btn.addEventListener('click', function () {
             batchId = btn.dataset.id; batchStatus = '';
             document.querySelectorAll('#bi-batch-tabs button').forEach(function (b) { b.classList.toggle('is-on', b.dataset.status === ''); });
-            $('bi-batch-title').textContent = 'Import rows';
+            $('bi-batch-title').textContent = UMSC_T('Import rows');
             $('bi-batch-meta').textContent = '';
             $('bi-batch-more').classList.add('d-none');
             bootstrap.Modal.getOrCreateInstance($('bi-batch-modal')).show();

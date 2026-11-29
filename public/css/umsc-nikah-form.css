@@ -64,39 +64,13 @@
 }
 
 /* Language selector with flags and modern styling */
-.nk-form .language-selector {
-  display: flex;
-  gap: 8px;
-  background-color: rgba(255, 255, 255, 0.15);
-  padding: 6px;
-  border-radius: 12px;
-  backdrop-filter: blur(10px);
-}
 
-.nk-form .lang-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  background-color: transparent;
-  border: 2px solid transparent;
-  border-radius: 8px;
-  color: white;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
 
-.nk-form .lang-btn:hover {
-  background-color: rgba(255, 255, 255, 0.2);
-}
 
-.nk-form .lang-btn.active {
-  background-color: white;
-  color: #1e5128;
-  border-color: white;
-}
+
+
+
+
 
 .nk-form .flag-icon {
   font-size: 18px;
@@ -1339,16 +1313,12 @@
 .nk-form .uf-bar__docket b { font: 600 .92rem var(--sans); letter-spacing: .02em; color: #fff; font-variant-numeric: tabular-nums; }
 
 .nk-form .uf-bar__tools { display: flex; align-items: center; gap: 16px; flex: none; }
-.nk-form .language-selector { display: inline-flex; gap: 0; padding: 2px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 7px; direction: ltr; flex-direction: row !important; }
-.nk-form .lang-btn {
-    all: unset; box-sizing: border-box; cursor: pointer;
-    padding: 5px 11px; border-radius: 5px;
-    font: 500 .8rem/1.2 var(--sans); color: #cfe3d7; white-space: nowrap;
-}
-.nk-form .lang-btn[lang="ar"] { font-family: var(--arabic), var(--sans); font-size: .95rem; line-height: 1.1; }
-.nk-form .lang-btn:hover { color: #fff; background: rgba(255, 255, 255, .1); }
-.nk-form .lang-btn.active { background: #fff; color: var(--g9); font-weight: 600; }
-.nk-form .lang-btn:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 1px; }
+
+
+
+
+
+
 .nk-form .uf-exit { display: inline-flex; align-items: center; gap: 6px; color: #cfe3d7; font: 500 .85rem var(--sans); text-decoration: none; white-space: nowrap; }
 .nk-form .uf-exit:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .nk-form .uf-exit i { font-size: 1.1rem; }
@@ -1692,9 +1662,9 @@
     font: 400 .74rem var(--sans); color: #9fc0ad;
 }
 .nk-form .app-id-left #applicationId { font: 600 .92rem var(--sans); letter-spacing: .02em; color: #fff; font-variant-numeric: tabular-nums; }
-.nk-form .language-selector { order: 3; }
-.nk-form .lang-btn .flag-icon { display: none; }
-.nk-form .lang-btn .lang-text { text-transform: capitalize !important; font: inherit !important; letter-spacing: 0 !important; }
+
+
+
 .nk-form .header .btn-dashboard {
     order: 4; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
     color: #cfe3d7 !important; font: 500 .85rem var(--sans) !important; width: auto;
@@ -1791,9 +1761,9 @@
 .nk-form .nk-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 20px; background: #f8faf9; border-bottom: 1px solid #e1e6e3; }
 .nk-form .nk-appid { display: flex; align-items: baseline; gap: 8px; font-size: .85rem; color: #66756c; }
 .nk-form .nk-appid b { font-size: .95rem; color: #14241b; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
-.nk-form .nk-toolbar .language-selector { background: transparent; }
-.nk-form .nk-toolbar .lang-btn { color: #14241b; border-color: #cfd6d2; }
-.nk-form .nk-toolbar .lang-btn.active { background: #0a3320; color: #fff; }
+
+
+
 .nk-form .main-content { min-height: 0; }
 .nk-form .sidebar { position: sticky; top: 76px; align-self: flex-start; }
 @media (max-width: 991px) { .nk-form .sidebar { display: none; } }

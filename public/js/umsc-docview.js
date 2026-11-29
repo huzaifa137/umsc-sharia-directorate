@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* UMSC in-page document viewer.
    Certificates, print pages and uploaded files (PDF / images) open in a full-screen panel on top of the
    current page instead of a new browser tab, so the officer never leaves the system.
@@ -81,7 +82,7 @@
         btnPrint.hidden = cur && cur.print === false;
         // a certificate builds its own PDF; an uploaded file is saved as it is
         btnDl.hidden = !(canFrameDownload || (cur && cur.file));
-        btnDl.querySelector('span').textContent = canFrameDownload ? 'Download PDF' : 'Download';
+        btnDl.querySelector('span').textContent = canFrameDownload ? UMSC_T('Download PDF') : 'Download';
     }
 
     function open(url, opts) {

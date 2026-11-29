@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* Roles & privileges page: role switcher, compare view and the role editor modal.
    Data comes from window.UMSC_ROLES ({ roles, urls }) written by the page. Needs Bootstrap's Modal and UMSC (umsc-ui.js). */
 (function () {
@@ -61,7 +62,7 @@
     function reset() {
         form.reset(); clearErrors();
         f.id.value = '';
-        $('roleModalTitle').textContent = 'New role';
+        $('roleModalTitle').textContent = UMSC_T('New role');
         $('systemRoleNotice').classList.add('d-none');
         fixedFields.forEach(function (el) { el.disabled = false; });
         boxes.forEach(function (c) { c.checked = false; });
@@ -78,7 +79,7 @@
     }
     function open(role) {
         reset();
-        if (role) { $('roleModalTitle').textContent = 'Edit role'; populate(role); }
+        if (role) { $('roleModalTitle').textContent = UMSC_T('Edit role'); populate(role); }
         updateCount();
         snapshot = state();
         modal.show();
@@ -91,7 +92,7 @@
         if (saving || confirming || !dirty()) return;
         e.preventDefault();
         confirming = true;
-        UMSC.confirm({ title: 'Discard your changes?', text: 'You have unsaved changes to this role.', confirmText: 'Discard', danger: true }).then(function (ok) {
+        UMSC.confirm({ title: UMSC_T('Discard your changes?'), text: UMSC_T('You have unsaved changes to this role.'), confirmText: 'Discard', danger: true }).then(function (ok) {
             confirming = false;
             if (ok) { snapshot = state(); modal.hide(); }
         });
@@ -135,7 +136,7 @@
     /* ---------- delete ---------- */
     all('.delete-role-btn').forEach(function (b) {
         b.addEventListener('click', function () {
-            UMSC.confirm({ title: 'Delete "' + b.dataset.name + '"?', text: 'This cannot be undone. Accounts must be moved to another role first.', confirmText: 'Delete role', danger: true }).then(function (ok) {
+            UMSC.confirm({ title: 'Delete "' + b.dataset.name + '"?', text: 'This cannot be undone. Accounts must be moved to another role first.', confirmText: UMSC_T('Delete role'), danger: true }).then(function (ok) {
                 if (!ok) return;
                 request('DELETE', cfg.urls.base + '/' + b.dataset.id).then(function (o) {
                     if (o.d.status) { UMSC.toast('success', o.d.message); setTimeout(function () { location.reload(); }, 600); }
@@ -151,11 +152,11 @@
         if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
         return fetch(url, opts).then(function (r) {
             return r.json().catch(function () { return {}; }).then(function (d) {
-                if (r.status === 419) d = { status: false, message: 'Your session expired. Reload the page and try again.' };
-                else if (r.status >= 500) d = { status: false, message: 'Something went wrong on the server. Please try again.' };
+                if (r.status === 419) d = { status: false, message: UMSC_T('Your session expired. Reload the page and try again.') };
+                else if (r.status >= 500) d = { status: false, message: UMSC_T('Something went wrong on the server. Please try again.') };
                 return { r: r, d: d };
             });
-        }).catch(function () { return { r: null, d: { status: false, message: 'Network problem. Check your connection and try again.' } }; });
+        }).catch(function () { return { r: null, d: { status: false, message: UMSC_T('Network problem. Check your connection and try again.') } }; });
     }
 
     form.addEventListener('submit', function (e) {
@@ -178,7 +179,7 @@
         request(id ? 'PUT' : 'POST', id ? cfg.urls.base + '/' + id : cfg.urls.store, payload).then(function (o) {
             saving = false; UMSC.busy(btn, false);
             if (o.d.status) { snapshot = state(); modal.hide(); UMSC.toast('success', o.d.message); setTimeout(function () { location.reload(); }, 600); return; }
-            if (o.r && o.r.status === 422 && o.d.errors) { showErrors(o.d.errors); UMSC.toast('error', 'Please correct the highlighted fields.'); return; }
+            if (o.r && o.r.status === 422 && o.d.errors) { showErrors(o.d.errors); UMSC.toast('error', UMSC_T('Please correct the highlighted fields.')); return; }
             UMSC.toast('error', o.d.message || 'Unable to save the role.');
         });
     });

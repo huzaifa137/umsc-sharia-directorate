@@ -96,8 +96,8 @@ body.umsc-app {
     box-shadow: var(--iteb-shadow) !important;
 }
 .umsc-app .layout-navbar .bx-menu,
-.s-iconbtn, .s-langbtn { color: var(--iteb-text); }
-.s-iconbtn:hover, .s-langbtn:hover { background: var(--iteb-brand-50); border-color: transparent; color: var(--iteb-brand); }
+.s-iconbtn{ color: var(--iteb-text); }
+.s-iconbtn:hover{ background: var(--iteb-brand-50); border-color: transparent; color: var(--iteb-brand); }
 .s-search { border: 1px solid var(--iteb-input-line); border-radius: 6em; background: #fff; height: 40px; padding: 0 16px; }
 .s-search:hover { border-color: var(--iteb-brand); }
 .s-search i { color: var(--iteb-brand); }

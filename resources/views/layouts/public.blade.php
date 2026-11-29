@@ -1,6 +1,6 @@
 @php
     $locale = app()->getLocale();
-    $dir = $locale === 'ar' ? 'rtl' : 'ltr';
+    $dir = \App\Support\Lang::dir();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ $dir }}">
@@ -33,11 +33,7 @@
     <div class="u-strip">
         <div class="u-wrap">
             <span>Uganda Muslim Supreme Council</span>
-            <div class="u-lang" aria-label="Language">
-                <a href="{{ route('lang.switch', 'en') }}" class="{{ $locale === 'en' ? 'is-active' : '' }}">English</a>
-                <a href="{{ route('lang.switch', 'sw') }}" class="{{ $locale === 'sw' ? 'is-active' : '' }}">Kiswahili</a>
-                <a href="{{ route('lang.switch', 'ar') }}" class="{{ $locale === 'ar' ? 'is-active' : '' }}">العربية</a>
-            </div>
+            @include('partials.language-switcher')
         </div>
     </div>
 
@@ -62,7 +58,7 @@
                 <li><a href="{{ route('fatwa.public.index') }}"
                         class="{{ request()->routeIs('fatwa.public.*') ? 'is-active' : '' }}">Fatwa</a></li>
                 <li><a href="{{ url('/') }}#contact">Contact</a></li>
-                <li class="u-nav-cta"><a href="{{ url('users/login') }}">{{ __('ui.nav.login') }}</a></li>
+                <li class="u-nav-cta"><a href="{{ url('users/login') }}">Login</a></li>
             </ul>
         </div>
     </header>

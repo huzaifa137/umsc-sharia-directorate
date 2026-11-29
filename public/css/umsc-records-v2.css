@@ -1,0 +1,60 @@
+/* Record pages, second pass: brings /records/{module}/{id} and the Consultancy record onto the same
+   banner-and-cards design as the lists and dashboards. Loaded AFTER umsc-records.css.
+   The module accent arrives as --mod on .rec (set from the module's colour). */
+
+.rec { --mod: #136a3b; --card-shadow: 0 1px 2px rgba(16, 40, 28, .05), 0 12px 28px -18px rgba(16, 40, 28, .22); }
+.rec .ml { margin-bottom: 4px; }
+
+/* Facts strip becomes a card row under the banner */
+.rec-strip { border-radius: 16px; box-shadow: var(--card-shadow); margin-bottom: 24px; overflow: hidden; }
+.rec-strip dt { color: var(--mod); }
+
+/* Cards */
+.rec-main, .rec-panel { border-radius: 16px; box-shadow: var(--card-shadow); }
+.rec-main { overflow: hidden; }
+.rec-panel__title { display: flex; align-items: center; gap: 8px; }
+.rec-panel__title::before { content: ""; width: 4px; height: 1em; border-radius: 2px; background: var(--mod); }
+
+/* Section headings carry the module accent */
+.rec-sec__head h2 { display: flex; align-items: center; gap: 10px; }
+.rec-sec__head h2::before { content: ""; width: 4px; height: 1.05em; border-radius: 2px; background: var(--mod); }
+.rec-count { padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--mod) 9%, #fff); color: var(--mod); font-weight: 600; }
+.rec-dl__row { transition: background .15s; }
+.rec-dl__row:hover { background: color-mix(in srgb, var(--mod) 4%, #fff); }
+.rec-dl dt { color: color-mix(in srgb, var(--mod) 70%, #66756c); }
+
+/* Contents index */
+.rec-index a.is-active { color: var(--mod); border-inline-start-color: var(--mod); }
+.rec-index a:hover { color: var(--mod); }
+@media (max-width: 1399px) {
+    .rec-index a.is-active { border-color: var(--mod); background: color-mix(in srgb, var(--mod) 10%, #fff); }
+}
+
+/* Documents, buttons, progress, timeline */
+.rec-photo a, .rec-photo__missing, .rec-doc { border-radius: 12px; }
+.rec-doc:hover { border-color: var(--mod); }
+.rec-doc > i { color: var(--mod); }
+.rec-decide__btn { border-radius: 10px; min-height: 42px; font-weight: 600; }
+.rec-decide__btn--ok { background: var(--mod); border-color: var(--mod); }
+.rec-decide__btn--ok:hover { filter: brightness(.92); background: var(--mod); border-color: var(--mod); }
+.rec-complete__bar { height: 6px; border-radius: 3px; }
+.rec-complete__bar span { background: var(--mod); border-radius: 3px; }
+.rec-timeline__item::after { background: var(--mod); }
+.rec-timeline__item--now::after { background: #fff; }
+.rec-timeline__item--warn::after { background: var(--gold, #c9a500); }
+.rec-timeline__item--bad::after { background: var(--bad, #a8322a); }
+.rec-chips span { border-radius: 999px; background: color-mix(in srgb, var(--mod) 7%, #fff); border-color: color-mix(in srgb, var(--mod) 20%, #fff); }
+.rec-link { color: var(--mod); }
+
+@media (max-width: 767px) {
+    .rec .ml-hero { padding: 22px 20px; }
+    .rec .ml-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Print: the banner becomes a plain heading, the record prints alone */
+@media print {
+    .rec .ml-hero { background: #fff !important; color: #000 !important; box-shadow: none !important; padding: 0 0 12px !important; border-radius: 0 !important; }
+    .rec .ml-hero::before, .rec .ml-hero::after, .rec .ml-hero-actions, .rec .ml-stats, .rec .ml-crumbs { display: none !important; }
+    .umsc-app .rec .ml .ml-hero .ml-title, .rec .ml-lede, .rec .ml-title-ico { color: #000 !important; }
+    .rec .ml-hero-grid { display: block; }
+}

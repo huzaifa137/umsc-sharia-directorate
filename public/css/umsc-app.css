@@ -161,9 +161,9 @@ html.layout-menu-collapsed:not(.layout-menu-hover) .s-brand { justify-content: c
 .s-dot { position: absolute; top: 4px; inset-inline-end: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #b3261e; color: #fff; font: 700 .66rem/18px var(--sans); text-align: center; border: 2px solid #fff; box-sizing: content-box; }
 .s-dot.d-none { display: none !important; }
 
-.s-langbtn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--r); background: transparent; color: var(--green-900); font: 600 .8rem var(--sans); cursor: pointer; }
-.s-langbtn:hover { background: var(--paper); border-color: var(--line); }
-.s-langbtn i { font-size: 1.2rem; }
+
+
+
 
 .umsc-app .layout-navbar .dropdown-menu { border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 12px 30px rgba(10, 51, 32, .14); padding: 6px; min-width: 200px; }
 .umsc-app .layout-navbar .dropdown-item { border-radius: 3px; padding: .5rem .75rem; font-size: .92rem; color: var(--text); display: flex; align-items: center; gap: 10px; }
@@ -284,7 +284,7 @@ html.layout-menu-collapsed:not(.layout-menu-hover) .s-brand { justify-content: c
 @media (max-width: 575.98px) {
     .umsc-app .layout-navbar .container-fluid { padding-inline: 12px; }
     .s-user-meta { display: none; }
-    .s-langbtn .s-lang-label { display: none; }
+
     .s-notes { width: min(320px, 92vw); }
     .s-pal { padding-top: 4vh; }
 }

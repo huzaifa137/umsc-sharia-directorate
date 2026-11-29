@@ -19,7 +19,7 @@
         {{-- Global search trigger (opens the command palette) --}}
         <button type="button" class="s-search" data-open-search aria-label="Search records">
             <i class="bx bx-search"></i>
-            <span data-shell-placeholder="search_hint">Search applications, names, IDs…</span>
+            <span>Search applications, names, IDs…</span>
             <kbd>Ctrl K</kbd>
         </button>
         <button type="button" class="s-iconbtn s-search-icon" data-open-search aria-label="Search records">
@@ -37,35 +37,25 @@
                 </button>
                 <div class="dropdown-menu dropdown-menu-end s-notes">
                     <div class="s-notes-head">
-                        <span data-shell="notifications">Notifications</span>
+                        <span>Notifications</span>
                     </div>
                     <div class="s-notes-body" data-notifications-slot>
                         <div class="s-notes-empty" id="notes-empty">
                             <i class="bx bx-check-circle"></i>
-                            <span data-shell="all_caught_up">You're all caught up.</span>
+                            <span>You're all caught up.</span>
                         </div>
                         @if ($__canChat)
                             <a href="{{ route('chat.index') }}" class="dropdown-item d-none" id="notes-chat">
                                 <i class="bx bx-chat"></i>
-                                <span><strong id="notes-chat-count">0</strong> <span data-shell="unread_messages">unread chat messages</span></span>
+                                <span><strong id="notes-chat-count">0</strong> <span>unread chat messages</span></span>
                             </a>
                         @endif
                     </div>
                 </div>
             </div>
 
-            {{-- Language --}}
-            <div class="dropdown">
-                <button type="button" class="s-langbtn" data-bs-toggle="dropdown" aria-label="Language" aria-expanded="false">
-                    <i class="bx bx-globe"></i>
-                    <span class="s-lang-label" id="shell-lang-label">EN</span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end" id="shell-lang-menu">
-                    <li><a class="dropdown-item" href="javascript:void(0);" data-lang="en">English</a></li>
-                    <li><a class="dropdown-item" href="javascript:void(0);" data-lang="sw">Kiswahili</a></li>
-                    <li><a class="dropdown-item" href="javascript:void(0);" data-lang="ar" lang="ar">العربية</a></li>
-                </ul>
-            </div>
+            {{-- Language (see config/languages.php) --}}
+            @include('partials.language-switcher')
 
             {{-- User --}}
             <div class="dropdown">
@@ -89,18 +79,18 @@
                     <li><div class="dropdown-divider"></div></li>
                     <li>
                         <a class="dropdown-item" href="{{ route('user.profile') }}">
-                            <i class="bx bx-user"></i><span>{{ __('ui.my_profile') }}</span>
+                            <i class="bx bx-user"></i><span>My Profile</span>
                         </a>
                     </li>
                     <!-- <li>
                         <a class="dropdown-item" href="{{ url('/') }}" target="_blank" rel="noopener">
-                            <i class="bx bx-link-external"></i><span data-shell="public_site">Public website</span>
+                            <i class="bx bx-link-external"></i><span>Public website</span>
                         </a>
                     </li> -->
                     <li><div class="dropdown-divider"></div></li>
                     <li>
                         <a class="dropdown-item" href="javascript:void(0);" id="logout-btn">
-                            <i class="bx bx-power-off"></i><span>{{ __('ui.log_out') }}</span>
+                            <i class="bx bx-power-off"></i><span>Log Out</span>
                         </a>
                     </li>
                 </ul>
@@ -114,25 +104,24 @@
     <div class="s-pal-box">
         <div class="s-pal-input">
             <i class="bx bx-search"></i>
-            <input type="text" id="shell-pal-input" autocomplete="off" spellcheck="false"
-                data-shell-placeholder="search_hint" placeholder="Search applications, names, IDs…"
+            <input type="text" id="shell-pal-input" autocomplete="off" spellcheck="false" placeholder="Search applications, names, IDs…"
                 aria-label="Search">
             <kbd>Esc</kbd>
         </div>
         <div class="s-pal-scopes" id="shell-pal-scopes">
-            <button type="button" class="s-chip is-on" data-scope="" data-shell="scope_all">All</button>
-            @can_permission('nikah.view')<button type="button" class="s-chip" data-scope="nikah" data-shell="nikah">Nikah</button>@endcan_permission
-            @can_permission('divorce.view')<button type="button" class="s-chip" data-scope="divorce" data-shell="divorce">Divorce</button>@endcan_permission
-            @can_permission('inheritance.view')<button type="button" class="s-chip" data-scope="inheritance" data-shell="inheritance">Inheritance</button>@endcan_permission
-            @can_permission('guardianship.view')<button type="button" class="s-chip" data-scope="guardianship" data-shell="guardianship">Guardianship</button>@endcan_permission
-            @can_permission('convert.view')<button type="button" class="s-chip" data-scope="convert" data-shell="converts">Converts</button>@endcan_permission
-            @can_permission('consultancy.view')<button type="button" class="s-chip" data-scope="consultancy" data-shell="consultancy">Consultancy</button>@endcan_permission
+            <button type="button" class="s-chip is-on" data-scope="">All</button>
+            @can_permission('nikah.view')<button type="button" class="s-chip" data-scope="nikah">Nikah</button>@endcan_permission
+            @can_permission('divorce.view')<button type="button" class="s-chip" data-scope="divorce">Divorce</button>@endcan_permission
+            @can_permission('inheritance.view')<button type="button" class="s-chip" data-scope="inheritance">Inheritance</button>@endcan_permission
+            @can_permission('guardianship.view')<button type="button" class="s-chip" data-scope="guardianship">Guardianship</button>@endcan_permission
+            @can_permission('convert.view')<button type="button" class="s-chip" data-scope="convert">Converts</button>@endcan_permission
+            @can_permission('consultancy.view')<button type="button" class="s-chip" data-scope="consultancy">Consultancy</button>@endcan_permission
         </div>
         <ul class="s-pal-list" id="shell-pal-list" role="listbox"></ul>
         <div class="s-pal-foot">
-            <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> <span data-shell="pal_navigate">navigate</span></span>
-            <span><kbd>Enter</kbd> <span data-shell="pal_open">open</span></span>
-            <span><kbd>Esc</kbd> <span data-shell="pal_close">close</span></span>
+            <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> <span>navigate</span></span>
+            <span><kbd>Enter</kbd> <span>open</span></span>
+            <span><kbd>Esc</kbd> <span>close</span></span>
         </div>
     </div>
 </div>
@@ -141,7 +130,5 @@
 <div id="umsc-shell-config" hidden
     data-base="{{ url('/') }}"
     data-search-url="{{ url('/smart-search') }}"
-    data-lang-url="{{ url('/lang') }}"
     data-logout-url="{{ route('user.logout') }}"
-    data-chat-unread-url="{{ $__canChat ? route('chat.unread') : '' }}"
-    data-server-locale="{{ app()->getLocale() }}"></div>
+    data-chat-unread-url="{{ $__canChat ? route('chat.unread') : '' }}"></div>

@@ -1,3 +1,4 @@
+window.UMSC_T = window.UMSC_T || function (s) { return s; };
 /* UMSC staff chat (Patch 12). Same endpoints and payloads as before; rewritten for
    safety (everything from the server is escaped), accessibility, and quieter polling. */
 (function () {
@@ -54,7 +55,7 @@
     }
     function banner(msg) { var b = $('chatBanner'); b.textContent = msg || ''; b.hidden = !msg; }
     function fail(err, fallback) {
-        if (err && err.message === 'session') toast('warning', 'Your session expired. Reload the page and sign in again.');
+        if (err && err.message === 'session') toast('warning', UMSC_T('Your session expired. Reload the page and sign in again.'));
         else toast('error', (err && err.server && err.message) || fallback);
     }
 
@@ -65,7 +66,7 @@
             renderList(d.conversations || []);
         }).catch(function (e) {
             failures++;
-            banner(e.message === 'session' ? 'Your session expired. Reload the page.' : 'Connection problem. Retrying…');
+            banner(e.message === 'session' ? UMSC_T('Your session expired. Reload the page.') : UMSC_T('Connection problem. Retrying…'));
         });
     }
     function renderList(list) {
@@ -227,7 +228,7 @@
 
     fileIn.addEventListener('change', function () {
         var f = fileIn.files[0], p = $('chatAttachPreview');
-        if (f && f.size > 25 * 1024 * 1024) { toast('error', 'That file is over 25 MB.'); fileIn.value = ''; f = null; }
+        if (f && f.size > 25 * 1024 * 1024) { toast('error', UMSC_T('That file is over 25 MB.')); fileIn.value = ''; f = null; }
         if (f) p.querySelector('span').textContent = f.name;
         p.hidden = !f; syncSend();
     });
@@ -263,7 +264,7 @@
     }
     function startRec() {
         if (!current || starting || (rec && rec.state === 'recording')) return;
-        if (!navigator.mediaDevices || !window.MediaRecorder) { toast('warning', 'Voice notes are not supported in this browser.'); return; }
+        if (!navigator.mediaDevices || !window.MediaRecorder) { toast('warning', UMSC_T('Voice notes are not supported in this browser.')); return; }
         starting = true; pending = null; cancelled = false;
         navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
             starting = false; chunks = [];
@@ -272,7 +273,7 @@
             rec.start(); recT0 = Date.now(); recUi(true); tick(); recTimer = setInterval(tick, 250);
             if (pending === 'send') finishRec(true); else if (pending === 'cancel') finishRec(false);
             pending = null;
-        }).catch(function () { starting = false; toast('error', 'Microphone access was denied or is unavailable.'); });
+        }).catch(function () { starting = false; toast('error', UMSC_T('Microphone access was denied or is unavailable.')); });
     }
     function finishRec(send) {
         if (!rec || rec.state === 'inactive') return;
@@ -371,8 +372,8 @@
         });
         $('createGroupBtn').addEventListener('click', function () {
             var name = $('groupNameInput').value.trim(), ids = Object.keys(picked);
-            if (!name) { toast('warning', 'Please name the group.'); $('groupNameInput').focus(); return; }
-            if (!ids.length) { toast('warning', 'Select at least one member.'); return; }
+            if (!name) { toast('warning', UMSC_T('Please name the group.')); $('groupNameInput').focus(); return; }
+            if (!ids.length) { toast('warning', UMSC_T('Select at least one member.')); return; }
             var btn = this; if (window.UMSC) window.UMSC.busy(btn, true, 'Creating…');
             post(D.createGroup, { name: name, user_ids: ids }).then(function (d) {
                 bootstrap.Modal.getInstance(modal).hide();

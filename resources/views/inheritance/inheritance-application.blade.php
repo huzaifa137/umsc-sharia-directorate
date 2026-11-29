@@ -1,522 +1,16 @@
 @include('layouts.form-headers')
 
-<script>
-    const stepTranslations = {
-        en: {
-            step1_number: "Step 1",
-            step1_title: "Deceased Person Details",
-            step2_number: "Step 2",
-            step2_title: "Estate Inventory & Valuation",
-            step3_number: "Step 3",
-            step3_title: "Heirs Information",
-            step4_number: "Step 4",
-            step4_title: "Shariah Verification"
-        },
-        ar: {
-            step1_number: "الخطوة 1",
-            step1_title: "تفاصيل الشخص المتوفى",
-            step2_number: "الخطوة 2",
-            step2_title: "جرد الممتلكات وتقييمها",
-            step3_number: "الخطوة 3",
-            step3_title: "معلومات الورثة",
-            step4_number: "الخطوة 4",
-            step4_title: "التحقق الشرعي"
-        },
-        sw: {
-            step1_number: "Hatua 1",
-            step1_title: "Maelezo ya Marehemu",
-            step2_number: "Hatua 2",
-            step2_title: "Orodha na Thamani ya Mali",
-            step3_number: "Hatua 3",
-            step3_title: "Taarifa za Warithi",
-            step4_number: "Hatua 4",
-            step4_title: "Uthibitisho wa Shariah"
-        }
-    };
-
-    // Example: Function to update step titles dynamically
-    function updateStepTranslations(lang = 'en') {
-        document.querySelectorAll("[data-i18n]").forEach(el => {
-            const key = el.getAttribute("data-i18n");
-            if (stepTranslations[lang][key]) {
-                el.textContent = stepTranslations[lang][key];
-            }
-        });
-    }
-
-    const translations = {
-        en: {
-            select_property_type_option: "-- Select Type --",
-            prev_btn: "Previous",
-            next_step_btn: "Next Step",
-            submit_btn: "Submit Application",
-            back_to_dashboard: "Back to Dashboard",
-            inheritance_title: "Inheritance",
-            inheritance_subtitle: "Complete all 4 sections to submit your inheritance claim according to Shariah law",
-            application_progress_label: "Application Progress",
-            step4_title: "Shariah Verification",
-            step4_subtitle: "Official verification by religious authority",
-            imam_name_label: "Imam Name *",
-            imam_name_placeholder: "Full name of verifying Imam",
-            imam_reg_label: "Imam Registration Number",
-            imam_reg_placeholder: "Official registration number",
-            mosque_name_label: "Mosque Name *",
-            mosque_name_placeholder: "Name of mosque",
-            verification_date_label: "Verification Date",
-            verification_date_placeholder: "",
-            verification_notes_label: "Verification Notes",
-            verification_notes_placeholder: "Any additional notes or observations...",
-            declaration_label: "Declaration",
-            declaration_text: "I hereby declare that all information provided in this inheritance application is true and accurate to the best of my knowledge. I understand that any false information may lead to legal consequences according to Shariah law and Ugandan legislation.",
-            step_number: "3",
-            step3_title: "Heirs Information",
-            step3_subtitle: "List all heirs according to Shariah inheritance rules",
-            // Spouse Section
-            heirs_spouse_title: "SPOUSE",
-            spouse_name_label: "Spouse Name (If applicable)",
-            spouse_name_placeholder: "Full name of spouse",
-            spouse_nin_label: "Spouse NIN",
-            spouse_nin_placeholder: "14-digit NIN",
-
-            // Children Section
-            heirs_children_title: "CHILDREN",
-            sons_count_label: "Number of Sons *",
-            daughters_count_label: "Number of Daughters *",
-
-            // Parents Section
-            heirs_parents_title: "PARENTS",
-            father_alive_label: "Father Alive? *",
-            father_name_label: "Father's Name",
-            father_name_placeholder: "If alive",
-            mother_alive_label: "Mother Alive? *",
-            mother_name_label: "Mother's Name",
-            mother_name_placeholder: "If alive",
-
-            // Siblings Section
-            heirs_siblings_title: "SIBLINGS",
-            full_brothers_label: "Full Brothers",
-            full_sisters_label: "Full Sisters",
-            uterine_brothers_label: "Uterine Brothers (Same mother)",
-            uterine_sisters_label: "Uterine Sisters (Same mother)",
-
-            // Special Cases Section
-            special_cases_title: "SPECIAL CASES",
-            pregnant_heir_label: "Pregnant Heir? *",
-            minor_heirs_label: "Minor Heirs? (Under 18) *",
-
-            // Select Options
-            yes: "Yes",
-            no: "No",
-            step_number: "2",
-            step2_title: "Estate Inventory & Valuation",
-            step2_subtitle: "List all assets and liabilities of the deceased",
-
-            // Total Estate Value
-            total_estate_value_label: "Total Estimated Estate Value (UGX) *",
-            total_estate_value_placeholder: "Enter total value in UGX",
-            total_estate_value_note: "This should equal the sum of all properties minus liabilities",
-
-            // Liabilities & Debts Section
-            liabilities_title: "Liabilities & Debts",
-            outstanding_debts_label: "Outstanding Debts (UGX)",
-            funeral_expenses_label: "Funeral Expenses (UGX) *",
-            unpaid_zakat_label: "Unpaid Zakat (UGX)",
-            other_liabilities_label: "Other Liabilities (UGX)",
-
-            // Property Details Section
-            properties_title: "Property Details",
-            properties_instruction: "List all properties owned by the deceased at the time of death",
-            add_property_btn: "Add Another Property",
-            remove_property_btn: "Remove Property",
-            property_number: "Property",
-            property_type_label: "Type *",
-            property_type_options: {
-                land: "Land",
-                house: "House/Apartment",
-                commercial: "Commercial Building",
-                agricultural: "Agricultural Land",
-                vehicle: "Vehicle",
-                bank_account: "Bank Account",
-                investment: "Investment",
-                jewelry: "Jewelry/Gold",
-                livestock: "Livestock",
-                other: "Other"
-            },
-            property_description_label: "Description *",
-            property_description_placeholder: "e.g., 3-bedroom house, Toyota Premio",
-            property_value_label: "Value (UGX) *",
-            property_value_placeholder: "e.g., 50000000",
-            property_location_label: "Location",
-            property_location_placeholder: "e.g., Kampala, Kololo",
-            total_properties_label: "Total Properties Value:",
-            step1_title: "Deceased Person Details",
-            step1_subtitle: "Please provide accurate information about the deceased person",
-            personal_info_header: "Personal Information",
-            deceased_name_label: "Full Name of Deceased *",
-            deceased_name_placeholder: "Enter full legal name",
-            gender_label: "Gender *",
-            select_gender_option: "Select Gender",
-            gender_male: "Male",
-            gender_female: "Female",
-            date_of_death_label: "Date of Death *",
-            place_of_death_label: "Place of Death *",
-            place_of_death_placeholder: "City, District, Country",
-            cause_of_death_label: "Cause of Death",
-            cause_of_death_placeholder: "If known",
-            nin_label: "National ID (NIN) *",
-            nin_placeholder: "14-digit NIN number",
-            marital_status_label: "Marital Status at Death *",
-            select_marital_status_option: "Select Status",
-            status_single: "Single",
-            status_married: "Married",
-            status_divorced: "Divorced",
-            status_widowed: "Widowed",
-            occupation_label: "Occupation/Profession",
-            occupation_placeholder: "Profession or trade",
-            last_residence_label: "Last Residence Address *",
-            last_residence_placeholder: "Complete residential address",
-            death_certificate_header: "Death Certificate",
-            upload_certificate_text: "Upload Death Certificate",
-            upload_certificate_note: "Upload a clear image of the death certificate (JPG, PNG, max 2MB)",
-            applicant_info_header: "Applicant Information",
-            applicant_name_label: "Applicant Name",
-            applicant_name_placeholder: "Your full name",
-            relationship_label: "Relationship to Deceased *",
-            select_relationship_option: "Select Relationship",
-            relationship_spouse: "Spouse",
-            relationship_child: "Child",
-            relationship_parent: "Parent",
-            relationship_sibling: "Sibling",
-            relationship_other_relative: "Other Relative",
-            relationship_executor: "Executor",
-            applicant_nin_label: "Applicant NIN *",
-            applicant_nin_placeholder: "Your 14-digit NIN",
-            applicant_phone_label: "Telephone Number *",
-            applicant_phone_placeholder: "+256 XXX XXX XXX",
-            instructions_title: "Important Instructions",
-            instructions_step1: "Complete each step in order",
-            instructions_step2: "All required fields (*) must be filled",
-            instructions_step3: "Upload clear documents in JPG/PNG format",
-            instructions_step4: "Values should be in Ugandan Shillings (UGX)",
-            support_text: "Need help?",
-            support_link: "Contact Support",
-            completed_steps_text: "0 of 4 sections completed"
-
-        },
-        ar: {
-            select_property_type_option: "-- اختر النوع --",
-            prev_btn: "السابق",
-            next_step_btn: "الخطوة التالية",
-            submit_btn: "إرسال الطلب",
-            back_to_dashboard: "العودة إلى لوحة التحكم",
-            inheritance_title: "الميراث",
-            inheritance_subtitle: "أكمل جميع الأقسام الأربعة لتقديم طلب الميراث وفقًا للشريعة",
-            application_progress_label: "تقدم الطلب",
-            step4_title: "التحقق الشرعي",
-            step4_subtitle: "التحقق الرسمي من قبل السلطة الدينية",
-            imam_name_label: "اسم الإمام *",
-            imam_name_placeholder: "الاسم الكامل للإمام الذي يقوم بالتحقق",
-            imam_reg_label: "رقم تسجيل الإمام",
-            imam_reg_placeholder: "الرقم الرسمي للتسجيل",
-            mosque_name_label: "اسم المسجد *",
-            mosque_name_placeholder: "اسم المسجد",
-            verification_date_label: "تاريخ التحقق",
-            verification_date_placeholder: "",
-            verification_notes_label: "ملاحظات التحقق",
-            verification_notes_placeholder: "أي ملاحظات أو ملاحظات إضافية...",
-            declaration_label: "إقرار",
-            declaration_text: "أقر بموجب هذا أن جميع المعلومات المقدمة في طلب الميراث هذه صحيحة ودقيقة حسب معرفتي. أفهم أن أي معلومات كاذبة قد تؤدي إلى عواقب قانونية وفقًا للشريعة والقانون الأوغندي.",
-            step_number: "٣",
-            step3_title: "معلومات الورثة",
-            step3_subtitle: "سرد جميع الورثة وفقاً لقواعد الميراث الشرعي",
-
-            heirs_spouse_title: "الزوج/الزوجة",
-            spouse_name_label: "اسم الزوج/الزوجة (إن وجد)",
-            spouse_name_placeholder: "الاسم الكامل للزوج/الزوجة",
-            spouse_nin_label: "الرقم الوطني للزوج/الزوجة",
-            spouse_nin_placeholder: "14 رقماً",
-
-            heirs_children_title: "الأبناء",
-            sons_count_label: "عدد الأبناء *",
-            daughters_count_label: "عدد البنات *",
-
-            heirs_parents_title: "الوالدان",
-            father_alive_label: "هل الأب على قيد الحياة؟ *",
-            father_name_label: "اسم الأب",
-            father_name_placeholder: "إذا كان على قيد الحياة",
-            mother_alive_label: "هل الأم على قيد الحياة؟ *",
-            mother_name_label: "اسم الأم",
-            mother_name_placeholder: "إذا كانت على قيد الحياة",
-
-            heirs_siblings_title: "الأشقاء",
-            full_brothers_label: "الإخوة الكاملون",
-            full_sisters_label: "الأخوات الكاملات",
-            uterine_brothers_label: "الإخوة لأم واحدة",
-            uterine_sisters_label: "الأخوات لأم واحدة",
-
-            special_cases_title: "حالات خاصة",
-            pregnant_heir_label: "وريثة حامل؟ *",
-            minor_heirs_label: "ورثة قاصرين؟ (تحت 18 سنة) *",
-
-            yes: "نعم",
-            no: "لا",
-            step_number: "٢",
-            step2_title: "جرد وتقييم الممتلكات",
-            step2_subtitle: "سرد جميع الأصول والخصوم للمتوفى",
-
-            total_estate_value_label: "إجمالي قيمة التركة المقدرة (UGX) *",
-            total_estate_value_placeholder: "أدخل القيمة الإجمالية بالعملة UGX",
-            total_estate_value_note: "يجب أن تساوي مجموع جميع الممتلكات ناقص الخصوم",
-
-            liabilities_title: "الخصوم والديون",
-            outstanding_debts_label: "الديون المستحقة (UGX)",
-            funeral_expenses_label: "مصاريف الجنازة (UGX) *",
-            unpaid_zakat_label: "الزكاة غير المدفوعة (UGX)",
-            other_liabilities_label: "خصوم أخرى (UGX)",
-
-            properties_title: "تفاصيل الممتلكات",
-            properties_instruction: "سرد جميع الممتلكات المملوكة للمتوفى عند الوفاة",
-            add_property_btn: "إضافة ممتلك آخر",
-            remove_property_btn: "إزالة الممتلك",
-            property_number: "الممتلك",
-            property_type_label: "النوع *",
-            property_type_options: {
-                land: "أرض",
-                house: "منزل/شقة",
-                commercial: "مبنى تجاري",
-                agricultural: "أرض زراعية",
-                vehicle: "مركبة",
-                bank_account: "حساب بنكي",
-                investment: "استثمار",
-                jewelry: "مجوهرات/ذهب",
-                livestock: "ماشية",
-                other: "أخرى"
-            },
-            property_description_label: "الوصف *",
-            property_description_placeholder: "مثل: منزل من 3 غرف، تويوتا بريمو",
-            property_value_label: "القيمة (UGX) *",
-            property_value_placeholder: "مثل: 50000000",
-            property_location_label: "الموقع",
-            property_location_placeholder: "مثل: كمبالا، كولولو",
-            total_properties_label: "إجمالي قيمة الممتلكات:",
-            step1_title: "بيانات الشخص المتوفى",
-            step1_subtitle: "يرجى تقديم معلومات دقيقة عن الشخص المتوفى",
-            personal_info_header: "المعلومات الشخصية",
-            deceased_name_label: "الاسم الكامل للمتوفى *",
-            deceased_name_placeholder: "أدخل الاسم القانوني الكامل",
-            gender_label: "الجنس *",
-            select_gender_option: "اختر الجنس",
-            gender_male: "ذكر",
-            gender_female: "أنثى",
-            date_of_death_label: "تاريخ الوفاة *",
-            place_of_death_label: "مكان الوفاة *",
-            place_of_death_placeholder: "المدينة، المنطقة، الدولة",
-            cause_of_death_label: "سبب الوفاة",
-            cause_of_death_placeholder: "إذا كان معروفًا",
-            nin_label: "الرقم الوطني (NIN) *",
-            nin_placeholder: "رقم NIN مكون من 14 رقمًا",
-            marital_status_label: "الحالة الاجتماعية عند الوفاة *",
-            select_marital_status_option: "اختر الحالة",
-            status_single: "أعزب",
-            status_married: "متزوج",
-            status_divorced: "مطلق",
-            status_widowed: "أرمل",
-            occupation_label: "المهنة/الوظيفة",
-            occupation_placeholder: "المهنة أو العمل",
-            last_residence_label: "آخر عنوان إقامة *",
-            last_residence_placeholder: "العنوان الكامل للإقامة",
-            death_certificate_header: "شهادة الوفاة",
-            upload_certificate_text: "رفع شهادة الوفاة",
-            upload_certificate_note: "قم بتحميل صورة واضحة لشهادة الوفاة (JPG، PNG، الحد الأقصى 2 ميغابايت)",
-            applicant_info_header: "معلومات مقدم الطلب",
-            applicant_name_label: "اسم مقدم الطلب",
-            applicant_name_placeholder: "الاسم الكامل الخاص بك",
-            relationship_label: "العلاقة بالشخص المتوفى *",
-            select_relationship_option: "اختر العلاقة",
-            relationship_spouse: "زوج/زوجة",
-            relationship_child: "ابن/ابنة",
-            relationship_parent: "والد/والدة",
-            relationship_sibling: "أخ/أخت",
-            relationship_other_relative: "قريب آخر",
-            relationship_executor: "المنفذ",
-            applicant_nin_label: "رقم NIN لمقدم الطلب *",
-            applicant_nin_placeholder: "رقم NIN الخاص بك المكون من 14 رقمًا",
-            applicant_phone_label: "رقم الهاتف *",
-            applicant_phone_placeholder: "+256 XXX XXX XXX",
-            instructions_title: "تعليمات مهمة",
-            instructions_step1: "أكمل كل خطوة بالترتيب",
-            instructions_step2: "يجب تعبئة جميع الحقول المطلوبة (*)",
-            instructions_step3: "قم بتحميل مستندات واضحة بصيغة JPG/PNG",
-            instructions_step4: "يجب أن تكون القيم بالشفلنغ الأوغندي (UGX)",
-            support_text: "هل تحتاج إلى مساعدة؟",
-            support_link: "اتصل بالدعم",
-            completed_steps_text: "0 من 4 أقسام مكتملة"
-
-        },
-        sw: {
-            select_property_type_option: "-- Chagua Aina --",
-            prev_btn: "Iliyopita",
-            next_step_btn: "Hatua Ifuatayo",
-            submit_btn: "Tuma Maombi",
-            back_to_dashboard: "Rudi kwenye Dashibodi",
-            inheritance_title: "Urithi",
-            inheritance_subtitle: "Kamilisha sehemu zote 4 ili kuwasilisha dai la urithi kulingana na Sheria ya Sharia",
-            application_progress_label: "Maendeleo ya Ombi",
-            step4_title: "Uthibitisho wa Shariah",
-            step4_subtitle: "Uthibitisho rasmi na mamlaka ya kidini",
-            imam_name_label: "Jina la Imam *",
-            imam_name_placeholder: "Jina kamili la Imam anayethibitisha",
-            imam_reg_label: "Nambari ya Usajili wa Imam",
-            imam_reg_placeholder: "Nambari rasmi ya usajili",
-            mosque_name_label: "Jina la Msikiti *",
-            mosque_name_placeholder: "Jina la msikiti",
-            verification_date_label: "Tarehe ya Uthibitisho",
-            verification_date_placeholder: "",
-            verification_notes_label: "Maelezo ya Uthibitisho",
-            verification_notes_placeholder: "Maelezo au maoni ya ziada...",
-            declaration_label: "Tamko",
-            declaration_text: "Ninaeleza hapa kwamba taarifa zote zilizotolewa kwenye maombi haya ya urithi ni sahihi na zinaaminika kadiri ilivyojulikana kwangu. Ninaelewa kuwa taarifa zisizo sahihi zinaweza kusababisha matokeo ya kisheria kulingana na Sheria ya Shariah na sheria za Uganda.",
-            step_number: "3",
-            step3_title: "Taarifa za Warithi",
-            step3_subtitle: "Orodhesha warithi wote kulingana na sheria za urithi za Shariah",
-
-            heirs_spouse_title: "MKE/MUME",
-            spouse_name_label: "Jina la Mke/Mume (Kama linapatikana)",
-            spouse_name_placeholder: "Jina kamili la mke/mume",
-            spouse_nin_label: "NIN ya Mke/Mume",
-            spouse_nin_placeholder: "Nambari ya NIN yenye tarakimu 14",
-
-            heirs_children_title: "WATOTO",
-            sons_count_label: "Idadi ya Wavulana *",
-            daughters_count_label: "Idadi ya Wasichana *",
-
-            heirs_parents_title: "WAZAZI",
-            father_alive_label: "Baba Anaishi? *",
-            father_name_label: "Jina la Baba",
-            father_name_placeholder: "Ikiwa anaishi",
-            mother_alive_label: "Mama Anaishi? *",
-            mother_name_label: "Jina la Mama",
-            mother_name_placeholder: "Ikiwa anaishi",
-
-            heirs_siblings_title: "NDUGU",
-            full_brothers_label: "Ndugu wa Kijamii",
-            full_sisters_label: "Dada wa Kijamii",
-            uterine_brothers_label: "Ndugu wa Kike (Iliyo na mama mmoja)",
-            uterine_sisters_label: "Dada wa Kike (Iliyo na mama mmoja)",
-
-            special_cases_title: "Hali Maalum",
-            pregnant_heir_label: "Warithi Mjamzito? *",
-            minor_heirs_label: "Warithi Wadogo? (Chini ya 18) *",
-
-            yes: "Ndiyo",
-            no: "Hapana",
-            step_number: "2",
-            step2_title: "Orodhesha na Thamani ya Mali",
-            step2_subtitle: "Orodhesha mali na madeni yote ya marehemu",
-
-            total_estate_value_label: "Jumla ya Thamani ya Mali (UGX) *",
-            total_estate_value_placeholder: "Weka jumla ya thamani kwa UGX",
-            total_estate_value_note: "Hii inapaswa kuwa sawa na jumla ya mali yote pungufu madeni",
-
-            liabilities_title: "Madeni & Deni",
-            outstanding_debts_label: "Madeni Yanayolipika (UGX)",
-            funeral_expenses_label: "Gharama za Mazishi (UGX) *",
-            unpaid_zakat_label: "Zakat Isiyolipwa (UGX)",
-            other_liabilities_label: "Madeni Mengine (UGX)",
-
-            properties_title: "Maelezo ya Mali",
-            properties_instruction: "Orodhesha mali zote zilizomilikiwa na marehemu wakati wa kifo",
-            add_property_btn: "Ongeza Mali Nyingine",
-            remove_property_btn: "Ondoa Mali",
-            property_number: "Mali",
-            property_type_label: "Aina *",
-            property_type_options: {
-                land: "Ardhi",
-                house: "Nyumba/Apartment",
-                commercial: "Jengo la Kibiashara",
-                agricultural: "Shamba la Kilimo",
-                vehicle: "Gari",
-                bank_account: "Akaunti ya Benki",
-                investment: "Uwekezaji",
-                jewelry: "Vito/Zahabu",
-                livestock: "Mifugo",
-                other: "Nyingine"
-            },
-            property_description_label: "Maelezo *",
-            property_description_placeholder: "Mfano: nyumba ya vyumba 3, Toyota Premio",
-            property_value_label: "Thamani (UGX) *",
-            property_value_placeholder: "Mfano: 50000000",
-            property_location_label: "Eneo",
-            property_location_placeholder: "Mfano: Kampala, Kololo",
-            total_properties_label: "Jumla ya Thamani ya Mali:",
-            step1_title: "Maelezo ya Mafu",
-            step1_subtitle: "Tafadhali toa taarifa sahihi kuhusu mtu aliyefariki",
-            personal_info_header: "Taarifa Binafsi",
-            deceased_name_label: "Jina Kamili la Marehemu *",
-            deceased_name_placeholder: "Weka jina kamili la kisheria",
-            gender_label: "Jinsia *",
-            select_gender_option: "Chagua Jinsia",
-            gender_male: "Mwanaume",
-            gender_female: "Mwanamke",
-            date_of_death_label: "Tarehe ya Kifo *",
-            place_of_death_label: "Mahali pa Kifo *",
-            place_of_death_placeholder: "Jiji, Wilaya, Nchi",
-            cause_of_death_label: "Sababu ya Kifo",
-            cause_of_death_placeholder: "Kama inajulikana",
-            nin_label: "Namba ya Utambulisho (NIN) *",
-            nin_placeholder: "Nambari ya NIN yenye tarakimu 14",
-            marital_status_label: "Hali ya Kijamii Wakati wa Kifo *",
-            select_marital_status_option: "Chagua Hali",
-            status_single: "Bila Ndoa",
-            status_married: "Ameolewa/Ameolewa",
-            status_divorced: "Talak",
-            status_widowed: "Mjane/Mjane",
-            occupation_label: "Kazi/Mfumo wa Kitaaluma",
-            occupation_placeholder: "Kazi au taaluma",
-            last_residence_label: "Anwani ya Mwisho ya Makazi *",
-            last_residence_placeholder: "Anwani kamili ya makazi",
-            death_certificate_header: "Cheti cha Kifo",
-            upload_certificate_text: "Pakia Cheti cha Kifo",
-            upload_certificate_note: "Pakia picha wazi ya cheti cha kifo (JPG, PNG, ukubwa wa juu 2MB)",
-            applicant_info_header: "Taarifa za Mwombaji",
-            applicant_name_label: "Jina la Mwombaji",
-            applicant_name_placeholder: "Jina lako kamili",
-            relationship_label: "Uhusiano na Marehemu *",
-            select_relationship_option: "Chagua Uhusiano",
-            relationship_spouse: "Mke/Mume",
-            relationship_child: "Mtoto",
-            relationship_parent: "Mzazi",
-            relationship_sibling: "Ndugu",
-            relationship_other_relative: "Ndugu Mwingine",
-            relationship_executor: "Mtekelezaji",
-            applicant_nin_label: "NIN ya Mwombaji *",
-            applicant_nin_placeholder: "Nambari yako ya NIN yenye tarakimu 14",
-            applicant_phone_label: "Nambari ya Simu *",
-            applicant_phone_placeholder: "+256 XXX XXX XXX",
-            instructions_title: "Maelekezo Muhimu",
-            instructions_step1: "Kamilisha kila hatua kwa mpangilio",
-            instructions_step2: "Mashamba yote muhimu (*) lazima yajazwe",
-            instructions_step3: "Pakia nyaraka zilizo wazi kwa fomati ya JPG/PNG",
-            instructions_step4: "Thamani zinapaswa kuwa kwa Shilingi za Uganda (UGX)",
-            support_text: "Unahitaji msaada?",
-            support_link: "Wasiliana na Support",
-            completed_steps_text: "0 kati ya sehemu 4 zimekamilika"
-        }
-    };
-</script>
-
-
 <div style="display: flex; min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
     <!-- Left Side: Step Navigation -->
     <div
         style="flex: 0.4; background: #f8fafc; padding: 40px; overflow-y: auto; border-right: 1px solid #e2e8f0;">
         <div style="position: sticky; top: 0; background: transparent; padding-bottom: 20px; z-index: 10;">
-            <h1 data-i18n="inheritance_title"
+            <h1
                 style="color: #2C5C36; margin-bottom: 5px; font-size: 2rem; font-weight: 800; text-align:center;">
                 Inheritance
             </h1>
 
-            <p data-i18n="inheritance_subtitle"
+            <p
                 style="color: #4b5563; font-size: 14px; margin-bottom: 30px; line-height: 1.5;">
                 Complete all 4 sections to submit your inheritance claim according to Shariah law
             </p>
@@ -526,7 +20,7 @@
             <div
                 style="margin-bottom: 40px; background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: 1px solid #e5e7eb;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                    <span data-i18n="application_progress_label"
+                    <span
                         style="font-size: 14px; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
                         Application Progress
                     </span>
@@ -541,8 +35,7 @@
                     </div>
                 </div>
                 <p id="completedSteps"
-                    style="font-size: 13px; color: #9ca3af; margin-top: 10px; text-align: center; font-weight: 500;"
-                    data-i18n="completed_steps_text">
+                    style="font-size: 13px; color: #9ca3af; margin-top: 10px; text-align: center; font-weight: 500;">
                     0 of 4 sections completed
                 </p>
 
@@ -588,12 +81,10 @@
 
                         <!-- Step Info -->
                         <div style="flex: 1;">
-                            <div style="font-size: 15px; font-weight: 700; color: #374151; letter-spacing: -0.2px;"
-                                data-i18n="step{{ $i }}_number">
+                            <div style="font-size: 15px; font-weight: 700; color: #374151; letter-spacing: -0.2px;">
                                 Step {{ $i }}
                             </div>
-                            <div style="font-size: 13px; color: #9ca3af; margin-top: 4px; font-weight: 500;"
-                                data-i18n="step{{ $i }}_title">
+                            <div style="font-size: 13px; color: #9ca3af; margin-top: 4px; font-weight: 500;">
                                 {{ $stepTitles['en'][$i] }}
                             </div>
                         </div>
@@ -631,21 +122,17 @@
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                         </svg>
                     </div>
-                    <h4 style="color: #2C5C36; margin: 0; font-size: 15px; font-weight: 700;"
-                        data-i18n="instructions_title">
+                    <h4 style="color: #2C5C36; margin: 0; font-size: 15px; font-weight: 700;">
                         Important Instructions
                     </h4>
                 </div>
 
                 <!-- Instruction List -->
                 <ul style="color: #4b5563; font-size: 13px; padding-left: 24px; margin: 0; list-style-type: none;">
-                    <li style="margin-bottom: 8px; position: relative; padding-left: 8px;"
-                        data-i18n="instructions_step1">• Complete each step in order</li>
-                    <li style="margin-bottom: 8px; position: relative; padding-left: 8px;"
-                        data-i18n="instructions_step2">• All required fields (*) must be filled</li>
-                    <li style="margin-bottom: 8px; position: relative; padding-left: 8px;"
-                        data-i18n="instructions_step3">• Upload clear documents in JPG/PNG format</li>
-                    <li style="position: relative; padding-left: 8px;" data-i18n="instructions_step4">• Values should be
+                    <li style="margin-bottom: 8px; position: relative; padding-left: 8px;">• Complete each step in order</li>
+                    <li style="margin-bottom: 8px; position: relative; padding-left: 8px;">• All required fields (*) must be filled</li>
+                    <li style="margin-bottom: 8px; position: relative; padding-left: 8px;">• Upload clear documents in JPG/PNG format</li>
+                    <li style="position: relative; padding-left: 8px;">• Values should be
                         in Ugandan Shillings (UGX)</li>
                 </ul>
             </div>
@@ -655,9 +142,8 @@
             <div
                 style="margin-top: 25px; text-align: center; padding: 16px; background: rgba(30, 58, 138, 0.05); border-radius: 12px;">
                 <p style="font-size: 12px; color: #6b7280; margin: 0; font-weight: 500;">
-                    <span data-i18n="support_text">Need help?</span>
-                    <a href="#" style="color: #2C5C36; text-decoration: none; font-weight: 600;"
-                        data-i18n="support_link">Contact Support</a>
+                    <span>Need help?</span>
+                    <a href="#" style="color: #2C5C36; text-decoration: none; font-weight: 600;">Contact Support</a>
                 </p>
             </div>
 
@@ -671,8 +157,7 @@
             style="position: sticky; top: 0; background: #ffffff; padding-bottom: 20px; z-index: 10; border-bottom: 1px solid #e5e7eb; margin-bottom: 30px; backdrop-filter: blur(10px);">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <h2 id="currentStepTitle"
-                    style="color: #2C5C36; margin: 0; font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px;"
-                    data-i18n="step1_title">
+                    style="color: #2C5C36; margin: 0; font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px;">
                     Deceased Person Details
                 </h2>
                 <div id="stepCompletionStatus"
@@ -680,8 +165,7 @@
                     Step <span id="currentStepNumber" style="font-weight: 800;">1</span> of 4
                 </div>
             </div>
-            <p id="currentStepSubtitle" style="color: #6b7280; margin: 10px 0 0 0; font-size: 15px; font-weight: 500;"
-                data-i18n="step1_subtitle">
+            <p id="currentStepSubtitle" style="color: #6b7280; margin: 10px 0 0 0; font-size: 15px; font-weight: 500;">
                 Please provide accurate information about the deceased person
             </p>
         </div>
@@ -714,13 +198,10 @@
                     <!-- Header -->
                     <div
                         style="display: flex; align-items: center; gap: 20px; margin-bottom: 40px; position: relative; z-index: 1;">
-                        <div style="background: white; color: #2C5C36; width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; box-shadow: 0 8px 25px rgba(0,0,0,0.15);"
-                            data-i18n="step_number">1</div>
+                        <div style="background: white; color: #2C5C36; width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; box-shadow: 0 8px 25px rgba(0,0,0,0.15);">1</div>
                         <div>
-                            <h3 style="color: white; font-size: 1.8rem; font-weight: 800; margin: 0; letter-spacing: -0.5px;"
-                                data-i18n="step1_title">Deceased Person Details</h3>
-                            <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 15px; font-weight: 500;"
-                                data-i18n="step1_subtitle">Please provide accurate information about the deceased person
+                            <h3 style="color: white; font-size: 1.8rem; font-weight: 800; margin: 0; letter-spacing: -0.5px;">Deceased Person Details</h3>
+                            <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 15px; font-weight: 500;">Please provide accurate information about the deceased person
                             </p>
                         </div>
                     </div>
@@ -731,38 +212,36 @@
 
                         <!-- Personal Information Header -->
                         <div style="grid-column: 1 / -1;">
-                            <h4 style="color: white; font-size: 16px; font-weight: 700; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid rgba(255,255,255,0.1);"
-                                data-i18n="personal_info_header">Personal Information</h4>
+                            <h4 style="color: white; font-size: 16px; font-weight: 700; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid rgba(255,255,255,0.1);">Personal Information</h4>
                         </div>
 
                         <!-- Full Name -->
                         <div
                             style="display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                            <label data-i18n="deceased_name_label"
+                            <label
                                 style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 5px;">Full
                                 Name of Deceased *</label>
-                            <input type="text" name="deceased_name" placeholder=""
-                                data-i18n="deceased_name_placeholder" style="{{ $fieldStyle }}"
+                            <input type="text" name="deceased_name" placeholder="" style="{{ $fieldStyle }}"
                                 data-required="true">
                         </div>
 
                         <!-- Gender -->
                         <div
                             style="display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                            <label data-i18n="gender_label"
+                            <label
                                 style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 5px;">Gender
                                 *</label>
                             <select name="gender" style="{{ $selectStyle }}" data-required="true">
-                                <option value="" data-i18n="select_gender_option">Select Gender</option>
-                                <option value="male" data-i18n="gender_male">Male</option>
-                                <option value="female" data-i18n="gender_female">Female</option>
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
                             </select>
                         </div>
 
                         <!-- Date of Death -->
                         <div
                             style="display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                            <label data-i18n="date_of_death_label"
+                            <label
                                 style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 5px;">Date
                                 of Death *</label>
                             <input type="date" name="date_of_death" style="{{ $fieldStyle }}"
@@ -772,74 +251,70 @@
                         <!-- Place of Death -->
                         <div
                             style="display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                            <label data-i18n="place_of_death_label"
+                            <label
                                 style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 5px;">Place
                                 of Death *</label>
-                            <input type="text" name="place_of_death" placeholder=""
-                                data-i18n="place_of_death_placeholder" style="{{ $fieldStyle }}"
+                            <input type="text" name="place_of_death" placeholder="" style="{{ $fieldStyle }}"
                                 data-required="true">
                         </div>
 
                         <!-- Cause of Death -->
                         <div
                             style="display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                            <label data-i18n="cause_of_death_label"
+                            <label
                                 style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 5px;">Cause
                                 of Death</label>
-                            <input type="text" name="cause_of_death" placeholder=""
-                                data-i18n="cause_of_death_placeholder" style="{{ $fieldStyle }}"
+                            <input type="text" name="cause_of_death" placeholder="" style="{{ $fieldStyle }}"
                                 data-required="false">
                         </div>
 
                         <!-- National ID (NIN) -->
                         <div
                             style="display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                            <label data-i18n="nin_label"
+                            <label
                                 style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 5px;">National
                                 ID (NIN) *</label>
-                            <input type="text" name="deceased_nin" placeholder=""
-                                data-i18n="nin_placeholder" style="{{ $fieldStyle }}"
+                            <input type="text" name="deceased_nin" placeholder="" style="{{ $fieldStyle }}"
                                 data-required="true" maxlength="14">
                         </div>
 
                         <!-- Marital Status -->
                         <div
                             style="display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                            <label data-i18n="marital_status_label"
+                            <label
                                 style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 5px;">Marital
                                 Status at Death *</label>
                             <select name="marital_status" style="{{ $selectStyle }}" data-required="true">
-                                <option value="" data-i18n="select_marital_status_option">Select Status</option>
-                                <option value="single" data-i18n="status_single">Single</option>
-                                <option value="married" data-i18n="status_married">Married</option>
-                                <option value="divorced" data-i18n="status_divorced">Divorced</option>
-                                <option value="widowed" data-i18n="status_widowed">Widowed</option>
+                                <option value="">Select Status</option>
+                                <option value="single">Single</option>
+                                <option value="married">Married</option>
+                                <option value="divorced">Divorced</option>
+                                <option value="widowed">Widowed</option>
                             </select>
                         </div>
 
                         <!-- Occupation -->
                         <div
                             style="display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                            <label data-i18n="occupation_label"
+                            <label
                                 style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 5px;">Occupation/Profession</label>
-                            <input type="text" name="occupation" placeholder=""
-                                data-i18n="occupation_placeholder" style="{{ $fieldStyle }}"
+                            <input type="text" name="occupation" placeholder="" style="{{ $fieldStyle }}"
                                 data-required="false">
                         </div>
 
                         <!-- Last Residence -->
                         <div
                             style="display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px); grid-column: 1 / -1;">
-                            <label data-i18n="last_residence_label"
+                            <label
                                 style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 5px;">Last
                                 Residence Address *</label>
-                            <textarea name="last_residence" rows="2" placeholder="" data-i18n="last_residence_placeholder"
+                            <textarea name="last_residence" rows="2" placeholder=""
                                 style="{{ $fieldStyle }} min-height: 80px;" data-required="true"></textarea>
                         </div>
 
                         <!-- Death Certificate Upload -->
                         <div style="grid-column: 1 / -1; margin-top: 20px;">
-                            <h4 data-i18n="death_certificate_header"
+                            <h4
                                 style="color: white; font-size: 16px; font-weight: 700; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid rgba(255,255,255,0.1);">
                                 Death Certificate</h4>
                             <div
@@ -854,7 +329,7 @@
                                             <polyline points="7 10 12 15 17 10" />
                                             <line x1="12" y1="15" x2="12" y2="3" />
                                         </svg>
-                                        <p data-i18n="upload_certificate_text"
+                                        <p
                                             style="font-size: 14px; margin-top: 12px; font-weight: 600;">Upload Death
                                             Certificate</p>
                                     </div>
@@ -864,7 +339,7 @@
                                 <input type="file" id="deathCertificate" name="death_certificate"
                                     accept="image/*" style="display: none;" data-required="true"
                                     onchange="previewImage(this, 'deathCertificatePreview', 'deathCertificatePlaceholder')">
-                                <p data-i18n="upload_certificate_note"
+                                <p
                                     style="color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 15px;">Upload a
                                     clear image of the death certificate (JPG, PNG, max 2MB)</p>
                             </div>
@@ -872,7 +347,7 @@
 
                         <!-- Applicant Information Header -->
                         <div style="grid-column: 1 / -1; margin-top: 30px;">
-                            <h4 data-i18n="applicant_info_header"
+                            <h4
                                 style="color: white; font-size: 16px; font-weight: 700; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid rgba(255,255,255,0.1);">
                                 Applicant Information</h4>
                         </div>
@@ -880,52 +355,49 @@
                         <!-- Applicant Name -->
                         <div
                             style="display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                            <label data-i18n="applicant_name_label"
+                            <label
                                 style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 5px;">Applicant
                                 Name</label>
-                            <input type="text" name="applicant_name" placeholder=""
-                                data-i18n="applicant_name_placeholder" style="{{ $fieldStyle }}"
+                            <input type="text" name="applicant_name" placeholder="" style="{{ $fieldStyle }}"
                                 data-required="true">
                         </div>
 
                         <!-- Relationship -->
                         <div
                             style="display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                            <label data-i18n="relationship_label"
+                            <label
                                 style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 5px;">Relationship
                                 to Deceased *</label>
                             <select name="relationship" style="{{ $selectStyle }}" data-required="true">
-                                <option value="" data-i18n="select_relationship_option">Select Relationship
+                                <option value="">Select Relationship
                                 </option>
-                                <option value="spouse" data-i18n="relationship_spouse">Spouse</option>
-                                <option value="child" data-i18n="relationship_child">Child</option>
-                                <option value="parent" data-i18n="relationship_parent">Parent</option>
-                                <option value="sibling" data-i18n="relationship_sibling">Sibling</option>
-                                <option value="other_relative" data-i18n="relationship_other_relative">Other Relative
+                                <option value="spouse">Spouse</option>
+                                <option value="child">Child</option>
+                                <option value="parent">Parent</option>
+                                <option value="sibling">Sibling</option>
+                                <option value="other_relative">Other Relative
                                 </option>
-                                <option value="executor" data-i18n="relationship_executor">Executor</option>
+                                <option value="executor">Executor</option>
                             </select>
                         </div>
 
                         <!-- Applicant NIN -->
                         <div
                             style="display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                            <label data-i18n="applicant_nin_label"
+                            <label
                                 style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 5px;">Applicant
                                 NIN *</label>
-                            <input type="text" name="applicant_nin" placeholder=""
-                                data-i18n="applicant_nin_placeholder" style="{{ $fieldStyle }}"
+                            <input type="text" name="applicant_nin" placeholder="" style="{{ $fieldStyle }}"
                                 data-required="true" maxlength="14">
                         </div>
 
                         <!-- Telephone -->
                         <div
                             style="display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                            <label data-i18n="applicant_phone_label"
+                            <label
                                 style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 5px;">Telephone
                                 Number *</label>
-                            <input type="tel" name="applicant_phone" placeholder=""
-                                data-i18n="applicant_phone_placeholder" style="{{ $fieldStyle }}"
+                            <input type="tel" name="applicant_phone" placeholder="" style="{{ $fieldStyle }}"
                                 data-required="true">
                         </div>
 
@@ -945,15 +417,12 @@
                     <!-- Header -->
                     <div
                         style="display: flex; align-items: center; gap: 20px; margin-bottom: 40px; position: relative; z-index: 1;">
-                        <div style="background: white; color: #2C5C36; width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; box-shadow: 0 8px 25px rgba(0,0,0,0.15);"
-                            data-i18n="step_number">2
+                        <div style="background: white; color: #2C5C36; width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; box-shadow: 0 8px 25px rgba(0,0,0,0.15);">2
                         </div>
                         <div>
-                            <h3 style="color: white; font-size: 1.8rem; font-weight: 800; margin: 0; letter-spacing: -0.5px;"
-                                data-i18n="step2_title">Estate Inventory & Valuation
+                            <h3 style="color: white; font-size: 1.8rem; font-weight: 800; margin: 0; letter-spacing: -0.5px;">Estate Inventory & Valuation
                             </h3>
-                            <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 15px; font-weight: 500;"
-                                data-i18n="step2_subtitle">List all assets and liabilities of the deceased
+                            <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 15px; font-weight: 500;">List all assets and liabilities of the deceased
                             </p>
                         </div>
                     </div>
@@ -961,15 +430,12 @@
                     <!-- Total Estimated Value -->
                     <div
                         style="background: rgba(255,255,255,0.1); padding: 30px; border-radius: 16px; margin-bottom: 40px; border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(10px);">
-                        <h4 style="color: white; font-size: 18px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 12px;"
-                            data-i18n="total_estate_value_label">Total Estimated Estate Value (UGX) *
+                        <h4 style="color: white; font-size: 18px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 12px;">Total Estimated Estate Value (UGX) *
                         </h4>
                         <input type="number" name="total_estate_value" placeholder=""
-                            data-i18n="total_estate_value_placeholder"
                             style="width: 100%; padding: 18px 24px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.95); color: #111827; font-size: 20px; font-weight: 700; text-align: center; outline: none;"
                             data-required="true">
-                        <p style="color: rgba(255,255,255,0.7); font-size: 13px; text-align: center; margin-top: 12px;"
-                            data-i18n="total_estate_value_note">This should equal the sum of all properties minus
+                        <p style="color: rgba(255,255,255,0.7); font-size: 13px; text-align: center; margin-top: 12px;">This should equal the sum of all properties minus
                             liabilities
                         </p>
                     </div>
@@ -978,8 +444,7 @@
                     <!-- Liabilities & Debts Section -->
                     <div
                         style="background: rgba(255,255,255,0.08); padding: 30px; border-radius: 16px; margin-bottom: 40px; border: 1px solid rgba(255,255,255,0.1);">
-                        <h4 style="color: white; font-size: 18px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 12px;"
-                            data-i18n="liabilities_title">Liabilities & Debts
+                        <h4 style="color: white; font-size: 18px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 12px;">Liabilities & Debts
                         </h4>
 
                         <div
@@ -987,7 +452,7 @@
                             <!-- Outstanding Debts -->
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); width: 100%; box-sizing: border-box;">
-                                <label data-i18n="outstanding_debts_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Outstanding
                                     Debts (UGX)</label>
                                 <input type="number" name="outstanding_debts" placeholder="0"
@@ -998,7 +463,7 @@
                             <!-- Funeral Expenses -->
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); width: 100%; box-sizing: border-box;">
-                                <label data-i18n="funeral_expenses_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Funeral
                                     Expenses (UGX) *</label>
                                 <input type="number" name="funeral_expenses" placeholder="0"
@@ -1009,7 +474,7 @@
                             <!-- Unpaid Zakat -->
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); width: 100%; box-sizing: border-box;">
-                                <label data-i18n="unpaid_zakat_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Unpaid
                                     Zakat (UGX)</label>
                                 <input type="number" name="unpaid_zakat" placeholder="0"
@@ -1020,7 +485,7 @@
                             <!-- Other Liabilities -->
                             <div
                                 style="display: flex; flex-direction column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); width: 100%; box-sizing: border-box;">
-                                <label data-i18n="other_liabilities_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Other
                                     Liabilities (UGX)</label>
                                 <input type="number" name="other_liabilities" placeholder="0"
@@ -1035,20 +500,17 @@
                         style="background: rgba(255,255,255,0.08); padding: 30px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);">
                         <div
                             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-                            <h4 style="color: white; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 12px; margin: 0;"
-                                data-i18n="properties_title">Property Details
+                            <h4 style="color: white; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 12px; margin: 0;">Property Details
                             </h4>
                            <button type="button" id="addPropertyBtn" onclick="addProperty()"
-    style="background: rgba(255,255,255,0.15); color: white; border: 2px solid rgba(255,255,255,0.3); padding: 12px 24px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; transition: all 0.3s;"
-    data-i18n="add_property_btn">
+    style="background: rgba(255,255,255,0.15); color: white; border: 2px solid rgba(255,255,255,0.3); padding: 12px 24px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; transition: all 0.3s;">
     <i class="bx bx-plus fs-5"></i>
     Add Another Property
 </button>
 
                         </div>
 
-                        <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 25px;"
-                            data-i18n="properties_instruction">
+                        <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 25px;">
                             List all properties owned by the deceased at the time of death
                         </p>
 
@@ -1059,12 +521,10 @@
                                 style="background: rgba(255,255,255,0.05); padding: 25px; border-radius: 14px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1); position: relative;">
                                 <div
                                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                                    <h5 style="color: white; font-size: 16px; font-weight: 700; margin: 0;"
-                                        data-i18n="property_number">Property 1
+                                    <h5 style="color: white; font-size: 16px; font-weight: 700; margin: 0;">Property 1
                                     </h5>
                                     <button type="button" class="remove-property-btn" onclick="removeProperty(this)"
-                                        style="background: rgba(239, 68, 68, 0.2); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.3); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all 0.3s;"
-                                        data-i18n="remove_property_btn">×
+                                        style="background: rgba(239, 68, 68, 0.2); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.3); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all 0.3s;">×
                                     </button>
                                 </div>
 
@@ -1072,68 +532,63 @@
                                     style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
                                     <!-- Property Type -->
                                     <div style="display: flex; flex-direction: column;">
-                                        <label data-i18n="property_type_label"
+                                        <label
                                             style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">
                                             Type *
                                         </label>
                                         <select name="property_type[]" class="property-type"
                                             style="{{ $selectStyle }}" data-required="true">
-                                            <option value="" data-i18n="select_property_type_option">-- Select Type --
+                                            <option value="">-- Select Type --
                                             </option>
-                                            <option value="land" data-i18n="property_type_options.land">Land
+                                            <option value="land">Land
                                             </option>
-                                            <option value="house" data-i18n="property_type_options.house">
+                                            <option value="house">
                                                 House/Apartment</option>
-                                            <option value="commercial" data-i18n="property_type_options.commercial">
+                                            <option value="commercial">
                                                 Commercial Building</option>
-                                            <option value="agricultural"
-                                                data-i18n="property_type_options.agricultural">Agricultural Land
+                                            <option value="agricultural">Agricultural Land
                                             </option>
-                                            <option value="vehicle" data-i18n="property_type_options.vehicle">Vehicle
+                                            <option value="vehicle">Vehicle
                                             </option>
-                                            <option value="bank_account"
-                                                data-i18n="property_type_options.bank_account">Bank Account</option>
-                                            <option value="investment" data-i18n="property_type_options.investment">
+                                            <option value="bank_account">Bank Account</option>
+                                            <option value="investment">
                                                 Investment</option>
-                                            <option value="jewelry" data-i18n="property_type_options.jewelry">
+                                            <option value="jewelry">
                                                 Jewelry/Gold</option>
-                                            <option value="livestock" data-i18n="property_type_options.livestock">
+                                            <option value="livestock">
                                                 Livestock</option>
-                                            <option value="other" data-i18n="property_type_options.other">Other
+                                            <option value="other">Other
                                             </option>
                                         </select>
                                     </div>
 
                                     <!-- Description -->
                                     <div style="display: flex; flex-direction: column;">
-                                        <label data-i18n="property_description_label"
+                                        <label
                                             style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">
                                             Description *
                                         </label>
                                         <input type="text" name="property_description[]" placeholder=""
-                                            data-i18n="property_description_placeholder"
                                             style="{{ $fieldStyle }}" data-required="true">
                                     </div>
 
                                     <!-- Value -->
                                     <div style="display: flex; flex-direction: column;">
-                                        <label data-i18n="property_value_label"
+                                        <label
                                             style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">
                                             Value (UGX) *
                                         </label>
                                         <input type="number" name="property_value[]" placeholder=""
-                                            data-i18n="property_value_placeholder"
                                             style="{{ $fieldStyle }}" data-required="true">
                                     </div>
 
                                     <!-- Location -->
                                     <div style="display: flex; flex-direction: column;">
-                                        <label data-i18n="property_location_label"
+                                        <label
                                             style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">
                                             Location
                                         </label>
                                         <input type="text" name="property_location[]" placeholder=""
-                                            data-i18n="property_location_placeholder"
                                             style="{{ $fieldStyle }}" data-required="false">
                                     </div>
                                 </div>
@@ -1144,7 +599,7 @@
                         <div
                             style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 12px; margin-top: 30px; border: 1px solid rgba(255,255,255,0.15);">
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span data-i18n="total_properties_label"
+                                <span
                                     style="color: white; font-size: 16px; font-weight: 600;">Total Properties
                                     Value:</span>
                                 <span id="totalPropertiesValue"
@@ -1169,16 +624,15 @@
                     <!-- Header -->
                     <div
                         style="display: flex; align-items: center; gap: 20px; margin-bottom: 40px; position: relative; z-index: 1;">
-                        <div style="background: white; color: #2C5C36; width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; box-shadow: 0 8px 25px rgba(0,0,0,0.15);"
-                            data-i18n="step_number">
+                        <div style="background: white; color: #2C5C36; width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; box-shadow: 0 8px 25px rgba(0,0,0,0.15);">
                             3
                         </div>
                         <div>
-                            <h3 data-i18n="step3_title"
+                            <h3
                                 style="color: white; font-size: 1.8rem; font-weight: 800; margin: 0; letter-spacing: -0.5px;">
                                 Heirs Information
                             </h3>
-                            <p data-i18n="step3_subtitle"
+                            <p
                                 style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 15px; font-weight: 500;">
                                 List all heirs according to Shariah inheritance rules
                             </p>
@@ -1195,30 +649,28 @@
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                 <circle cx="12" cy="7" r="4"></circle>
                             </svg>
-                            <span data-i18n="heirs_spouse_title">SPOUSE</span>
+                            <span>SPOUSE</span>
                         </h4>
 
                         <div
                             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="spouse_name_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">
                                     Spouse Name (If applicable)
                                 </label>
-                                <input type="text" name="spouse_name"
-                                    data-i18n-placeholder="spouse_name_placeholder" style="{{ $fieldStyle }}"
+                                <input type="text" name="spouse_name" style="{{ $fieldStyle }}"
                                     data-required="false">
                             </div>
 
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="spouse_nin_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">
                                     Spouse NIN
                                 </label>
-                                <input type="text" name="spouse_nin"
-                                    data-i18n-placeholder="spouse_nin_placeholder" style="{{ $fieldStyle }}"
+                                <input type="text" name="spouse_nin" style="{{ $fieldStyle }}"
                                     data-required="false" maxlength="14">
                             </div>
                         </div>
@@ -1227,7 +679,7 @@
                     <!-- CHILDREN Section -->
                     <div
                         style="background: rgba(255,255,255,0.08); padding: 30px; border-radius: 16px; margin-bottom: 40px; border: 1px solid rgba(255,255,255,0.1);">
-                        <h4 data-i18n="heirs_children_title"
+                        <h4
                             style="color: white; font-size: 18px; font-weight: 700; margin-bottom: 25px;">
                             CHILDREN
                         </h4>
@@ -1236,7 +688,7 @@
                             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="sons_count_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">
                                     Number of Sons *
                                 </label>
@@ -1246,7 +698,7 @@
 
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="daughters_count_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">
                                     Number of Daughters *
                                 </label>
@@ -1259,17 +711,17 @@
                     <!-- PARENTS Section -->
                     <div
                         style="background: rgba(255,255,255,0.08); padding: 30px; border-radius: 16px; margin-bottom: 40px; border: 1px solid rgba(255,255,255,0.1);">
-                        <h4 data-i18n="heirs_parents_title"
+                        <h4
                             style="color: white; font-size: 18px; font-weight: 700; margin-bottom: 25px;">PARENTS</h4>
 
                         <div
                             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 20px;">
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="father_alive_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Father
                                     Alive? *</label>
-                                <select name="father_alive" data-i18n-options="yes,no" style="{{ $selectStyle }}"
+                                <select name="father_alive" style="{{ $selectStyle }}"
                                     data-required="true">
                                     <option value="">Select</option>
                                     <option value="yes">Yes</option>
@@ -1279,11 +731,10 @@
 
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="father_name_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Father's
                                     Name</label>
-                                <input type="text" name="father_name"
-                                    data-i18n-placeholder="father_name_placeholder" style="{{ $fieldStyle }}"
+                                <input type="text" name="father_name" style="{{ $fieldStyle }}"
                                     data-required="false">
                             </div>
                         </div>
@@ -1292,10 +743,10 @@
                             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="mother_alive_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Mother
                                     Alive? *</label>
-                                <select name="mother_alive" data-i18n-options="yes,no" style="{{ $selectStyle }}"
+                                <select name="mother_alive" style="{{ $selectStyle }}"
                                     data-required="true">
                                     <option value="">Select</option>
                                     <option value="yes">Yes</option>
@@ -1305,11 +756,10 @@
 
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="mother_name_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Mother's
                                     Name</label>
-                                <input type="text" name="mother_name"
-                                    data-i18n-placeholder="mother_name_placeholder" style="{{ $fieldStyle }}"
+                                <input type="text" name="mother_name" style="{{ $fieldStyle }}"
                                     data-required="false">
                             </div>
                         </div>
@@ -1318,14 +768,14 @@
                     <!-- SIBLINGS Section -->
                     <div
                         style="background: rgba(255,255,255,0.08); padding: 30px; border-radius: 16px; margin-bottom: 40px; border: 1px solid rgba(255,255,255,0.1);">
-                        <h4 data-i18n="heirs_siblings_title"
+                        <h4
                             style="color: white; font-size: 18px; font-weight: 700; margin-bottom: 25px;">SIBLINGS</h4>
 
                         <div
                             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="full_brothers_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Full
                                     Brothers</label>
                                 <input type="number" name="full_brothers" min="0" value="0"
@@ -1334,7 +784,7 @@
 
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="full_sisters_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Full
                                     Sisters</label>
                                 <input type="number" name="full_sisters" min="0" value="0"
@@ -1343,7 +793,7 @@
 
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="uterine_brothers_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Uterine
                                     Brothers (Same mother)</label>
                                 <input type="number" name="uterine_brothers" min="0" value="0"
@@ -1352,7 +802,7 @@
 
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="uterine_sisters_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Uterine
                                     Sisters (Same mother)</label>
                                 <input type="number" name="uterine_sisters" min="0" value="0"
@@ -1364,7 +814,7 @@
                     <!-- SPECIAL CASES Section -->
                     <div
                         style="background: rgba(255,255,255,0.08); padding: 30px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);">
-                        <h4 data-i18n="special_cases_title"
+                        <h4
                             style="color: white; font-size: 18px; font-weight: 700; margin-bottom: 25px;">SPECIAL CASES
                         </h4>
 
@@ -1372,10 +822,10 @@
                             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="pregnant_heir_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Pregnant
                                     Heir? *</label>
-                                <select name="pregnant_heir" data-i18n-options="yes,no" style="{{ $selectStyle }}"
+                                <select name="pregnant_heir" style="{{ $selectStyle }}"
                                     data-required="true">
                                     <option value="">Select</option>
                                     <option value="yes">Yes</option>
@@ -1385,10 +835,10 @@
 
                             <div
                                 style="display: flex; flex-direction: column; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-                                <label data-i18n="minor_heirs_label"
+                                <label
                                     style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Minor
                                     Heirs? (Under 18) *</label>
-                                <select name="minor_heirs" data-i18n-options="yes,no" style="{{ $selectStyle }}"
+                                <select name="minor_heirs" style="{{ $selectStyle }}"
                                     data-required="true">
                                     <option value="">Select</option>
                                     <option value="yes">Yes</option>
@@ -1408,14 +858,14 @@
 
                     <!-- Header -->
                     <div class="verification-header">
-                        <div class="step-number" data-i18n="step_number">
+                        <div class="step-number">
                             4
                         </div>
                         <div class="header-content">
-                            <h3 data-i18n="step4_title" class="step-title">
+                            <h3 class="step-title">
                                 Shariah Verification
                             </h3>
-                            <p data-i18n="step4_subtitle" class="step-subtitle">
+                            <p class="step-subtitle">
                                 Official verification by religious authority
                             </p>
                         </div>
@@ -1426,49 +876,46 @@
                         <div class="form-grid">
                             <!-- Imam Name -->
                             <div class="form-field">
-                                <label data-i18n="imam_name_label" class="field-label">
+                                <label class="field-label">
                                     Imam Name *
                                 </label>
-                                <input type="text" name="imam_name" data-i18n-placeholder="imam_name_placeholder"
+                                <input type="text" name="imam_name"
                                     class="form-input" data-required="true">
                             </div>
 
                             <!-- Imam Registration Number -->
                             <div class="form-field">
-                                <label data-i18n="imam_reg_label" class="field-label">
+                                <label class="field-label">
                                     Imam Registration Number
                                 </label>
-                                <input type="text" name="imam_reg_number"
-                                    data-i18n-placeholder="imam_reg_placeholder" class="form-input"
+                                <input type="text" name="imam_reg_number" class="form-input"
                                     data-required="false">
                             </div>
 
                             <!-- Mosque Name -->
                             <div class="form-field">
-                                <label data-i18n="mosque_name_label" class="field-label">
+                                <label class="field-label">
                                     Mosque Name *
                                 </label>
-                                <input type="text" name="mosque_name"
-                                    data-i18n-placeholder="mosque_name_placeholder" class="form-input"
+                                <input type="text" name="mosque_name" class="form-input"
                                     data-required="true">
                             </div>
 
                             <!-- Verification Date -->
                             <div class="form-field">
-                                <label data-i18n="verification_date_label" class="field-label">
+                                <label class="field-label">
                                     Verification Date
                                 </label>
-                                <input type="date" name="verification_date"
-                                    data-i18n-placeholder="verification_date_placeholder" class="form-input"
+                                <input type="date" name="verification_date" class="form-input"
                                     data-required="false">
                             </div>
 
                             <!-- Verification Notes -->
                             <div class="form-field full-width">
-                                <label data-i18n="verification_notes_label" class="field-label">
+                                <label class="field-label">
                                     Verification Notes
                                 </label>
-                                <textarea name="verification_notes" rows="4" data-i18n-placeholder="verification_notes_placeholder"
+                                <textarea name="verification_notes" rows="4"
                                     class="form-textarea" data-required="false"></textarea>
                             </div>
                         </div>
@@ -1479,10 +926,10 @@
                                 <input type="checkbox" id="declaration" name="declaration"
                                     class="declaration-checkbox" data-required="true">
                                 <div class="declaration-text">
-                                    <label for="declaration" data-i18n="declaration_label" class="declaration-label">
+                                    <label for="declaration" class="declaration-label">
                                         Declaration
                                     </label>
-                                    <p data-i18n="declaration_text" class="declaration-description">
+                                    <p class="declaration-description">
                                         I hereby declare that all information provided in this inheritance application
                                         is true and accurate to the best of my knowledge, and the marriage has been
                                         verified according to Islamic Shariah principles by the authorized Imam.
@@ -2885,46 +2332,40 @@
             </div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
                 <div style="display: flex; flex-direction: column;">
-                    <label data-i18n="property_type_label" style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Type *</label>
+                    <label style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Type *</label>
                     <select name="property_type[]" class="property-type" style="${document.querySelector('.property-type').style.cssText}" data-required="true">
-                        <option value="" data-i18n="select_property_type_option">-- Select Type --</option>
-                        <option value="land" data-i18n="property_type_options.land">Land</option>
-                        <option value="house" data-i18n="property_type_options.house">House/Apartment</option>
-                        <option value="commercial" data-i18n="property_type_options.commercial">Commercial Building</option>
-                        <option value="agricultural" data-i18n="property_type_options.agricultural">Agricultural Land</option>
-                        <option value="vehicle" data-i18n="property_type_options.vehicle">Vehicle</option>
-                        <option value="bank_account" data-i18n="property_type_options.bank_account">Bank Account</option>
-                        <option value="investment" data-i18n="property_type_options.investment">Investment</option>
-                        <option value="jewelry" data-i18n="property_type_options.jewelry">Jewelry/Gold</option>
-                        <option value="livestock" data-i18n="property_type_options.livestock">Livestock</option>
-                        <option value="other" data-i18n="property_type_options.other">Other</option>
+                        <option value="">-- Select Type --</option>
+                        <option value="land">Land</option>
+                        <option value="house">House/Apartment</option>
+                        <option value="commercial">Commercial Building</option>
+                        <option value="agricultural">Agricultural Land</option>
+                        <option value="vehicle">Vehicle</option>
+                        <option value="bank_account">Bank Account</option>
+                        <option value="investment">Investment</option>
+                        <option value="jewelry">Jewelry/Gold</option>
+                        <option value="livestock">Livestock</option>
+                        <option value="other">Other</option>
                     </select>
                 </div>
                 <div style="display: flex; flex-direction: column;">
-                    <label data-i18n="property_description_label" style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Description *</label>
-                    <input type="text" name="property_description[]" placeholder="e.g., 3-bedroom house, Toyota Premio" data-i18n="property_description_placeholder"
+                    <label style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Description *</label>
+                    <input type="text" name="property_description[]" placeholder="e.g., 3-bedroom house, Toyota Premio"
                            style="${document.querySelector('input[name="property_description[]"]').style.cssText}" data-required="true">
                 </div>
                 <div style="display: flex; flex-direction: column;">
-                    <label data-i18n="property_value_label" style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Value (UGX) *</label>
-                    <input type="number" name="property_value[]" placeholder="e.g., 50000000" data-i18n="property_value_placeholder"
+                    <label style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Value (UGX) *</label>
+                    <input type="number" name="property_value[]" placeholder="e.g., 50000000"
                            style="${document.querySelector('input[name="property_value[]"]').style.cssText}" data-required="true" class="property-value">
                 </div>
                 <div style="display: flex; flex-direction: column;">
-                    <label data-i18n="property_location_label" style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Location</label>
-                    <input type="text" name="property_location[]" placeholder="e.g., Kampala, Kololo" data-i18n="property_location_placeholder"
+                    <label style="font-size: 13px; color: rgba(255,255,255,0.95); font-weight: 600; margin-bottom: 8px;">Location</label>
+                    <input type="text" name="property_location[]" placeholder="e.g., Kampala, Kololo"
                            style="${document.querySelector('input[name="property_location[]"]').style.cssText}" data-required="false">
                 </div>
             </div>
         `;
 
         propertiesContainer.appendChild(newProperty);
-
-        // Re-apply the current language to the row we just inserted
-        // (data-i18n elements added after page load aren't translated automatically)
-        if (typeof changeLanguage === 'function' && typeof currentLanguage !== 'undefined') {
-            changeLanguage(currentLanguage);
-        }
 
         // Add event listener to new property value field
         newProperty.querySelector('.property-value').addEventListener('input', updatePropertyTotal);

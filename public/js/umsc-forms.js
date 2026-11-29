@@ -51,14 +51,6 @@
             var list = first && first.parentElement;
             if (list) list.classList.add('uf-steps');
 
-            // Some forms nest the instructions inside the same wrapper as the title, others
-            // place them beside the step list; either way they share a parent with the list.
-            var instr = $('[data-i18n="instructions_title"]', rail);
-            if (instr && list) {
-                var ib = childOf(list.parentElement, instr);
-                if (ib && ib !== list && !ib.contains(list)) ib.classList.add('uf-note');
-            }
-
             var title = $('#currentStepTitle', pane);
             if (title) {
                 var head = childOf(pane, title);
@@ -99,17 +91,6 @@
             d.classList.add('uf-field');
         }
     });
-
-    // Step titles in the list are filled by each form's translation pass; if that has not
-    // happened yet, fill them from the form's own dictionary so the list is never blank.
-    try {
-        if (typeof translations !== 'undefined') {
-            var L = translations[lang()] || translations.en || {};
-            $$('.step-indicator [data-i18n]').forEach(function (el) {
-                if (!el.textContent.trim() && L[el.getAttribute('data-i18n')]) el.textContent = L[el.getAttribute('data-i18n')];
-            });
-        }
-    } catch (e) { /* the form's own script owns translations */ }
 
     var steps = $$('.form-step');
     var indicators = $$('.step-indicator');

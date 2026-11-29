@@ -3,8 +3,8 @@
     Helper/DB: a 500 or 503 must still render when the database or session is down.
 --}}
 @php
-    $locale = in_array(app()->getLocale(), ['en', 'sw', 'ar'], true) ? app()->getLocale() : 'en';
-    $dir = $locale === 'ar' ? 'rtl' : 'ltr';
+    $locale = array_key_exists(app()->getLocale(), config('languages.supported', [])) && in_array(app()->getLocale(), ['en', 'sw', 'ar'], true) ? app()->getLocale() : 'en';
+    $dir = config('languages.supported.' . $locale . '.dir', 'ltr');
 
     $staff = false;
     try { $staff = (bool) session('LoggedAdmin'); } catch (\Throwable $e) { /* session store may be what failed */ }
