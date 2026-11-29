@@ -237,7 +237,21 @@
         }
     }
 
-    function init() { initLogout(); initNotifications(); initPalette(); }
+    /* 5. Refresh button (phones/tablets): spin the icon, then reload the page */
+    function initReload() {
+        var btn = document.getElementById('topbar-reload');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+            if (btn.classList.contains('is-spinning')) return;
+            btn.classList.add('is-spinning');
+            // short pause so the animation is seen before the page goes away
+            setTimeout(function () { window.location.reload(); }, 600);
+        });
+        // coming back via the back/forward cache: stop any frozen spin
+        window.addEventListener('pageshow', function () { btn.classList.remove('is-spinning'); });
+    }
+
+    function init() { initLogout(); initNotifications(); initPalette(); initReload(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
     window.UMSCShell = { t: t };

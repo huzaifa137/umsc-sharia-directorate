@@ -211,7 +211,14 @@ div.ui-field, section.ui-field, p.ui-field { display: flex; flex-direction: colu
     .ui-stat:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
 @media (max-width: 479.98px) {
-    .ui-stat { padding: 1rem; }
+    /* one elongated row per stat: label (and note) on the left, value on the right */
+    .ui-stats { grid-template-columns: minmax(0, 1fr); }
+    .ui-stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 2px; padding: .8rem 1rem; }
+    .ui-stat + .ui-stat, .ui-stat:nth-child(odd) { border-inline-start: 0; }
+    .ui-stat + .ui-stat { border-top: 1px solid var(--line); }
+    .ui-stat__label { grid-column: 1; }
+    .ui-stat__value { grid-column: 2; grid-row: 1 / span 2; text-align: end; overflow-wrap: anywhere; }
+    .ui-stat__note { grid-column: 1; }
     .ui-stat__value { font-size: 1.6rem; }
     .ui-page-actions { width: 100%; }
     .ui-page-actions .ui-btn { flex: 1 1 auto; justify-content: center; }

@@ -129,6 +129,18 @@
     .ud .ud-hero .ud-focus .ud-ring b { font-size: 9px; }
 }
 
+/* very small phones: three tiny columns with nowrap labels spill into each other,
+   so stack them as elongated rows: number on the left, label beside it */
+@media (max-width: 575px) {
+    .ud .ud-hero .ud-focus { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .ud .ud-hero .ud-focus > div { flex-direction: row; justify-content: flex-start; align-items: center; gap: 14px; padding: 10px 16px; text-align: start; }
+    .ud .ud-hero .ud-focus > div + div { border-inline-start: 1px solid rgba(255, 255, 255, .20); }
+    .ud .ud-hero .ud-focus .fv { font-size: 22px; min-width: 2ch; }
+    .ud .ud-hero .ud-focus .fl { font-size: 11px; letter-spacing: .06em; white-space: normal; }
+    .ud .ud-hero .ud-focus .ud-ring { width: 34px; height: 34px; }
+    .ud .ud-hero .ud-focus .ud-ring b { font-size: 10px; }
+}
+
 /* ---------- print ---------- */
 @media print {
     .ud-hero__photo, .ud-hero__shade { display: none !important; }

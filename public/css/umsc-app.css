@@ -158,6 +158,12 @@ html.layout-menu-collapsed:not(.layout-menu-hover) .s-brand { justify-content: c
 .s-actions { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
 .s-iconbtn { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; border: 1px solid transparent; border-radius: var(--r); background: transparent; color: var(--green-900); font-size: 1.35rem; cursor: pointer; transition: background .15s, border-color .15s; }
 .s-iconbtn:hover { background: var(--paper); border-color: var(--line); color: var(--green-800); }
+/* Refresh button: dotted circle that spins while the page reloads */
+.s-reload svg { display: block; transform-origin: 50% 50%; transition: transform .2s ease; }
+.s-reload:active svg { transform: scale(.88); }
+.s-reload.is-spinning { pointer-events: none; }
+.s-reload.is-spinning svg { animation: s-reload-spin .8s linear infinite; }
+@keyframes s-reload-spin { to { transform: rotate(360deg); } }
 .s-dot { position: absolute; top: 4px; inset-inline-end: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #b3261e; color: #fff; font: 700 .66rem/18px var(--sans); text-align: center; border: 2px solid #fff; box-sizing: content-box; }
 .s-dot.d-none { display: none !important; }
 

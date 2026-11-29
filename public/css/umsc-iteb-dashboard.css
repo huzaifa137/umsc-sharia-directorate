@@ -346,6 +346,14 @@ a.ud-metric:hover { background: #fff; transform: translateY(-3px); box-shadow: v
 .ud-export__menu a i { font-size: 16px; color: var(--g700); }
 
 @media (max-width: 1199px) { .ud-mast { grid-template-columns: 1fr; padding: 28px 26px; } .ud-mast::after { inset-inline: 26px; } }
-@media (max-width: 575px) { .ud-focus .fv { font-size: 26px; } .ud-svcs .ud-svc { flex-basis: 250px; } .ud-eyebrow { letter-spacing: .1em; font-size: 10.5px; } }
+@media (max-width: 575px) {
+    /* elongated rows instead of three cramped columns */
+    .ud-focus { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .ud-focus > div { display: flex; align-items: center; gap: 14px; padding: 12px 16px; text-align: start; }
+    .ud-focus .fv { font-size: 24px; min-width: 2ch; }
+    .ud-focus .fl { margin: 0; font-size: 11px; }
+    .ud-focus .ud-ring { flex: none; margin: 0; }
+}
+@media (max-width: 575px) { .ud-focus .fv { font-size: 24px; } .ud-svcs .ud-svc { flex-basis: 250px; } .ud-eyebrow { letter-spacing: .1em; font-size: 10.5px; } }
 @media print { .ud-mast::before, .ud-mast::after { display: none; } .ud-mast { background: #fff !important; color: #000; box-shadow: none; border: 1px solid #ccc; } .ud-title, .ud-focus .fv { color: #000 !important; } .ud-svcs { overflow: visible; flex-wrap: wrap; } .ud-export--page { display: none; } }
 @media print { .ud-date, .ud-date b, .ud-lede, .ud-who span, .ud-focus .fl, .ud-eyebrow { color: #333 !important; } .ud-who span { background: none; border-color: #ccc; } .ud-focus > div { background: none; border-color: #ccc; } .ud-focus .fv { color: #000 !important; } .ud-eyebrow__mark { display: none; } }

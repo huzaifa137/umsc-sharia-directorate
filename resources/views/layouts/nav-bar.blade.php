@@ -28,6 +28,16 @@
 
         <div class="s-actions">
 
+            {{-- Refresh (phones & tablets only: desktop browsers have their own) --}}
+            <button type="button" class="s-iconbtn s-reload d-xl-none" id="topbar-reload"
+                aria-label="Refresh page" title="Refresh">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                    stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8" stroke-dasharray="0.01 3.14" />
+                    <path d="M10.4 1.9 13.5 4 10.4 6.1" stroke-width="2" />
+                </svg>
+            </button>
+
             {{-- Notifications (chat unread today; later patches feed this slot) --}}
             <div class="dropdown">
                 <button type="button" class="s-iconbtn" data-bs-toggle="dropdown" data-bs-auto-close="outside"

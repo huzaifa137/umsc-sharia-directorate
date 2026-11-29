@@ -4,6 +4,7 @@ use App\Http\Middleware\AdminAuth;
 use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\TranslateResponse;
+use App\Http\Middleware\VersionAssets;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocale::class,
             TranslateResponse::class,
+            VersionAssets::class, // ?v=<mtime> on local css/js so edits show up immediately
         ]);
 
         $middleware->alias([

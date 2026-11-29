@@ -1,3 +1,13 @@
+# Always revalidate CSS/JS so edits show up straight away. The browser still
+# gets a cheap "304 Not Modified" when nothing changed. (Pages also add
+# ?v=<mtime> to these URLs, see App\Http\Middleware\VersionAssets.)
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+        Header unset Expires
+    </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

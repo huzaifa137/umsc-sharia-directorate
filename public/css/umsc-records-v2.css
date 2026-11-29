@@ -50,6 +50,9 @@
     .rec .ml-hero { padding: 22px 20px; }
     .rec .ml-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (max-width: 575px) {
+    .rec .ml-stats { grid-template-columns: 1fr; }
+}
 
 /* Print: the banner becomes a plain heading, the record prints alone */
 @media print {
