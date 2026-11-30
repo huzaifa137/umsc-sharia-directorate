@@ -28,6 +28,12 @@
 
         <div class="s-actions">
 
+            {{-- Refresh: same spinner icon as SMASA (phones & tablets only; desktop browsers have their own) --}}
+            <button type="button" class="s-iconbtn s-reload d-xl-none" id="topbar-reload"
+                aria-label="Refresh page" title="Refresh Page">
+                <i class="fas fa-spinner" id="topbar-reload-icon" aria-hidden="true"></i>
+            </button>
+
             {{-- Notifications (chat unread today; later patches feed this slot) --}}
             <div class="dropdown">
                 <button type="button" class="s-iconbtn" data-bs-toggle="dropdown" data-bs-auto-close="outside"
@@ -53,12 +59,6 @@
                     </div>
                 </div>
             </div>
-
-            {{-- Refresh: same spinner icon as SMASA (phones & tablets only; desktop browsers have their own) --}}
-            <button type="button" class="s-iconbtn s-reload d-xl-none" id="topbar-reload"
-                aria-label="Refresh page" title="Refresh Page">
-                <i class="fas fa-spinner" id="topbar-reload-icon" aria-hidden="true"></i>
-            </button>
 
             {{-- Language (see config/languages.php) --}}
             @include('partials.language-switcher')
