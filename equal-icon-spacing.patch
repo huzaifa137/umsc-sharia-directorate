@@ -1,0 +1,28 @@
+diff --git a/public/css/umsc-app.css b/public/css/umsc-app.css
+index 7eda16e..3c235b0 100644
+--- a/public/css/umsc-app.css
++++ b/public/css/umsc-app.css
+@@ -286,13 +286,17 @@ @media (max-width: 1199.98px) {
+     .s-search { display: none; }
+     .s-iconbtn.s-search-icon { display: inline-grid; }
+ 
+-    /* Tight, even spacing: bell | refresh | language. The icon buttons are only as wide as
+-       their icon plus a little padding, so the visible gap is about 10px, not 20px. */
++    /* Equal visible spacing (about 10px) between: bell | refresh | language | avatar.
++       The icons have different empty space inside their glyphs (bell ink = .75em wide,
++       spinner = full 1em), so the margins below are worked out from the real glyph widths:
++         bell ink -> button edge     (32 - 16.2) / 2 = 7.9px
++         spinner ink -> button edge  (30 - 19.2) / 2 = 5.4px
++         bell -> spinner  = 7.9 - 3.3 + 5.4 = 10px     spinner -> pill = 5.4 + 4.6 = 10px  */
+     .s-actions { gap: 0; }
+-    .s-actions > .dropdown > .s-iconbtn { width: 34px; }
+-    .s-actions > .dropdown > .s-iconbtn .s-dot { inset-inline-end: -1px; }
+-    .s-reload { width: 30px; margin-inline-end: 4px; }
+-    .s-actions > .lsw { margin-inline-end: 4px; }
++    .s-actions > .dropdown > .s-iconbtn { width: 32px; margin-inline-end: -3.3px; }
++    .s-actions > .dropdown > .s-iconbtn .s-dot { inset-inline-end: -2px; }
++    .s-reload { width: 30px; margin-inline-end: 4.6px; }
++    .s-actions > .lsw { margin-inline-end: 7px; }
+     .layout-menu .s-brand { padding-top: 22px; }
+ }
+ @media (max-width: 575.98px) {
