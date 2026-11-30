@@ -54,7 +54,7 @@
     <!-- Page CSS -->
     <link rel="stylesheet" href="{{ asset('assets/css/custom-admin.css') }}">
     <!-- UMSC staff shell (design system, loaded last so it wins over the template) -->
-    <link rel="stylesheet" href="{{ asset('css/umsc-app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/umsc-app.css') }}?v={{ @filemtime(public_path('css/umsc-app.css')) }}">
     <!-- UMSC shared components: calmer canvas, tables, badges, empty states, toasts -->
     <link rel="stylesheet" href="{{ asset('css/umsc-ui.css') }}">
     <!-- UMSC admin area: users, roles, import, activity log -->
