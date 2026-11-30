@@ -290,11 +290,11 @@ html.layout-menu-collapsed:not(.layout-menu-hover) .s-brand { justify-content: c
        The icons have different empty space inside their glyphs (bell ink = .75em wide,
        spinner = full 1em), so the margins below are worked out from the real glyph widths:
          spinner ink -> button edge  (30 - 19.2) / 2 = 5.4px
-         bell ink -> button edge     (32 - 16.2) / 2 = 7.9px
-         refresh -> bell = 5.4 - 3.3 + 7.9 = 10px      bell -> pill = 7.9 + 2.1 = 10px  */
+         bell ink (24px icon x .75) = 20px -> button edge  (32 - 18) / 2 = 7px
+         refresh -> bell = 5.4 - 2.4 + 7 = 10px        bell -> pill = 7 + 3 = 10px  */
     .s-actions { gap: 0; }
-    .s-reload { width: 30px; margin-inline-end: -3.3px; }
-    .s-actions > .dropdown > .s-iconbtn { width: 32px; margin-inline-end: 2.1px; }
+    .s-reload { width: 30px; margin-inline-end: -2.4px; }
+    .s-actions > .dropdown > .s-iconbtn { width: 32px; font-size: 1.5rem; margin-inline-end: 3px; }
     .s-actions > .dropdown > .s-iconbtn .s-dot { inset-inline-end: 0; }
     .s-actions > .lsw { margin-inline-end: 7px; }
     .layout-menu .s-brand { padding-top: 22px; }
