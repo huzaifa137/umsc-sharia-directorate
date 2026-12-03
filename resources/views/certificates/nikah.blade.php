@@ -1,4 +1,4 @@
-{{-- Certificate of Nikah.
+{{-- Marriage Certificate.
      Standalone sheet reproducing the approved "Elegant Green and Gold" design:
      swept green and gold border, emblem, ribbon title, framed photographs,
      ampersand, blessing, signature block and QR. It does not use the generic
@@ -14,7 +14,7 @@
     };
     $record = $application;
     $certType = 'nikah';
-    $titleEn = 'Certificate of Nikah';
+    $titleEn = 'Marriage Certificate';
     $orientation = 'landscape';
 
     $certNo = $record->application_id ?? ('UMSC-NIKAH-' . $record->id);

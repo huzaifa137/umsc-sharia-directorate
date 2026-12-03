@@ -1,4 +1,4 @@
-{{-- Certificate of Divorce.
+{{-- Divorce Certificate.
      Standalone sheet that reproduces the approved design exactly (green and gold
      artwork border, emblem, ribbon title, photographs, party names, signature
      block), so it does not use the generic certificates.layout.
@@ -12,7 +12,7 @@
 @php
     $record = $application;
     $certType = 'divorce';
-    $titleEn = 'Certificate of Divorce';
+    $titleEn = 'Divorce Certificate';
     $orientation = 'landscape';
 
     $certNo = $record->application_id ?? ('UMSC-DIVORCE-' . $record->id);
@@ -57,7 +57,7 @@
                     <div class="dv-tag">Unity &bull; Guidance &bull; Service</div>
 
                     {{-- Ribbon title --}}
-                    <h1 class="dv-title"><span>C</span><span class="sm">ertificate</span> <span class="sm">of</span> <span>D</span><span class="sm">ivorce</span></h1>
+                    <h1 class="dv-title"><span>D</span><span class="sm">ivorce</span> <span>C</span><span class="sm">ertificate </span></h1>
 
                     <p class="dv-intro">
                         This is to certify that the marriage between the persons named below<br>
