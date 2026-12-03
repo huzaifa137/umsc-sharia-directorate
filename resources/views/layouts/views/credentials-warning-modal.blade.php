@@ -54,7 +54,7 @@
                             <label class="form-label fw-bold">New Password</label>
                             <div class="input-group">
                                 <input type="password" class="form-control" id="credNewPassword" name="newPassword"
-                                    placeholder="At least 8 characters, with an uppercase letter & symbol">
+                                    placeholder="At least 4 characters (numbers are allowed)">
                                 <span class="input-group-text" style="cursor:pointer;" onclick="umscToggleCredField('credNewPassword', this)">
                                     <i class="fa fa-eye"></i>
                                 </span>
@@ -172,15 +172,35 @@
                                 // (must_change_password is now false).
                                 window.location.reload();
                             });
-                        } else if (data.errors) {
-                            Object.keys(data.errors).forEach(key => {
-                                const el = document.getElementById(key + '-error');
-                                if (el) el.textContent = data.errors[key][0];
-                            });
-                            btn.disabled = false;
-                            btn.innerHTML = '<i class="bx bx-check-shield me-1"></i> Save & Continue';
                         } else {
-                            Swal.fire('Error', data.message || 'Something went wrong.', 'error');
+                            // Map server field names to this modal's error spans.
+                            const idMap = {
+                                username: 'credUsername-error',
+                                newPassword: 'credNewPassword-error',
+                                confirmPassword: 'credConfirmPassword-error',
+                            };
+                            let hasFieldError = false;
+
+                            if (data.errors) {
+                                Object.keys(data.errors).forEach(key => {
+                                    const msg = Array.isArray(data.errors[key]) ? data.errors[key][0] : data.errors[key];
+                                    const el = document.getElementById(idMap[key] || (key + '-error'));
+                                    if (el) { el.textContent = msg; hasFieldError = true; }
+                                });
+                            }
+
+                            // Validation errors show under the inputs only; the
+                            // popup is kept for non-field problems (server errors).
+                            if (!hasFieldError) {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Could not update credentials',
+                                    text: data.message || 'Something went wrong.',
+                                    confirmButtonColor: '#00580f',
+                                    heightAuto: false,
+                                });
+                            }
+
                             btn.disabled = false;
                             btn.innerHTML = '<i class="bx bx-check-shield me-1"></i> Save & Continue';
                         }

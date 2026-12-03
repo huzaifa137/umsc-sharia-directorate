@@ -508,11 +508,12 @@ class AdminController extends Controller
             'newPassword' => [
                 'required',
                 'string',
-                'min:8',
-                'regex:/[A-Z]/',
-                'regex:/[^a-zA-Z0-9]/',
+                'min:4',
             ],
             'confirmPassword' => 'required|same:newPassword',
+        ], [
+            'newPassword.min' => 'The password must be at least 4 characters.',
+            'confirmPassword.same' => 'The confirmation password does not match.',
         ]);
 
         if ($validator->fails()) {
