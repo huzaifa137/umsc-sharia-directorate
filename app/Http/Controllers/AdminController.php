@@ -441,6 +441,16 @@ class AdminController extends Controller
             ], 404);
         }
 
+        if (Hash::check($request->newPassword, $user->password)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Validation failed.',
+                'errors' => [
+                    'newPassword' => ['Your new password must be different from your current password.'],
+                ],
+            ], 422);
+        }
+
         $user->password = Hash::make($request->newPassword);
         $user->must_change_password = false;
         $user->save();
@@ -510,6 +520,18 @@ class AdminController extends Controller
                 'status' => false,
                 'message' => 'Validation failed.',
                 'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        // The new password must differ from the one currently in use
+        // (for flagged accounts this is the temporary generated password).
+        if (Hash::check($request->newPassword, $user->password)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Validation failed.',
+                'errors' => [
+                    'newPassword' => ['Your new password must be different from your current password.'],
+                ],
             ], 422);
         }
 

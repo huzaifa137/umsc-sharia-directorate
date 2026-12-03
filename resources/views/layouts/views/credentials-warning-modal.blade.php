@@ -109,6 +109,24 @@
             const warningModal = new bootstrap.Modal(warningModalEl);
             const formModal = bootstrap.Modal.getOrCreateInstance(formModalEl);
 
+            // Fully dismiss both credential modals and clean up the backdrop,
+            // so nothing is left on screen after a successful update.
+            function closeCredentialModals() {
+                [warningModal, formModal].forEach(m => {
+                    try { m.hide(); } catch (e) {}
+                });
+                [warningModalEl, formModalEl].forEach(el => {
+                    el.classList.remove('show');
+                    el.style.display = 'none';
+                    el.setAttribute('aria-hidden', 'true');
+                    el.remove();
+                });
+                document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+                document.body.classList.remove('modal-open');
+                document.body.style.removeProperty('overflow');
+                document.body.style.removeProperty('padding-right');
+            }
+
             warningModal.show();
 
             document.getElementById('openUpdateCredentialsBtn').addEventListener('click', function () {
@@ -140,12 +158,20 @@
                     })
                     .then(data => {
                         if (data.status) {
+                            closeCredentialModals();
                             Swal.fire({
                                 icon: 'success',
                                 title: 'Credentials Updated',
                                 text: data.message,
                                 confirmButtonColor: '#00580f',
-                            }).then(() => location.reload());
+                                timer: 2200,
+                                timerProgressBar: true,
+                                allowOutsideClick: false,
+                            }).then(() => {
+                                // Reload so the layout re-reads the account
+                                // (must_change_password is now false).
+                                window.location.reload();
+                            });
                         } else if (data.errors) {
                             Object.keys(data.errors).forEach(key => {
                                 const el = document.getElementById(key + '-error');
