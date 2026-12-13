@@ -77,6 +77,7 @@
         <x-form.wizard id="nikkahForm"
             :action="$isEdit ? url('/nikah/' . $application->id . '/update') : route('nikkah.save')"
             :steps="$steps" :draft-key="$isEdit ? 'nikah-edit-' . $application->id : 'nikah'"
+            payment-module="nikah"
             :redirect="$isEdit ? route('nikkah.applications') : route('nikah.dashboard')"
             :submit-label="$isEdit ? 'Save changes' : 'Submit application'"
             :mode="$isEdit ? 'edit' : 'create'"

@@ -3,6 +3,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Payments\PaymentGate;
 use App\Models\ConsultancyApplication;
 use App\Models\SearchIndex;
 use App\Services\AccessControl;
@@ -401,6 +402,11 @@ class ConsultancyController extends Controller
         $data['status'] = 'submitted';
         $data = array_merge($data, AccessControl::officerStamp());
 
+        $payment = PaymentGate::claim($request, 'consultancy');
+        if ($payment instanceof \Illuminate\Http\JsonResponse) {
+            return $payment;
+        }
+
         $stored = [];
         try {
             foreach (self::FILES as $input => [$column, $dir]) {
@@ -417,6 +423,7 @@ class ConsultancyController extends Controller
             });
         } catch (\Throwable $e) {
             report($e);
+            PaymentGate::release($payment);
             foreach ($stored as $path) {
                 Storage::disk('public')->delete($path);
             }
@@ -426,6 +433,8 @@ class ConsultancyController extends Controller
                 'message' => 'The request could not be saved. Nothing was recorded; your draft is still on this device. Please try again.',
             ], 500);
         }
+
+        PaymentGate::attach($payment, $application);
 
         Helper::auditTrail('create', 'ConsultancyApplication', $application->id, 'success', null, null,
             'Registered consultancy request ' . $application->application_id);

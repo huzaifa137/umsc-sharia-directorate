@@ -170,6 +170,9 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
         this.submitting = false;
         this.edit = root.dataset.mode === 'edit';          // editing an existing record
         this.submitLabel = root.dataset.submitLabel || 'Submit application';
+        this.payModule = this.edit ? '' : (root.dataset.paymentModule || '');   // payment is taken for new applications only
+        this.payAmount = parseInt(root.dataset.paymentAmount || '0', 10) || 0;
+        this.payRef = null;                                // UMSC360 reference of a verified payment waiting to be used
         this.dirtyFiles = false;
         this.draftScope = root.dataset.draftKey;           // e.g. inheritance:5
         this.draftId = null;                               // the draft this form is currently writing to
@@ -1103,6 +1106,7 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
             if (s.value === '__new__') fd.set(s.name, self.valueOf(s));
         });
         if (!this.edit) fd.set('status', 'submitted');      // an edit never changes the workflow status
+        if (this.payRef) fd.set('payment_reference', this.payRef);
         return fd;
     };
 
@@ -1121,6 +1125,9 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
         var ask = this.edit
             ? { title: UMSC_T('Save these changes?'), text: UMSC_T('The record will be updated with the details on this page.'), confirmButtonText: UMSC_T('Yes, save changes') }
             : { title: UMSC_T('Submit this application?'), text: UMSC_T('Please confirm the details on this page are correct.'), confirmButtonText: UMSC_T('Yes, submit') };
+        if (this.payModule && !this.payRef) {
+            ask = { title: UMSC_T('Continue to payment?'), text: UMSC_T('The fee is paid by mobile money. The application is submitted only after the payment is confirmed.'), confirmButtonText: UMSC_T('Yes, continue to payment') };
+        }
         if (window.Swal) window.Swal.fire({ title: ask.title, text: ask.text, icon: 'question', showCancelButton: true, confirmButtonText: ask.confirmButtonText }).then(function (r) { if (r.isConfirmed) send(); });
         else send();
     };
@@ -1133,7 +1140,32 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
         qsa('[data-prev], [data-next]', this.root).forEach(function (x) { x.disabled = on; });
     };
 
+    // New applications that carry a fee: collect and verify the payment first, then post the form with its reference.
     Wizard.prototype.send = function () {
+        var self = this;
+        if (!this.payModule || this.payRef) return this.post();
+        if (!window.UMSCPayment) return this.fail('Payment is unavailable', 'The payment screen did not load. Refresh the page; your draft is saved.');
+        var token = qs('input[name=_token]', this.form);
+        window.UMSCPayment.collect({
+            module: this.payModule,
+            amount: this.payAmount,
+            token: token ? token.value : '',
+            initiateUrl: this.root.dataset.paymentInitiateUrl,
+            statusUrl: this.root.dataset.paymentStatusUrl,
+            unclaimedUrl: this.root.dataset.paymentUnclaimedUrl,
+            payerName: this.guessPayerName()
+        }).then(function (ref) { self.payRef = ref; self.post(); }, function () { /* closed without paying: stay on the review step */ });
+    };
+
+    // Pre-fills the payer's name from the first "name" summary on the form (the officer can change it).
+    Wizard.prototype.guessPayerName = function () {
+        var a = qs('[name="groom_given_name"]', this.form), b = qs('[name="groom_surname"]', this.form);
+        if (a && a.value) return (a.value + ' ' + (b ? b.value : '')).trim();
+        var n = qs('[name="applicant_name"], [name="full_name"], [name="given_name"]', this.form);
+        return n && n.value ? n.value.trim() : '';
+    };
+
+    Wizard.prototype.post = function () {
         var self = this, token = qs('input[name=_token]', this.form);
         this.setBusy(true);
         var L = window.UMSCLoader, lt = L ? L.show(this.edit ? UMSC_T('Saving your changes...') : UMSC_T('Submitting application...'), 'Please do not close or refresh this page.') : null;
@@ -1149,6 +1181,10 @@ window.UMSC_T = window.UMSC_T || function (s) { return s; };
         }).then(function (o) {
             self.setBusy(false); done();
             if (o.res.status === 422) return self.showServerErrors(o.json.errors || {}, o.json.message);
+            if (o.res.status === 402) {                         // payment missing, used or not confirmed yet
+                if (o.json.code !== 'payment_not_confirmed') self.payRef = null;
+                return self.fail('Payment needed', o.json.message || 'Payment is required before this application can be submitted.');
+            }
             if (o.res.status === 419) return self.fail('Your session expired', 'Your draft is saved on this device. Refresh the page, sign in if asked, then press Restore.');
             if (!o.res.ok || o.json.success === false) return self.fail('Submission failed', (o.json.message || 'Something went wrong. Your draft is still saved.') + (o.json.detail ? ' [' + o.json.detail + ']' : ''));
             self.submitted = true; self.dirtyFiles = false; self.clearDraft();

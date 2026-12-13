@@ -53,6 +53,7 @@
         <x-form.wizard id="consultancyForm"
             :action="$isEdit ? route('consultancy.update', $application->id) : route('consultancy.store')"
             :steps="$steps" :draft-key="$isEdit ? 'consultancy-edit-' . $application->id : 'consultancy'"
+            payment-module="consultancy"
             :redirect="$isEdit ? route('consultancy.show', $application->id) : route('consultancy.dashboard')"
             :submit-label="$isEdit ? 'Save changes' : 'Submit request'"
             :mode="$isEdit ? 'edit' : 'create'"

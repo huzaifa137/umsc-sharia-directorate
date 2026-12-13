@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Payments\PaymentGate;
 use App\Models\ConvertApplication;
 use App\Models\SearchIndex;
 use App\Services\AccessControl;
@@ -312,6 +313,11 @@ class ConvertController extends Controller
         $data['status'] = 'submitted';
         $data = array_merge($data, AccessControl::officerStamp());
 
+        $payment = PaymentGate::claim($request, 'convert');
+        if ($payment instanceof \Illuminate\Http\JsonResponse) {
+            return $payment;
+        }
+
         $stored = [];
         try {
             if ($request->hasFile('photo')) {
@@ -329,6 +335,7 @@ class ConvertController extends Controller
             });
         } catch (\Throwable $e) {
             report($e);
+            PaymentGate::release($payment);
             foreach ($stored as $path) {
                 Storage::disk('public')->delete($path);
             }
@@ -338,6 +345,8 @@ class ConvertController extends Controller
                 'message' => 'The application could not be saved. Nothing was recorded; your draft is still on this device. Please try again.',
             ], 500);
         }
+
+        PaymentGate::attach($payment, $application);
 
         Helper::auditTrail('create', 'ConvertApplication', $application->id, 'success', null, null,
             'Registered convert application ' . $application->application_id);

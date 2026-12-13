@@ -71,6 +71,7 @@
         <x-form.wizard id="inheritanceForm"
             :action="$isEdit ? route('inheritance.update', $application->id) : route('save.inheritance.application')"
             :steps="$steps" :draft-key="$isEdit ? 'inheritance-edit-' . $application->id : 'inheritance'"
+            payment-module="inheritance"
             :redirect="$isEdit ? route('inheritance.status.applications', 100) : route('inheritance.dashboard')"
             :submit-label="$isEdit ? 'Save changes' : 'Submit application'"
             :mode="$isEdit ? 'edit' : 'create'"

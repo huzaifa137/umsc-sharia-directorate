@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Payments\PaymentGate;
 use App\Models\User;
 use App\Models\Role;
 use App\Models\Permission;
@@ -164,12 +165,19 @@ class MasterController extends Controller
             ], 422);
         }
 
+        // Payment: the fee must be paid and verified before anything is saved (checked before photos are stored).
+        $payment = PaymentGate::claim($request, 'nikah');
+        if ($payment instanceof \Illuminate\Http\JsonResponse) {
+            return $payment;
+        }
+
         // 1. Remove unwanted inputs
         $data = $request->except([
             '_token',
             'application_id',
             'groomPhoto',
             'bridePhoto',
+            'payment_reference',
         ]);
 
         // An Imaam's name and masjid come from his account, whatever the browser sent.
@@ -205,7 +213,14 @@ class MasterController extends Controller
         }
 
         // 5. Store Application
-        $application = NikkahApplication::create($data);
+        try {
+            $application = NikkahApplication::create($data);
+        } catch (\Throwable $e) {
+            PaymentGate::release($payment);
+            throw $e;
+        }
+
+        PaymentGate::attach($payment, $application);
 
         $title = collect([
             trim($application->groom_given_name . ' ' . $application->groom_surname),

@@ -61,6 +61,7 @@
         <x-form.wizard id="divorceForm"
             :action="$isEdit ? route('divorce.update', $application->id) : route('save.divorce.application')"
             :steps="$steps" :draft-key="$isEdit ? 'divorce-edit-' . $application->id : 'divorce'"
+            payment-module="divorce"
             :redirect="$isEdit ? route('divorce.status.applications', 100) : route('divorce.dashboard')"
             :submit-label="$isEdit ? 'Save changes' : 'Submit application'"
             :mode="$isEdit ? 'edit' : 'create'"

@@ -21,7 +21,24 @@ class GuardianshipFlowTest extends TestCase
         if (config('database.default') !== 'mysql' || ! \Illuminate\Support\Facades\Schema::hasTable('roles')) {
             $this->markTestSkipped('Needs a migrated and seeded MySQL/MariaDB database (run with DB_CONNECTION=mysql).');
         }
+
+        // This test is about the guardianship flow, not about taking money: switch the fee off, restore it afterwards.
+        if (\Illuminate\Support\Facades\Schema::hasTable('payment_settings')) {
+            $this->feeWasOn = \App\Models\PaymentSetting::where('module', 'guardianship')->value('enabled');
+            \App\Models\PaymentSetting::where('module', 'guardianship')->update(['enabled' => false]);
+        }
     }
+
+    protected function tearDown(): void
+    {
+        if ($this->feeWasOn !== null) {
+            \App\Models\PaymentSetting::where('module', 'guardianship')->update(['enabled' => (bool) $this->feeWasOn]);
+        }
+
+        parent::tearDown();
+    }
+
+    private $feeWasOn = null;
 
     private function payload(array $over = []): array
     {

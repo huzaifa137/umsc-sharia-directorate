@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Payments\PaymentGate;
 use App\Models\DivorceApplication;
 use App\Models\NikkahApplication;
 use App\Services\AccessControl;
@@ -392,6 +393,11 @@ class DivorceController extends Controller
         $data['status'] = 'submitted';
         $data = array_merge($data, AccessControl::officerStamp());
 
+        $payment = PaymentGate::claim($request, 'divorce');
+        if ($payment instanceof \Illuminate\Http\JsonResponse) {
+            return $payment;
+        }
+
         $stored = [];
         try {
             foreach (['groom' => ['groomPhoto', 'divorce/groom_photos'], 'bride' => ['bridePhoto', 'divorce/bride_photos']] as $who => [$input, $dir]) {
@@ -414,6 +420,7 @@ class DivorceController extends Controller
             });
         } catch (\Throwable $e) {
             report($e);
+            PaymentGate::release($payment);
             foreach ($stored as $path) {
                 Storage::disk('public')->delete($path);
             }
@@ -423,6 +430,8 @@ class DivorceController extends Controller
                 'message' => 'The application could not be saved. Nothing was recorded; your draft is still on this device. Please try again.',
             ], 500);
         }
+
+        PaymentGate::attach($payment, $application);
 
         Helper::auditTrail('create', 'DivorceApplication', $application->id, 'success', null, null,
             'Registered divorce application ' . $application->application_id

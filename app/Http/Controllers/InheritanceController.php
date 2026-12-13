@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Payments\PaymentGate;
 use App\Models\DivorceApplication;
 use App\Models\InheritanceApplication;
 use App\Models\NikkahApplication;
@@ -704,6 +705,11 @@ class InheritanceController extends Controller
             return $this->validationFailed($validator);
         }
 
+        $payment = PaymentGate::claim($request, 'inheritance');
+        if ($payment instanceof \Illuminate\Http\JsonResponse) {
+            return $payment;
+        }
+
         $stored = [];
         try {
             $application = DB::transaction(function () use ($request, &$stored) {
@@ -731,6 +737,7 @@ class InheritanceController extends Controller
             });
         } catch (\Throwable $e) {
             report($e);
+            PaymentGate::release($payment);
             foreach ($stored as $path) {
                 Storage::disk('public')->delete($path);
             }
@@ -742,6 +749,8 @@ class InheritanceController extends Controller
                 'detail' => config('app.debug') ? class_basename($e) . ': ' . $e->getMessage() : null,
             ], 500);
         }
+
+        PaymentGate::attach($payment, $application);
 
         Helper::auditTrail('create', 'InheritanceApplication', $application->id, 'success', null, null,
             'Registered estate application ' . $application->application_id

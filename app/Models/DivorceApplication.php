@@ -117,6 +117,7 @@ class DivorceApplication extends Model
 
     /** Fields the edit form may never change (identity, ownership, workflow). */
     public const PROTECTED_FIELDS = [
+        'payment_reference',
         '_token', '_method', 'id', 'application_id', 'status', 'created_by',
         'officer_region', 'officer_district', 'officer_county', 'created_at', 'updated_at',
         'deleted_at', 'deleted_by', 'deletion_reason', 'approved_at', 'rejected_at',

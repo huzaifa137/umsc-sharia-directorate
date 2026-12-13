@@ -10,15 +10,37 @@
     'appId' => null,
     'mode' => 'create',
     'prefill' => null,
+    'paymentModule' => null,
 ])
 {{-- Wizard shell: stepper, sticky right rail (progress, live summary, draft status),
      action bar and an auto-built review step. Pass your <x-form.step> panels as the slot;
      the LAST entry in :steps is the review step and is generated for you.
      Behaviour lives in public/js/umsc-form-kit.js. --}}
-@php $total = count($steps); $isEdit = $mode === 'edit'; @endphp
+@php
+    $total = count($steps);
+    $isEdit = $mode === 'edit';
+    // New applications of a service with a fee end with a mobile money payment (see public/js/umsc-payments.js).
+    // The fee shown here is only a display: the server charges the fee set in Payments > Fees.
+    $payService = \App\Services\Payments\PaymentService::make();
+    $payRequired = ! $isEdit && $paymentModule && $payService->isRequired($paymentModule);
+    $payFee = $payRequired ? $payService->fee($paymentModule) : 0;
+    if ($payRequired) {
+        $submitLabel = 'Pay UGX ' . number_format($payFee) . ' & submit';
+    }
+@endphp
+@if ($payRequired)
+    <link rel="stylesheet" href="{{ asset('css/umsc-payments.css') }}?v={{ @filemtime(public_path('css/umsc-payments.css')) }}">
+    <script src="{{ asset('js/umsc-payments.js') }}?v={{ @filemtime(public_path('js/umsc-payments.js')) }}" defer></script>
+@endif
 <div {{ $attributes->class(['uf']) }} data-uf data-mode="{{ $mode }}" data-submit-label="{{ $submitLabel }}"
     data-draft-key="{{ $draftKey }}:{{ auth()->id() }}" data-total="{{ $total }}"
     @if ($redirect) data-redirect="{{ $redirect }}" @endif
+    @if ($payRequired)
+        data-payment-module="{{ $paymentModule }}" data-payment-amount="{{ $payFee }}"
+        data-payment-initiate-url="{{ route('payments.initiate') }}"
+        data-payment-status-url="{{ url('/payments/status') }}"
+        data-payment-unclaimed-url="{{ route('payments.unclaimed') }}"
+    @endif
     data-locations-url="{{ asset('data/uganda-locations.json') }}">
 
     <nav class="uf-stepper" aria-label="Form steps">

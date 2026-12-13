@@ -56,6 +56,7 @@
         <x-form.wizard id="convertForm"
             :action="$isEdit ? route('convert.update', $application->id) : route('save.convert.application')"
             :steps="$steps" :draft-key="$isEdit ? 'convert-edit-' . $application->id : 'convert'"
+            payment-module="convert"
             :redirect="$isEdit ? route('convert.status.applications', 100) : route('convert.dashboard')"
             :submit-label="$isEdit ? 'Save changes' : 'Submit application'"
             :mode="$isEdit ? 'edit' : 'create'"

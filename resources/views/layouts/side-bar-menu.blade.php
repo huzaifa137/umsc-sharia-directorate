@@ -353,6 +353,15 @@
         </li>
         @endcan_permission
 
+        @can_permission('payments.view')
+        <li class="menu-item {{ request()->routeIs('payments.*') ? 'active' : '' }}">
+            <a href="{{ route('payments.index') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-wallet"></i>
+                <div data-menu-label>Payments</div>
+            </a>
+        </li>
+        @endcan_permission
+
         @can_permission('activity_logs.view')
         <li class="menu-item {{ request()->routeIs('activity-logs.*') ? 'active' : '' }}">
             <a href="{{ route('activity-logs.index') }}" class="menu-link">

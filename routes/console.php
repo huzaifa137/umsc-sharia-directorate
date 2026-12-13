@@ -31,3 +31,6 @@ Artisan::command('inspire', function () {
 
 // Nightly proof that no approval trail has been altered.
 \Illuminate\Support\Facades\Schedule::command('approvals:verify')->dailyAt('03:00')->onOneServer();
+
+// Payments: settle collections whose browser was closed before the mobile money prompt was answered.
+\Illuminate\Support\Facades\Schedule::command('payments:reconcile')->everyFiveMinutes()->onOneServer()->withoutOverlapping();

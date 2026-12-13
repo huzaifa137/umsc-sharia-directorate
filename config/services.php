@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    // UMSC360 Shariah Department payments API (mobile money collections, wallet, withdrawals).
+    // The key lives ONLY in .env (UMSC360_KEY). It is sent server-side and never reaches the browser.
+    'umsc360' => [
+        'base_url' => env('UMSC360_BASE_URL', 'https://access.umsc360.com/api/department/shariah/'),
+        'key' => env('UMSC360_KEY'),
+        'timeout' => (int) env('UMSC360_TIMEOUT', 20),
+        // How long a verified-but-unused payment can still be applied to an application.
+        'claim_hours' => (int) env('UMSC360_CLAIM_HOURS', 72),
+    ],
+
 ];

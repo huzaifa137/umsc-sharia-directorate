@@ -65,6 +65,7 @@
         <x-form.wizard id="guardianshipForm"
             :action="$isEdit ? route('guardianship.update', $application->id) : route('save.guardianship.application')"
             :steps="$steps" :draft-key="$isEdit ? 'guardianship-edit-' . $application->id : 'guardianship'"
+            payment-module="guardianship"
             :redirect="$isEdit ? route('guardianship.status.applications', 100) : route('guardianship.dashboard')"
             :submit-label="$isEdit ? 'Save changes' : 'Submit application'"
             :mode="$isEdit ? 'edit' : 'create'"

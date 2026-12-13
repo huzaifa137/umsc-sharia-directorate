@@ -7,6 +7,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\FatwaController;
 use App\Http\Controllers\FatwaAdminController;
 use App\Http\Controllers\BulkImportController;
+use App\Http\Controllers\PaymentController;
 
 use App\Http\Controllers\ConsultancyController;
 use App\Http\Controllers\ConsultancyRecycleBinController;
@@ -415,6 +416,24 @@ Route::middleware(['AdminAuth'])->group(function () {
         ->whereNumber('id')->middleware('permission:consultancy.delete')->name('consultancy.restore');
     Route::delete('/consultancy/{id}/purge', [ConsultancyRecycleBinController::class, 'purge'])
         ->whereNumber('id')->middleware('permission:consultancy.delete')->name('consultancy.purge');
+});
+
+
+// Payments (UMSC360 mobile money). Officers pay for an application from the wizard's last step;
+// the Director / full-access staff manage fees, see the wallet and request withdrawals (payments.* permissions).
+Route::prefix('payments')->middleware(['AdminAuth'])->group(function () {
+    // Officer side: authorisation per service (<module>.create) is checked in the controller.
+    Route::post('/initiate', [PaymentController::class, 'initiate'])->middleware('throttle:12,1')->name('payments.initiate');
+    Route::get('/unclaimed', [PaymentController::class, 'unclaimed'])->name('payments.unclaimed');
+    Route::get('/status/{reference}', [PaymentController::class, 'status'])->where('reference', '[A-Za-z0-9]+')->name('payments.status');
+
+    // Administration
+    Route::get('/', [PaymentController::class, 'index'])->name('payments.index')->middleware('permission:payments.view');
+    Route::get('/wallet', [PaymentController::class, 'wallet'])->name('payments.wallet')->middleware('permission:payments.view');
+    Route::get('/withdrawals', [PaymentController::class, 'withdrawals'])->name('payments.withdrawals')->middleware('permission:payments.view');
+    Route::post('/{payment}/recheck', [PaymentController::class, 'recheck'])->whereNumber('payment')->name('payments.recheck')->middleware('permission:payments.view');
+    Route::post('/settings', [PaymentController::class, 'saveSettings'])->name('payments.settings')->middleware('permission:payments.manage');
+    Route::post('/withdraw', [PaymentController::class, 'withdraw'])->name('payments.withdraw')->middleware(['permission:payments.withdraw', 'throttle:5,1']);
 });
 
 
